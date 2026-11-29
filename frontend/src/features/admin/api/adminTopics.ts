@@ -15,7 +15,7 @@ const isAdminTopic = (value: unknown): value is AdminTopic =>
   isRecord(value.author) &&
   typeof value.author.id === 'string' &&
   typeof value.author.displayName === 'string' &&
-  (value.status === 'draft' || value.status === 'published') &&
+  (value.status === 'draft' || value.status === 'published' || value.status === 'pending') &&
   typeof value.createdAtUtc === 'string' &&
   (value.publishedAtUtc === null || typeof value.publishedAtUtc === 'string') &&
   typeof value.isDeleted === 'boolean' &&

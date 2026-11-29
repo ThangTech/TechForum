@@ -34,6 +34,8 @@ export const removeOtherUsersData = (currentUserId: string | undefined) => {
   queryClient.removeQueries({
     predicate: (query) => query.queryKey[0] === 'user' && query.queryKey[1] !== currentScope,
   })
+  // Chi tiết bài không theo người dùng, nhưng tác giả nhận thêm bài chờ duyệt và video chờ duyệt của mình.
+  queryClient.removeQueries({ queryKey: ['topics', 'detail'] })
 }
 
 useAuthStore.subscribe((state, previousState) => {

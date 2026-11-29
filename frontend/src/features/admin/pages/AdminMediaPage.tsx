@@ -15,7 +15,7 @@ export const AdminMediaPage = () => {
     <section className="admin-page">
       <div>
         <AdminPageHeading
-          description="Video mới đăng chỉ hiện với người đăng cho tới khi được duyệt; người đọc khác thấy khung “đang được kiểm duyệt”. Video đăng trước nằm trên cùng. Gỡ video sẽ xóa nó khỏi bài và báo lý do cho người đăng."
+          description="Bài mới có video chỉ hiện cho mọi người khi mọi video của bài được duyệt; video thêm vào bài đã đăng thì người khác chưa thấy cho tới khi được duyệt. Video đăng trước nằm trên cùng. Gỡ video sẽ xóa nó khỏi bài và báo lý do cho người đăng."
           eyebrow="Quản trị nội dung"
           title="Duyệt media"
         />

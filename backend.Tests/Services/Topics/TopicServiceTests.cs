@@ -63,7 +63,7 @@ public sealed class TopicServiceTests
     }
 
     [Fact]
-    public async Task GetPublicByIdAsync_ReplacesAVideoThatWaitsForReviewWithANotice()
+    public async Task GetPublicByIdAsync_LeavesOutAVideoThatWaitsForReviewExceptForItsAuthor()
     {
         const string pendingUrl = "https://res.cloudinary.com/demo-cloud/video/upload/v1/techforum/videos/a.mp4";
         const string approvedUrl = "https://res.cloudinary.com/demo-cloud/video/upload/v1/techforum/videos/b.mp4";
@@ -82,14 +82,73 @@ public sealed class TopicServiceTests
         };
         var service = CreateService(new FakeTopicRepository { Page = new TopicPage([topic], 1) }, mediaRepository);
 
-        var detail = await service.GetPublicByIdAsync(topic.Id, CancellationToken.None);
+        var reader = await service.GetPublicByIdAsync(topic.Id, CancellationToken.None, "someone-else");
+        var author = await service.GetPublicByIdAsync(topic.Id, CancellationToken.None, topic.AuthorId);
 
-        Assert.Equal(1, detail!.PendingVideoCount);
-        Assert.DoesNotContain(pendingUrl, detail.BodyHtml);
-        Assert.Contains(approvedUrl, detail.BodyHtml);
-        Assert.Contains("media-pending", detail.BodyHtml);
-        // Bản lưu trong DB không đổi: tác giả vẫn sửa bài với video của mình.
+        Assert.Equal(1, reader!.PendingVideoCount);
+        Assert.Equal($"<p>Lỗi</p><video controls=\"\" src=\"{approvedUrl}\"></video>", reader.BodyHtml);
+        Assert.Contains(pendingUrl, author!.BodyHtml);
+        // Bản lưu trong DB không đổi.
         Assert.Contains(pendingUrl, topic.BodyHtml);
+    }
+
+    [Fact]
+    public async Task GetPublicByIdAsync_APostWaitingForItsVideo_OpensOnlyForItsAuthor()
+    {
+        var topic = CreateTopic();
+        topic.Status = TopicStatus.AwaitingReview;
+        topic.PublishedAtUtc = null;
+        var service = CreateService(new FakeTopicRepository { Page = new TopicPage([topic], 1) });
+
+        var guest = await service.GetPublicByIdAsync(topic.Id, CancellationToken.None);
+        var other = await service.GetPublicByIdAsync(topic.Id, CancellationToken.None, "someone-else");
+        var author = await service.GetPublicByIdAsync(topic.Id, CancellationToken.None, topic.AuthorId);
+
+        Assert.Null(guest);
+        Assert.Null(other);
+        Assert.True(author!.IsAwaitingReview);
+        Assert.Equal(topic.CreatedAtUtc, author.PublishedAtUtc);
+    }
+
+    [Theory]
+    [InlineData(TechForum.Api.Enums.MediaReviewStatus.Pending, TopicStatus.AwaitingReview)]
+    [InlineData(TechForum.Api.Enums.MediaReviewStatus.Approved, TopicStatus.Published)]
+    public async Task CreateAsync_WithAVideo_WaitsForItsReviewBeforeGoingPublic(
+        TechForum.Api.Enums.MediaReviewStatus videoStatus, TopicStatus expected)
+    {
+        var mediaId = Guid.NewGuid();
+        var media = new MediaAsset
+        {
+            Id = mediaId,
+            UploaderId = "member-a",
+            RelativePath = $"videos/{mediaId:N}.mp4",
+            PublicUrl = $"/media/videos/{mediaId:N}.mp4",
+            ContentType = "video/mp4",
+            Length = 100,
+            CreatedAtUtc = DateTimeOffset.UtcNow,
+            ReviewStatus = videoStatus
+        };
+        var repository = new FakeTopicRepository
+        {
+            Category = new Category { Id = TestIds.Id(2), Name = "Web & Mobile", Slug = "web-mobile" }
+        };
+        var service = CreateService(repository, new FakeMediaAssetRepository { Items = [media] });
+        var request = new CreateTopicRequest(
+            "Lỗi build Docker trên Windows",
+            "Tóm tắt hợp lệ có nhiều hơn hai mươi ký tự.",
+            $"<p>Video lỗi:</p><video controls src=\"{media.PublicUrl}\"></video>",
+            "question",
+            TestIds.Id(2),
+            [],
+            [mediaId],
+            true);
+
+        var result = await service.CreateAsync("member-a", request, CancellationToken.None);
+
+        Assert.True(result.Succeeded);
+        Assert.Equal(expected, repository.AddedTopic!.Status);
+        Assert.Equal(expected == TopicStatus.Published, repository.AddedTopic.PublishedAtUtc is not null);
+        Assert.Equal(expected == TopicStatus.Published ? "published" : "pending", result.Value!.Status);
     }
 
     [Fact]
@@ -901,7 +960,11 @@ public sealed class TopicServiceTests
         }
 
         public Task<Topic?> GetPublicByIdAsync(Guid id, CancellationToken cancellationToken) =>
-            Task.FromResult(Page.Items.SingleOrDefault(topic => topic.Id == id));
+            Task.FromResult(Page.Items.SingleOrDefault(topic => topic.Id == id && topic.Status == TopicStatus.Published));
+
+        public Task<Topic?> GetAwaitingReviewForAuthorAsync(Guid id, string authorId, CancellationToken cancellationToken) =>
+            Task.FromResult(Page.Items.SingleOrDefault(topic =>
+                topic.Id == id && topic.AuthorId == authorId && topic.Status == TopicStatus.AwaitingReview));
 
         public Task<Topic?> GetOwnedByIdAsync(
             Guid id,

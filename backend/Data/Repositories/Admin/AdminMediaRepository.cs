@@ -15,8 +15,10 @@ public sealed class AdminMediaRepository : IAdminMediaRepository
 
     public async Task<AdminMediaPage> GetPendingPageAsync(int page, int pageSize, CancellationToken cancellationToken)
     {
+        // Video của bản nháp chưa ai thấy được, tác giả có thể còn sửa; nó vào hàng chờ khi bài được bấm đăng.
         var pending = dbContext.MediaAssets.AsNoTracking()
-            .Where(item => item.ReviewStatus == MediaReviewStatus.Pending && item.TopicId != null);
+            .Where(item => item.ReviewStatus == MediaReviewStatus.Pending && item.Topic != null && !item.Topic.IsDeleted &&
+                (item.Topic.Status == TopicStatus.AwaitingReview || item.Topic.Status == TopicStatus.Published));
         var total = await pending.CountAsync(cancellationToken);
         var items = await pending
             .OrderBy(item => item.CreatedAtUtc)
@@ -35,6 +37,13 @@ public sealed class AdminMediaRepository : IAdminMediaRepository
             .Include(item => item.Topic)
             .SingleOrDefaultAsync(item => item.Id == id && item.ReviewStatus == MediaReviewStatus.Pending && item.TopicId != null,
                 cancellationToken);
+    }
+
+    public Task<bool> HasOtherPendingAsync(Guid topicId, Guid mediaId, CancellationToken cancellationToken)
+    {
+        return dbContext.MediaAssets.AnyAsync(
+            item => item.TopicId == topicId && item.Id != mediaId && item.ReviewStatus == MediaReviewStatus.Pending,
+            cancellationToken);
     }
 
     public Task SaveChangesAsync(CancellationToken cancellationToken)

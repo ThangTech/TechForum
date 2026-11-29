@@ -389,6 +389,9 @@ public sealed class ContentReportServiceTests
         public Task<TopicPage> GetPublicPageAsync(TopicQuery query, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task<TopicPage> GetFollowingPageAsync(string followerId, TopicQuery query, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task<TopicPage> GetOwnedPageAsync(string authorId, TopicQuery query, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<Topic?> GetAwaitingReviewForAuthorAsync(Guid id, string authorId, CancellationToken cancellationToken) =>
+            Task.FromResult<Topic?>(null);
+
         public Task<Topic?> GetPublicByIdAsync(Guid id, CancellationToken cancellationToken) =>
             publicTopic is not null && publicTopic.Id == id ? Task.FromResult<Topic?>(publicTopic) : throw new NotSupportedException();
         public Task<Topic?> GetOwnedByIdAsync(Guid id, string authorId, CancellationToken cancellationToken) => throw new NotSupportedException();

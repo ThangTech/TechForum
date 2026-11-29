@@ -28,12 +28,12 @@ public interface INotificationService
     // Mỗi người theo dõi chỉ báo một lần, kể cả khi bỏ theo dõi rồi theo dõi lại.
     Task AddNewFollowerAsync(string recipientId, string followerId, string followerName, CancellationToken cancellationToken);
 
-    // Video trong bài đã được duyệt (hiện cho mọi người) hoặc bị gỡ (kèm lý do).
+    // Video trong bài đã được duyệt hoặc bị gỡ (kèm lý do).
     Task AddMediaReviewedAsync(
         string recipientId,
         Guid topicId,
         string topicTitle,
-        bool approved,
+        MediaReviewOutcome outcome,
         string? reason,
         CancellationToken cancellationToken);
 

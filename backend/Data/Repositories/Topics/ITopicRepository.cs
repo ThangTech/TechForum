@@ -19,6 +19,9 @@ public interface ITopicRepository
 
     Task<Topic?> GetPublicByIdAsync(Guid id, CancellationToken cancellationToken);
 
+    // Bài đang chờ duyệt video, chỉ trả cho chính tác giả.
+    Task<Topic?> GetAwaitingReviewForAuthorAsync(Guid id, string authorId, CancellationToken cancellationToken);
+
     Task<Topic?> GetOwnedByIdAsync(
         Guid id,
         string authorId,

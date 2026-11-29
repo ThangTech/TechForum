@@ -155,7 +155,7 @@ public sealed class AdminTopicService : IAdminTopicService
             topic.Id, topic.Title, topic.Type == TopicType.Article ? "article" : "question",
             new TopicCategoryDto(topic.Category.Id, topic.Category.Name, topic.Category.Slug),
             new TopicAuthorDto(topic.Author.Id, topic.Author.DisplayName),
-            topic.Status == TopicStatus.Published ? "published" : "draft",
+            TopicStatusNames.ToApi(topic.Status),
             topic.CreatedAtUtc, topic.PublishedAtUtc, topic.IsDeleted, topic.IsHiddenByModerator,
             topic.IsDiscussionLocked, topic.IsPinned, topic.AutoHiddenAtUtc is not null, pendingReports);
     }

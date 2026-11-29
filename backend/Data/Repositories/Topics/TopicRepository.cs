@@ -257,6 +257,19 @@ public sealed class TopicRepository : ITopicRepository
             .SingleOrDefaultAsync(topic => topic.Id == id, cancellationToken);
     }
 
+    public Task<Topic?> GetAwaitingReviewForAuthorAsync(Guid id, string authorId, CancellationToken cancellationToken)
+    {
+        return dbContext.Topics.AsNoTracking()
+            .Where(topic => topic.Id == id && topic.AuthorId == authorId && topic.Status == TopicStatus.AwaitingReview &&
+                !topic.IsDeleted && !topic.IsHiddenByModerator)
+            .Include(topic => topic.Category)
+            .Include(topic => topic.Author)
+            .Include(topic => topic.TopicTags)
+                .ThenInclude(item => item.Tag)
+            .AsSplitQuery()
+            .SingleOrDefaultAsync(cancellationToken);
+    }
+
     public Task<Topic?> GetOwnedByIdAsync(
         Guid id,
         string authorId,

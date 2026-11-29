@@ -488,6 +488,9 @@ public sealed class AnswerServiceTests
 
     private sealed class FakeTopicRepository(Topic topic) : ITopicRepository
     {
+        public Task<Topic?> GetAwaitingReviewForAuthorAsync(Guid id, string authorId, CancellationToken cancellationToken) =>
+            Task.FromResult<Topic?>(null);
+
         public Task<Topic?> GetPublicByIdAsync(Guid id, CancellationToken cancellationToken) =>
             Task.FromResult(id == topic.Id && topic.Status == TopicStatus.Published &&
                 topic.PublishedAtUtc is not null && !topic.IsDeleted && !topic.IsHiddenByModerator ? topic : null);
@@ -507,7 +510,7 @@ public sealed class AnswerServiceTests
     private sealed class FakeNotificationService : INotificationService
     {
 
-        public Task AddMediaReviewedAsync(string recipientId, Guid topicId, string topicTitle, bool approved, string? reason, CancellationToken cancellationToken) =>
+        public Task AddMediaReviewedAsync(string recipientId, Guid topicId, string topicTitle, MediaReviewOutcome outcome, string? reason, CancellationToken cancellationToken) =>
             Task.CompletedTask;
         public string? RecipientId { get; private set; }
         public Task AddNewAnswerAsync(string recipientId, Guid topicId, Guid answerId, string answerAuthorName, string topicTitle, CancellationToken cancellationToken)

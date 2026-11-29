@@ -49,6 +49,9 @@ public sealed class ShareCardServiceTests
 
     private sealed class OneTopic(Topic topic) : ITopicRepository
     {
+        public Task<Topic?> GetAwaitingReviewForAuthorAsync(Guid id, string authorId, CancellationToken cancellationToken) =>
+            Task.FromResult<Topic?>(null);
+
         public Task<Topic?> GetPublicByIdAsync(Guid id, CancellationToken cancellationToken) =>
             Task.FromResult<Topic?>(id == topic.Id ? topic : null);
         public Task<TopicPage> GetPublicPageAsync(TopicQuery query, CancellationToken cancellationToken) => throw new NotSupportedException();

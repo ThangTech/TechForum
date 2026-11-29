@@ -1,4 +1,5 @@
 import Button from '@mui/material/Button'
+import Chip from '@mui/material/Chip'
 import MuiLink from '@mui/material/Link'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
@@ -22,8 +23,16 @@ export const MediaReviewCard = ({ media, isApproving, isBusy, onApprove, onRejec
     {/* preload="metadata": chỉ tải vài KB thông tin, video chỉ tải khi quản trị viên bấm phát. */}
     <video className="admin-media-card__video" controls playsInline preload="metadata" src={toMediaUrl(media.url)} />
     <div className="admin-media-card__body">
+      <Chip
+        label={media.topic.isAwaitingReview ? 'Bài mới, chờ video này để lên' : 'Video thêm vào bài đã đăng'}
+        size="small"
+        sx={{ mb: 1, fontWeight: 700 }}
+      />
       <Typography component="h2" sx={{ color: 'var(--color-heading)', fontSize: '1rem', fontWeight: 700 }}>
-        <MuiLink component={Link} target="_blank" to={appRoutes.topic(media.topic.id)} underline="hover">{media.topic.title}</MuiLink>
+        {/* Bài chưa lên thì chỉ tác giả mở được, nên chỉ ghi tên bài. */}
+        {media.topic.isAwaitingReview
+          ? media.topic.title
+          : <MuiLink component={Link} target="_blank" to={appRoutes.topic(media.topic.id)} underline="hover">{media.topic.title}</MuiLink>}
       </Typography>
       <Typography color="text.secondary" sx={{ mt: 0.5 }} variant="body2">
         Đăng bởi{' '}

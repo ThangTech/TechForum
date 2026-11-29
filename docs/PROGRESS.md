@@ -7,7 +7,8 @@ Tài liệu này chỉ đánh dấu một mục **đạt** khi đã có bằng c
 
 ## Duyệt video và lưu 720p — 2026-11-29
 
-- [x] Video mới chờ duyệt: người khác thấy khung "đang được kiểm duyệt", tác giả vẫn xem được kèm thông báo.
+- [x] Bài mới có video chờ duyệt cả bài (như YouTube, Reddit): chỉ tác giả thấy, duyệt video cuối thì bài lên,
+      gỡ thì bài về bản nháp. Video thêm vào bài đã đăng chỉ hiện với người khác khi được duyệt.
 - [x] Trang quản trị "Duyệt media": xem video, duyệt hoặc gỡ (có lý do), ghi nhật ký và báo người đăng.
 - [x] Cloudinary thu video về tối đa 720p khi nhận và chỉ lưu bản này.
 - [ ] Quét tự động bằng AI (chờ chọn dịch vụ và key).

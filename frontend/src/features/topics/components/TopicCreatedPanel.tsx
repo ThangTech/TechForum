@@ -19,10 +19,14 @@ export const TopicCreatedPanel = ({ actionLabel = 'Soạn nội dung khác', top
       <Typography sx={{ color: 'success.main', fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase' }}>Đã lưu thành công</Typography>
       <Typography component="h1" sx={{ mt: 1, color: 'var(--color-heading)', fontSize: '1.5rem', fontWeight: 800 }}>{topic.title}</Typography>
       <Typography color="text.secondary" sx={{ mt: 1.5 }} variant="body2">
-        {topic.status === 'published' ? 'Nội dung đã được xuất bản.' : 'Bản nháp chỉ bạn mới có thể quản lý.'}
+        {topic.status === 'published'
+          ? 'Nội dung đã được xuất bản.'
+          : topic.status === 'pending'
+            ? 'Bài có video mới nên sẽ hiện cho mọi người sau khi video được duyệt. Bạn sẽ nhận thông báo khi có kết quả.'
+            : 'Bản nháp chỉ bạn mới có thể quản lý.'}
       </Typography>
       <Stack direction="row" sx={{ mt: 3, justifyContent: 'center', gap: 1.5 }}>
-        {topic.status === 'published' && (
+        {topic.status !== 'draft' && (
           <Button component={Link} to={appRoutes.topic(topic.id)} variant="contained">Xem nội dung</Button>
         )}
         <Button onClick={onReset} type="button" variant="outlined">{actionLabel}</Button>

@@ -12,7 +12,8 @@ public sealed record AdminMediaReviewDto(
     TopicAuthorDto Uploader,
     AdminMediaTopicDto Topic);
 
-public sealed record AdminMediaTopicDto(Guid Id, string Title);
+// IsAwaitingReview: bài mới đang chờ video này để lên; false là video thêm vào bài đã đăng.
+public sealed record AdminMediaTopicDto(Guid Id, string Title, bool IsAwaitingReview);
 
 public sealed class AdminMediaQuery : PageQuery
 {

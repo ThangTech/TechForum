@@ -7,7 +7,7 @@ import { isInitialLoading } from '../../../shared/query/status'
 import { isGuid } from '../../../shared/utils/ids'
 import { useAuth } from '../../auth/hooks/authState'
 import { prepareReadingContent } from '../utils/readingContent'
-import { useMyTopicForEdit, useTopic } from './topics'
+import { useTopic } from './topics'
 
 // The page of one post: the post, its body ready to read (with the table of contents), and the jump to a heading
 // when the address ends with #heading-id.
@@ -27,14 +27,12 @@ export const useTopicDetailPage = () => {
   const error = isValidId ? loadError : 'Đường dẫn nội dung không hợp lệ.'
   const isNotFound = !isValidId || (requestError instanceof ApiError && requestError.status === 404)
   const isOwnTopic = Boolean(topic && user?.id === topic.author.id)
+  // API đã bỏ video chờ duyệt khỏi nội dung với người đọc khác; tác giả nhận đủ video của mình.
   const pendingVideoCount = topic?.pendingVideoCount ?? 0
-  // Bản công khai thay video chờ duyệt bằng khung chờ. Tác giả thì vẫn được xem video của mình, nên lấy nội dung
-  // đầy đủ từ API bài của tôi; trong lúc chờ (hoặc khi lỗi) vẫn dùng bản công khai.
-  const ownTopicQuery = useMyTopicForEdit(topicId, isOwnTopic && pendingVideoCount > 0)
-  const bodyHtml = (isOwnTopic && ownTopicQuery.data?.bodyHtml) || topic?.bodyHtml
+  const isAwaitingReview = topic?.isAwaitingReview ?? false
   const readingContent = useMemo(
-    () => topic && bodyHtml !== undefined ? prepareReadingContent(toDisplayMediaHtml(bodyHtml), topic.id) : null,
-    [topic, bodyHtml],
+    () => topic ? prepareReadingContent(toDisplayMediaHtml(topic.bodyHtml), topic.id) : null,
+    [topic],
   )
 
   useEffect(() => {
@@ -58,6 +56,7 @@ export const useTopicDetailPage = () => {
     isTopicReady: !isLoading && !error && topic?.id === topicId && readingContent !== null,
     isOwnTopic,
     pendingVideoCount,
+    isAwaitingReview,
     wasUpdatedAfterPublication: Boolean(topic?.updatedAtUtc &&
       new Date(topic.updatedAtUtc).getTime() > new Date(topic.publishedAtUtc).getTime()),
   }

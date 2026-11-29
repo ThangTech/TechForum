@@ -43,7 +43,8 @@ export const MediaRejectDialog = ({ media, onClose, onConfirm }: {
       title="Gỡ video khỏi bài?"
     >
       <Typography sx={{ lineHeight: '1.6rem' }} variant="body2">
-        Video sẽ bị xóa khỏi bài "{media.topic.title}" và khỏi kho lưu trữ. Phần còn lại của bài giữ nguyên.
+        Video sẽ bị xóa khỏi bài "{media.topic.title}" và khỏi kho lưu trữ.
+        {media.topic.isAwaitingReview ? ' Bài chưa lên nên sẽ về bản nháp để tác giả sửa rồi đăng lại.' : ' Phần còn lại của bài giữ nguyên.'}
         {' '}{media.uploader.displayName} sẽ nhận thông báo kèm lý do bên dưới.
       </Typography>
       <TextField

@@ -105,20 +105,28 @@ public sealed class NotificationService : INotificationService
         string recipientId,
         Guid topicId,
         string topicTitle,
-        bool approved,
+        MediaReviewOutcome outcome,
         string? reason,
         CancellationToken cancellationToken)
     {
         var now = timeProvider.GetUtcNow();
+        var approved = outcome is MediaReviewOutcome.VideoShown or MediaReviewOutcome.TopicPublished;
+        var (title, message) = outcome switch
+        {
+            MediaReviewOutcome.TopicPublished => ("Bài đã được đăng", $"Video đã được duyệt, bài \"{topicTitle}\" đã hiện cho mọi người."),
+            MediaReviewOutcome.VideoShown => ("Video đã được duyệt", $"Video mới trong bài \"{topicTitle}\" đã hiện cho mọi người."),
+            MediaReviewOutcome.TopicBackToDraft => ("Video bị gỡ, bài về bản nháp",
+                $"Video trong bài \"{topicTitle}\" đã bị gỡ. Lý do: {reason?.TrimEnd('.')}. Bài đã chuyển về bản nháp, bạn có thể sửa rồi đăng lại."),
+            _ => ("Video bị gỡ khỏi bài", $"Video trong bài \"{topicTitle}\" đã bị gỡ. Lý do: {reason}")
+        };
         var added = await notificationRepository.AddIfMissingAsync(new Notification
         {
             UserId = recipientId,
             Type = approved ? "media-approved" : "media-rejected",
-            Title = approved ? "Video đã được duyệt" : "Video bị gỡ khỏi bài",
-            Message = approved
-                ? $"Video trong bài \"{topicTitle}\" đã hiện cho mọi người."
-                : $"Video trong bài \"{topicTitle}\" đã bị gỡ. Lý do: {reason}",
-            Link = $"/topics/{topicId}",
+            Title = title,
+            Message = message,
+            // Bài về bản nháp thì mở trang sửa; còn lại mở bài.
+            Link = outcome == MediaReviewOutcome.TopicBackToDraft ? $"/topics/{topicId}/edit" : $"/topics/{topicId}",
             // Mỗi lần duyệt là một thông báo riêng, kể cả với cùng một bài.
             SourceKey = $"media-review:{topicId}:{now.ToUnixTimeMilliseconds()}",
             CreatedAtUtc = now

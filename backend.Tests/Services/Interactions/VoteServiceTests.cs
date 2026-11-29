@@ -545,6 +545,9 @@ public sealed class VoteServiceTests
 
     private sealed class FakeTopics(Topic topic) : ITopicRepository
     {
+        public Task<Topic?> GetAwaitingReviewForAuthorAsync(Guid id, string authorId, CancellationToken cancellationToken) =>
+            Task.FromResult<Topic?>(null);
+
         public Task<Topic?> GetPublicByIdAsync(Guid id, CancellationToken cancellationToken) =>
             Task.FromResult(id == topic.Id && topic.Status == TopicStatus.Published && topic.PublishedAtUtc is not null &&
                 !topic.IsDeleted && !topic.IsHiddenByModerator ? topic : null);

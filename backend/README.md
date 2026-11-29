@@ -452,16 +452,23 @@ của thành viên (`isChosen: false`) cho đủ 12 chỗ, nên người chưa c
 ## Duyệt video
 
 Ảnh được quét ngay khi tải lên nên hiện luôn. Video quét lâu hơn, nên mỗi video mới có `ReviewStatus = Pending`
-(`MediaReviewStatus`; tệp cũ trước migration `AddMediaReviewStatus` là `Approved`):
+(`MediaReviewStatus`; tệp cũ trước migration `AddMediaReviewStatus` là `Approved`). Như YouTube, TikTok, Reddit, người
+đọc không thấy khung chờ nào:
 
-- `GET /api/topics/{id}` thay video chờ duyệt bằng `<p class="media-pending">Video đang được kiểm duyệt…</p>` và trả
-  `pendingVideoCount`. Dữ liệu này công khai, mọi người nhận cùng một bản; tác giả xem video của mình qua
-  `GET /api/topics/mine/{id}` (trang bài tự dùng bản này cho tác giả). Bản lưu trong DB không đổi.
-- `GET /api/admin/media/pending` (quản trị viên, `page`, `pageSize`): video chờ duyệt đã gắn vào bài, cũ nhất trước.
-- `POST /api/admin/media/{id}/approve`: video hiện cho mọi người.
+- **Bài mới có video chờ duyệt** được lưu với `TopicStatus.AwaitingReview` (API trả `status: "pending"`) và chưa có
+  `PublishedAtUtc`, nên không nằm trong danh sách, tìm kiếm, hồ sơ hay sitemap (`TopicVisibility`). `GET /api/topics/{id}`
+  chỉ trả bài này cho tác giả (`isAwaitingReview: true`), người khác nhận 404. Bài chờ duyệt vẫn tính vào giới hạn số bài
+  trong ngày.
+- **Bài đã đăng được thêm video**: bài vẫn công khai, `GET /api/topics/{id}` bỏ video chờ duyệt khỏi `bodyHtml` với người
+  đọc khác (tác giả vẫn thấy) và trả `pendingVideoCount`. Bản lưu trong DB không đổi.
+- `GET /api/admin/media/pending` (quản trị viên, `page`, `pageSize`): video chờ duyệt của bài chờ duyệt hoặc bài đã đăng
+  (không gồm bản nháp), cũ nhất trước; `topic.isAwaitingReview` cho biết là bài mới hay video thêm vào bài cũ.
+- `POST /api/admin/media/{id}/approve`: video hiện cho mọi người. Nếu đó là video cuối cùng của bài chờ duyệt thì bài lên
+  luôn, ngày đăng là lúc duyệt.
 - `POST /api/admin/media/{id}/reject`, body `{ "reason": "…" }` (5–300 ký tự): gỡ thẻ `<video>` khỏi bài, tách tệp khỏi
-  bài rồi xóa trên Cloudinary (lỗi thì việc dọn tệp mồ côi hằng ngày xóa sau).
-- Cả hai đều ghi nhật ký (`media.approve`, `media.reject`) và gửi thông báo cho người đăng (kèm lý do khi gỡ).
+  bài rồi xóa trên Cloudinary (lỗi thì việc dọn tệp mồ côi hằng ngày xóa sau). Bài chờ duyệt thì về bản nháp.
+- Cả hai đều ghi nhật ký (`media.approve`, `media.reject`) và gửi thông báo cho người đăng (`MediaReviewOutcome`: bài đã
+  đăng, video đã hiện, video bị gỡ, bài về bản nháp kèm lý do). Bài còn video khác chờ thì chưa báo.
 
 Video được Cloudinary thu về tối đa 720p ngay khi nhận (`Cloudinary:VideoMaxHeight`, `c_limit`, chất lượng tự động)
 và chỉ lưu bản đã thu nhỏ, để tiết kiệm dung lượng và băng thông của gói miễn phí. Bước quét tự động bằng AI sẽ duyệt

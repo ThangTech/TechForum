@@ -13,15 +13,11 @@ public sealed class PendingVideoHtmlTests
         "<p>Giữa</p><video controls=\"\" src=\"" + Approved + "\"></video><p>Sau</p>";
 
     [Fact]
-    public void Hide_ReplacesOnlyThePendingVideoWithTheNotice()
+    public void Hide_LeavesOutOnlyThePendingVideo()
     {
         var html = PendingVideoHtml.Hide(Body, [Pending]);
 
-        Assert.DoesNotContain(Pending, html);
-        Assert.Contains(Approved, html);
-        Assert.Contains("đang được kiểm duyệt", html);
-        Assert.StartsWith("<p>Trước</p><p class=\"media-pending\">", html);
-        Assert.EndsWith("<p>Sau</p>", html);
+        Assert.Equal("<p>Trước</p><p>Giữa</p><video controls=\"\" src=\"" + Approved + "\"></video><p>Sau</p>", html);
     }
 
     [Fact]

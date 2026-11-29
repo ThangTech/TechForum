@@ -51,14 +51,29 @@ public sealed class AdminMediaService : IAdminMediaService
         var media = await repository.GetPendingAsync(mediaId, cancellationToken);
         if (media?.Topic is null) return Result.Fail(ErrorType.NotFound, NotFoundTitle, NotFoundMessage);
 
+        var now = timeProvider.GetUtcNow();
+        var topic = media.Topic;
         media.ReviewStatus = MediaReviewStatus.Approved;
-        media.ReviewedAtUtc = timeProvider.GetUtcNow();
+        media.ReviewedAtUtc = now;
         media.ReviewedById = administratorId;
+        // Video cuối cùng của bài chờ duyệt: bài lên, ngày đăng là lúc này để bài nằm đúng chỗ trong "Mới nhất".
+        var outcome = MediaReviewOutcome.VideoShown;
+        if (topic.Status == TopicStatus.AwaitingReview && !await repository.HasOtherPendingAsync(topic.Id, media.Id, cancellationToken))
+        {
+            topic.Status = TopicStatus.Published;
+            topic.PublishedAtUtc = now;
+            outcome = MediaReviewOutcome.TopicPublished;
+        }
         await repository.SaveChangesAsync(cancellationToken);
 
         await auditService.RecordAsync(administratorId, "media.approve", "media", media.Id.ToString(),
-            "pending", "approved", "Video phù hợp", cancellationToken);
-        await notificationService.AddMediaReviewedAsync(media.UploaderId, media.Topic.Id, media.Topic.Title, approved: true, null, cancellationToken);
+            "pending", outcome == MediaReviewOutcome.TopicPublished ? $"approved, đăng bài {topic.Id}" : "approved",
+            "Video phù hợp", cancellationToken);
+        // Bài vẫn còn video khác chờ duyệt thì chưa báo: tác giả nhận một thông báo khi cả bài lên.
+        if (topic.Status != TopicStatus.AwaitingReview)
+        {
+            await notificationService.AddMediaReviewedAsync(media.UploaderId, topic.Id, topic.Title, outcome, null, cancellationToken);
+        }
         return Result.Success();
     }
 
@@ -72,6 +87,14 @@ public sealed class AdminMediaService : IAdminMediaService
         var topic = media.Topic;
         topic.BodyHtml = PendingVideoHtml.Remove(topic.BodyHtml, media.PublicUrl);
         topic.UpdatedAtUtc = timeProvider.GetUtcNow();
+        // Bài chưa lên thì về bản nháp: tác giả quyết định đăng phần còn lại hay sửa lại. Bài đã đăng giữ nguyên.
+        var outcome = MediaReviewOutcome.VideoRemoved;
+        if (topic.Status == TopicStatus.AwaitingReview)
+        {
+            topic.Status = TopicStatus.Draft;
+            topic.PublishedAtUtc = null;
+            outcome = MediaReviewOutcome.TopicBackToDraft;
+        }
         media.TopicId = null;
         media.Topic = null;
         await repository.SaveChangesAsync(cancellationToken);
@@ -83,8 +106,9 @@ public sealed class AdminMediaService : IAdminMediaService
 
         var trimmedReason = reason.Trim();
         await auditService.RecordAsync(administratorId, "media.reject", "media", mediaId.ToString(),
-            "pending", $"gỡ khỏi bài {topic.Id}", trimmedReason, cancellationToken);
-        await notificationService.AddMediaReviewedAsync(media.UploaderId, topic.Id, topic.Title, approved: false, trimmedReason, cancellationToken);
+            "pending", outcome == MediaReviewOutcome.TopicBackToDraft ? $"gỡ khỏi bài {topic.Id}, bài về bản nháp" : $"gỡ khỏi bài {topic.Id}",
+            trimmedReason, cancellationToken);
+        await notificationService.AddMediaReviewedAsync(media.UploaderId, topic.Id, topic.Title, outcome, trimmedReason, cancellationToken);
         return Result.Success();
     }
 
@@ -114,6 +138,6 @@ public sealed class AdminMediaService : IAdminMediaService
             media.Length,
             media.CreatedAtUtc,
             new TopicAuthorDto(media.Uploader.Id, media.Uploader.DisplayName),
-            new AdminMediaTopicDto(media.Topic!.Id, media.Topic.Title));
+            new AdminMediaTopicDto(media.Topic!.Id, media.Topic.Title, media.Topic.Status == TopicStatus.AwaitingReview));
     }
 }

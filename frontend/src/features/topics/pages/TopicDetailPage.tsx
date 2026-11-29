@@ -30,7 +30,7 @@ const formatDateTime = (value: string) => new Intl.DateTimeFormat('vi-VN', {
 }).format(new Date(value))
 
 export const TopicDetailPage = () => {
-  const { topic, readingContent, isLoading, error, notFoundTitle, retry, isTopicReady, isOwnTopic, pendingVideoCount, wasUpdatedAfterPublication } =
+  const { topic, readingContent, isLoading, error, notFoundTitle, retry, isTopicReady, isOwnTopic, pendingVideoCount, isAwaitingReview, wasUpdatedAfterPublication } =
     useTopicDetailPage()
   usePageMeta(topic?.title, topic?.summary)
   const [answerCount, setAnswerCount] = useState<number | null>(null)
@@ -135,10 +135,16 @@ export const TopicDetailPage = () => {
                   )}
                 </Box>
 
-                {isOwnTopic && pendingVideoCount > 0 && (
+                {isOwnTopic && isAwaitingReview && (
                   <Alert severity="info" sx={{ mx: { xs: 3, sm: 4 }, mt: 3 }}>
-                    {pendingVideoCount === 1 ? 'Video' : `${pendingVideoCount} video`} trong bài đang chờ kiểm duyệt. Bạn vẫn xem được,
-                    người khác sẽ thấy sau khi video được duyệt; bạn sẽ nhận thông báo khi có kết quả.
+                    Bài đang chờ duyệt video nên mới chỉ bạn xem được. Bài sẽ hiện cho mọi người khi video được duyệt;
+                    bạn sẽ nhận thông báo khi có kết quả.
+                  </Alert>
+                )}
+                {isOwnTopic && !isAwaitingReview && pendingVideoCount > 0 && (
+                  <Alert severity="info" sx={{ mx: { xs: 3, sm: 4 }, mt: 3 }}>
+                    {pendingVideoCount === 1 ? 'Video mới' : `${pendingVideoCount} video mới`} trong bài đang chờ duyệt. Bạn vẫn xem được,
+                    người khác sẽ thấy sau khi video được duyệt.
                   </Alert>
                 )}
                 <RichHtml
@@ -153,6 +159,8 @@ export const TopicDetailPage = () => {
                   }}
                 />
               </article>
+              {/* Bài chưa lên thì chưa ai bình chọn, lưu, chia sẻ hay trả lời được. */}
+              {!isAwaitingReview && <>
               <TopicActionRail
                 answerCount={answerCount}
                 authorId={topic.author.id}
@@ -171,6 +179,7 @@ export const TopicDetailPage = () => {
                 topicType={topic.type}
               />
               <RelatedTopics key={`related-${topic.id}`} topicId={topic.id} />
+              </>}
             </div>
           </div>
         )}

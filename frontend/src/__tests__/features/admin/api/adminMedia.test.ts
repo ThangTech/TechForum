@@ -13,7 +13,7 @@ const media = {
   length: 1024,
   createdAtUtc: '2026-11-29T10:00:00Z',
   uploader: { id: 'member', displayName: 'An' },
-  topic: { id: '00000000-0000-0000-0000-000000000010', title: 'Lỗi build' },
+  topic: { id: '00000000-0000-0000-0000-000000000010', title: 'Lỗi build', isAwaitingReview: true },
 }
 
 afterEach(() => vi.unstubAllGlobals())

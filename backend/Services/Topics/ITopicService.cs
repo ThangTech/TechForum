@@ -18,7 +18,8 @@ public interface ITopicService
         TopicQuery query,
         CancellationToken cancellationToken);
 
-    Task<TopicDetailDto?> GetPublicByIdAsync(Guid id, CancellationToken cancellationToken);
+    // viewerId: tác giả thì thấy cả bài đang chờ duyệt video và video chờ duyệt của mình.
+    Task<TopicDetailDto?> GetPublicByIdAsync(Guid id, CancellationToken cancellationToken, string? viewerId = null);
 
     Task<OwnTopicDto?> GetOwnedByIdAsync(
         Guid id,

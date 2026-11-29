@@ -2,16 +2,14 @@ using System.Text.RegularExpressions;
 
 namespace TechForum.Api.Services;
 
-// Đổi thẻ <video> trong nội dung đã làm sạch: video chờ duyệt thành khung báo cho người đọc, video bị gỡ thì bỏ hẳn.
+// Bỏ thẻ <video> khỏi nội dung đã làm sạch: video chờ duyệt (với người đọc khác tác giả) và video bị gỡ. Như các
+// trang lớn, người đọc không thấy khung chờ nào, video chỉ đơn giản là chưa có cho tới khi được duyệt.
 // Nội dung đi qua HtmlSanitizer trước khi lưu nên thẻ luôn có dạng <video ... src="địa chỉ" ...></video>.
 public static class PendingVideoHtml
 {
-    public const string Placeholder =
-        "<p class=\"media-pending\">Video đang được kiểm duyệt và sẽ hiện khi được duyệt.</p>";
-
     public static string Hide(string html, IReadOnlyCollection<string> videoUrls)
     {
-        return videoUrls.Aggregate(html, (current, url) => Replace(current, url, Placeholder));
+        return videoUrls.Aggregate(html, (current, url) => Replace(current, url, string.Empty));
     }
 
     public static string Remove(string html, string videoUrl)

@@ -30,7 +30,47 @@ public sealed class AdminMediaServiceTests
         Assert.Equal("admin", media.ReviewedById);
         Assert.NotNull(media.ReviewedAtUtc);
         Assert.Equal(["media.approve"], audit.Actions);
-        Assert.Equal(("uploader", true), Assert.Single(notifications.Reviews));
+        Assert.Equal(("uploader", MediaReviewOutcome.VideoShown), Assert.Single(notifications.Reviews));
+        Assert.Equal(TopicStatus.Published, media.Topic!.Status);
+    }
+
+    [Fact]
+    public async Task ApproveAsync_TheLastVideoOfAWaitingPost_PublishesThePostNow()
+    {
+        var media = AddPendingVideo(TopicStatus.AwaitingReview);
+        var topic = media.Topic!;
+
+        await CreateService().ApproveAsync(media.Id, "admin", default);
+
+        Assert.Equal(TopicStatus.Published, topic.Status);
+        Assert.NotNull(topic.PublishedAtUtc);
+        Assert.Equal(("uploader", MediaReviewOutcome.TopicPublished), Assert.Single(notifications.Reviews));
+    }
+
+    [Fact]
+    public async Task ApproveAsync_WhenThePostHasAnotherVideoWaiting_KeepsItWaitingAndDoesNotNotifyYet()
+    {
+        var media = AddPendingVideo(TopicStatus.AwaitingReview);
+        repository.OtherPending = true;
+
+        await CreateService().ApproveAsync(media.Id, "admin", default);
+
+        Assert.Equal(TopicStatus.AwaitingReview, media.Topic!.Status);
+        Assert.Null(media.Topic.PublishedAtUtc);
+        Assert.Empty(notifications.Reviews);
+    }
+
+    [Fact]
+    public async Task RejectAsync_ForAWaitingPost_SendsThePostBackToDraft()
+    {
+        var media = AddPendingVideo(TopicStatus.AwaitingReview);
+        var topic = media.Topic!;
+
+        await CreateService().RejectAsync(media.Id, "admin", "Không phù hợp", default);
+
+        Assert.Equal(TopicStatus.Draft, topic.Status);
+        Assert.Null(topic.PublishedAtUtc);
+        Assert.Equal(("uploader", MediaReviewOutcome.TopicBackToDraft), Assert.Single(notifications.Reviews));
     }
 
     [Fact]
@@ -48,7 +88,8 @@ public sealed class AdminMediaServiceTests
         Assert.Same(media, repository.Deleted);
         Assert.Equal(["media.reject"], audit.Actions);
         Assert.Equal("Có hình ảnh bạo lực", audit.Reasons.Single());
-        Assert.Equal(("uploader", false), Assert.Single(notifications.Reviews));
+        Assert.Equal(("uploader", MediaReviewOutcome.VideoRemoved), Assert.Single(notifications.Reviews));
+        Assert.Equal(TopicStatus.Published, topic.Status);
     }
 
     [Fact]
@@ -74,7 +115,7 @@ public sealed class AdminMediaServiceTests
         Assert.Empty(audit.Actions);
     }
 
-    private MediaAsset AddPendingVideo()
+    private MediaAsset AddPendingVideo(TopicStatus status = TopicStatus.Published)
     {
         var topic = new Topic
         {
@@ -83,7 +124,9 @@ public sealed class AdminMediaServiceTests
             Slug = "loi-khi-build-docker",
             Summary = "Tóm tắt",
             BodyHtml = $"<p>Mô tả lỗi</p><video controls=\"\" src=\"{VideoUrl}\"></video><p>Cảm ơn</p>",
-            AuthorId = "uploader"
+            AuthorId = "uploader",
+            Status = status,
+            PublishedAtUtc = status == TopicStatus.Published ? DateTimeOffset.UtcNow.AddDays(-1) : null
         };
         var media = new MediaAsset
         {
@@ -116,6 +159,11 @@ public sealed class AdminMediaServiceTests
         public Task<MediaAsset?> GetPendingAsync(Guid id, CancellationToken cancellationToken) =>
             Task.FromResult(Item?.Id == id && Item.ReviewStatus == MediaReviewStatus.Pending ? Item : null);
 
+        public bool OtherPending { get; set; }
+
+        public Task<bool> HasOtherPendingAsync(Guid topicId, Guid mediaId, CancellationToken cancellationToken) =>
+            Task.FromResult(OtherPending);
+
         public Task SaveChangesAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 
         public Task DeleteAsync(MediaAsset mediaAsset, CancellationToken cancellationToken)
@@ -141,11 +189,11 @@ public sealed class AdminMediaServiceTests
 
     private sealed class FakeNotifications : INotificationService
     {
-        public List<(string Recipient, bool Approved)> Reviews { get; } = [];
+        public List<(string Recipient, MediaReviewOutcome Outcome)> Reviews { get; } = [];
 
-        public Task AddMediaReviewedAsync(string recipientId, Guid topicId, string topicTitle, bool approved, string? reason, CancellationToken cancellationToken)
+        public Task AddMediaReviewedAsync(string recipientId, Guid topicId, string topicTitle, MediaReviewOutcome outcome, string? reason, CancellationToken cancellationToken)
         {
-            Reviews.Add((recipientId, approved));
+            Reviews.Add((recipientId, outcome));
             return Task.CompletedTask;
         }
 

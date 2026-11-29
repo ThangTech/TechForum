@@ -10,6 +10,9 @@ public interface IAdminMediaRepository
     // Kèm bài chứa video, để gỡ video khỏi nội dung khi bị từ chối.
     Task<MediaAsset?> GetPendingAsync(Guid id, CancellationToken cancellationToken);
 
+    // Bài còn video nào khác chờ duyệt không (bài chỉ lên khi mọi video đều được duyệt).
+    Task<bool> HasOtherPendingAsync(Guid topicId, Guid mediaId, CancellationToken cancellationToken);
+
     Task SaveChangesAsync(CancellationToken cancellationToken);
 
     Task DeleteAsync(MediaAsset mediaAsset, CancellationToken cancellationToken);

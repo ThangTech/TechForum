@@ -75,7 +75,7 @@ public sealed class TopicsController : ControllerBase
         Guid id,
         CancellationToken cancellationToken)
     {
-        var topic = await topicService.GetPublicByIdAsync(id, cancellationToken);
+        var topic = await topicService.GetPublicByIdAsync(id, cancellationToken, User.GetUserIdOrNull());
         if (topic is null)
         {
             return NotFound(new ProblemDetails

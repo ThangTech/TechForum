@@ -41,16 +41,18 @@ export const OwnTopicList = ({ data, onDelete, onPageChange }: OwnTopicListProps
             <Stack direction="row" sx={{ flexWrap: 'wrap', alignItems: 'center', gap: 1 }}>
               <TopicTypeBadge type={topic.type} />
               <Chip
-                label={topic.status === 'published' ? 'Đã xuất bản' : 'Bản nháp'}
+                label={topic.status === 'published' ? 'Đã xuất bản' : topic.status === 'pending' ? 'Chờ duyệt video' : 'Bản nháp'}
                 size="small"
                 sx={topic.status === 'published'
                   ? { bgcolor: 'success.light', color: 'success.main', fontWeight: 700 }
-                  : { bgcolor: 'var(--color-hover)', color: 'text.primary', fontWeight: 700 }}
+                  : topic.status === 'pending'
+                    ? { bgcolor: 'var(--color-question-soft)', color: 'var(--color-question)', fontWeight: 700 }
+                    : { bgcolor: 'var(--color-hover)', color: 'text.primary', fontWeight: 700 }}
               />
               {topic.isHiddenByModerator && <Typography color="error" component="span" sx={{ fontSize: '0.75rem', fontWeight: 700 }}>Đã bị ẩn bởi quản trị viên</Typography>}
               {topic.isDiscussionLocked && <Typography color="text.secondary" component="span" sx={{ fontSize: '0.75rem', fontWeight: 600 }}>Đã khóa thảo luận</Typography>}
             </Stack>
-            {topic.status === 'published' && !topic.isHiddenByModerator ? (
+            {topic.status !== 'draft' && !topic.isHiddenByModerator ? (
               <MuiLink component={Link} sx={{ ...titleSx, '&:hover': { color: 'primary.main' } }} to={appRoutes.topic(topic.id)} underline="none">
                 {topic.title}
               </MuiLink>

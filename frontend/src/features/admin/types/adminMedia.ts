@@ -6,7 +6,8 @@ export interface PendingMedia {
   length: number
   createdAtUtc: string
   uploader: { id: string; displayName: string }
-  topic: { id: string; title: string }
+  // isAwaitingReview: bài mới đang chờ video này để lên; false là video thêm vào bài đã đăng.
+  topic: { id: string; title: string; isAwaitingReview: boolean }
 }
 
 export interface PendingMediaPage {

@@ -81,17 +81,22 @@ public sealed partial class TopicService : ITopicService
             totalPages);
     }
 
-    public async Task<TopicDetailDto?> GetPublicByIdAsync(Guid id, CancellationToken cancellationToken)
+    public async Task<TopicDetailDto?> GetPublicByIdAsync(Guid id, CancellationToken cancellationToken, string? viewerId = null)
     {
         var topic = await topicRepository.GetPublicByIdAsync(id, cancellationToken);
+        if (topic is null && viewerId is not null)
+        {
+            topic = await topicRepository.GetAwaitingReviewForAuthorAsync(id, viewerId, cancellationToken);
+        }
         if (topic is null) return null;
 
-        // Trang bài là dữ liệu công khai (mọi người nhận cùng một bản), nên video chờ duyệt bị ẩn với cả tác giả;
-        // trang bài của tác giả lấy bản đầy đủ từ /api/topics/mine/{id}. Bài không có video thì khỏi hỏi DB.
+        // Video chờ duyệt bị bỏ khỏi nội dung với người đọc khác (họ không thấy dấu vết gì); tác giả vẫn thấy video
+        // của mình. Bài không có video thì khỏi hỏi DB.
         IReadOnlyList<string> pendingVideos = topic.BodyHtml.Contains("<video", StringComparison.OrdinalIgnoreCase)
             ? await mediaAssetRepository.GetPendingVideoUrlsAsync(topic.Id, cancellationToken)
             : [];
-        return MapDetail(topic, timeProvider.GetUtcNow(), pendingVideos);
+        var isAuthor = viewerId is not null && viewerId == topic.AuthorId;
+        return MapDetail(topic, timeProvider.GetUtcNow(), pendingVideos, isAuthor);
     }
 
     public async Task<OwnTopicDto?> GetOwnedByIdAsync(
@@ -150,6 +155,7 @@ public sealed partial class TopicService : ITopicService
         var values = validation.Values;
         var slug = await CreateUniqueSlugAsync(values.Title, cancellationToken);
         var now = timeProvider.GetUtcNow();
+        var status = request.Publish ? PublishedOrAwaiting(values) : TopicStatus.Draft;
         var topic = new Topic
         {
             Title = values.Title,
@@ -159,11 +165,12 @@ public sealed partial class TopicService : ITopicService
             SearchText = TopicSearchText.Build(values.Title, values.Summary, values.SanitizedBody),
             CoverImageUrl = mediaUrlRules.FindFirstImageUrl(values.SanitizedBody),
             Type = values.Type,
-            Status = request.Publish ? TopicStatus.Published : TopicStatus.Draft,
+            Status = status,
             CategoryId = values.Category.Id,
             AuthorId = authorId,
             CreatedAtUtc = now,
-            PublishedAtUtc = request.Publish ? now : null,
+            // Bài chờ duyệt video có ngày đăng khi được duyệt, để lên đúng chỗ trong "Mới nhất".
+            PublishedAtUtc = status == TopicStatus.Published ? now : null,
             TopicTags = values.Tags.Select(tag => new TopicTag { TagId = tag.Id }).ToList(),
             MediaAssets = values.MediaAssets.ToList()
         };
@@ -215,8 +222,8 @@ public sealed partial class TopicService : ITopicService
             return validation.Error;
         }
 
-        // Xuất bản một bản nháp cũng tính như đăng bài mới.
-        if (request.Publish && topic.Status != TopicStatus.Published)
+        // Xuất bản một bản nháp cũng tính như đăng bài mới; bài đang chờ duyệt đã được tính lúc bấm đăng.
+        if (request.Publish && topic.Status == TopicStatus.Draft)
         {
             var refusal = await CheckPublishAsync(authorId, "xuất bản bài tiếp", cancellationToken);
             if (refusal is not null) return refusal;
@@ -235,8 +242,18 @@ public sealed partial class TopicService : ITopicService
         }
 
         topic.CategoryId = values.Category.Id;
-        topic.Status = request.Publish ? TopicStatus.Published : TopicStatus.Draft;
-        topic.PublishedAtUtc = request.Publish ? topic.PublishedAtUtc ?? timeProvider.GetUtcNow() : null;
+        // Bài đã công khai thì vẫn công khai khi thêm video (đã có người đọc, có thể đã có trả lời); chỉ video mới bị
+        // ẩn cho tới khi được duyệt. Bài chưa công khai thì chờ duyệt nếu còn video chưa duyệt.
+        if (!request.Publish)
+        {
+            topic.Status = TopicStatus.Draft;
+            topic.PublishedAtUtc = null;
+        }
+        else if (topic.Status != TopicStatus.Published)
+        {
+            topic.Status = PublishedOrAwaiting(values);
+            topic.PublishedAtUtc = topic.Status == TopicStatus.Published ? timeProvider.GetUtcNow() : null;
+        }
         topic.UpdatedAtUtc = timeProvider.GetUtcNow();
 
         foreach (var topicTag in topic.TopicTags.Where(item => !values.TagIds.Contains(item.TagId)).ToList())
@@ -289,6 +306,13 @@ public sealed partial class TopicService : ITopicService
         await topicRepository.SaveChangesAsync(cancellationToken);
         await draftRepository.DeleteForTargetAsync(authorId, id, cancellationToken);
         return Result.Success();
+    }
+
+    private static TopicStatus PublishedOrAwaiting(ValidatedTopic values)
+    {
+        return values.MediaAssets.Any(item => item.ReviewStatus == MediaReviewStatus.Pending)
+            ? TopicStatus.AwaitingReview
+            : TopicStatus.Published;
     }
 
     // Giới hạn số bài trong ngày (đếm trong DB) xét trước, để bài bị từ chối không tốn lượt "cách nhau 30 giây".
@@ -456,7 +480,7 @@ public sealed partial class TopicService : ITopicService
             topic.Summary,
             topic.BodyHtml,
             MapType(topic.Type),
-            topic.Status == TopicStatus.Published ? "published" : "draft",
+            TopicStatusNames.ToApi(topic.Status),
             new TopicCategoryDto(values.Category.Id, values.Category.Name, values.Category.Slug),
             values.Tags.Select(tag => new TopicTagDto(tag.Id, tag.Name, tag.Slug)).ToList(),
             values.MediaAssets.Select(MapMedia).ToList(),
@@ -579,20 +603,21 @@ public sealed partial class TopicService : ITopicService
         return topic.PublishedAtUtc.HasValue && ReputationRules.IsScoreHidden(topic.PublishedAtUtc.Value, now);
     }
 
-    private static TopicDetailDto MapDetail(Topic topic, DateTimeOffset now, IReadOnlyList<string> pendingVideos)
+    private static TopicDetailDto MapDetail(Topic topic, DateTimeOffset now, IReadOnlyList<string> pendingVideos, bool isAuthor)
     {
         return new(
             topic.Id,
             topic.Title,
             topic.Slug,
             topic.Summary,
-            pendingVideos.Count == 0 ? topic.BodyHtml : PendingVideoHtml.Hide(topic.BodyHtml, pendingVideos),
+            pendingVideos.Count == 0 || isAuthor ? topic.BodyHtml : PendingVideoHtml.Hide(topic.BodyHtml, pendingVideos),
             MapType(topic.Type),
             MapCategory(topic),
             MapAuthor(topic),
             MapTags(topic),
             topic.CreatedAtUtc,
-            topic.PublishedAtUtc!.Value,
+            // Bài chờ duyệt chưa có ngày đăng; tác giả thấy ngày tạo.
+            topic.PublishedAtUtc ?? topic.CreatedAtUtc,
             topic.UpdatedAtUtc,
             topic.IsPinned,
             topic.IsDiscussionLocked,
@@ -600,7 +625,8 @@ public sealed partial class TopicService : ITopicService
             topic.ShareCount,
             ReputationRules.ShownScore(topic.Score, IsScoreHidden(topic, now)),
             IsScoreHidden(topic, now),
-            pendingVideos.Count);
+            pendingVideos.Count,
+            topic.Status == TopicStatus.AwaitingReview);
     }
 
     private static OwnTopicSummaryDto MapOwnedSummary(Topic topic)
@@ -610,7 +636,7 @@ public sealed partial class TopicService : ITopicService
             topic.Title,
             topic.Summary,
             MapType(topic.Type),
-            topic.Status == TopicStatus.Published ? "published" : "draft",
+            TopicStatusNames.ToApi(topic.Status),
             MapCategory(topic),
             MapTags(topic),
             topic.CreatedAtUtc,
@@ -629,7 +655,7 @@ public sealed partial class TopicService : ITopicService
             topic.Summary,
             topic.BodyHtml,
             MapType(topic.Type),
-            topic.Status == TopicStatus.Published ? "published" : "draft",
+            TopicStatusNames.ToApi(topic.Status),
             MapCategory(topic),
             MapTags(topic),
             topic.MediaAssets.OrderBy(item => item.CreatedAtUtc).Select(MapMedia).ToList(),

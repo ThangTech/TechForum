@@ -136,7 +136,7 @@ const WriteTopicEditor = (options: TopicEditorOptions) => {
                 <p className="write-note">
                   Có thể chèn ảnh PNG, JPEG, GIF, WebP tối đa 5 MB và video MP4, WebM tối đa 20 MB, dài tối đa 2 phút.
                   Tài khoản mới (dưới 7 ngày và dưới 10 điểm danh tiếng) chèn được tối đa 5 ảnh hoặc video mỗi bài.
-                  Video được lưu ở 720p và chỉ hiện với người khác sau khi được kiểm duyệt. Nên quay màn hình ở 720p
+                  Video được lưu ở 720p. Bài có video mới sẽ hiện cho mọi người sau khi video được duyệt. Nên quay màn hình ở 720p
                   (OBS, ShareX, Xbox Game Bar) để được video dài hơn trong 20 MB.
                 </p>
               </div>

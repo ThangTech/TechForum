@@ -1,3 +1,4 @@
+using TechForum.Api.Enums;
 using Microsoft.EntityFrameworkCore;
 
 namespace TechForum.Api.Data.Repositories;
@@ -35,9 +36,11 @@ public sealed class ContentLimitRepository : IContentLimitRepository
     public async Task<WindowCount> CountPublishedTopicsSinceAsync(
         string userId, DateTimeOffset since, CancellationToken cancellationToken)
     {
+        // Bài chờ duyệt video chưa có ngày đăng nhưng đã được bấm đăng, nên tính theo ngày tạo.
         var published = dbContext.Topics.AsNoTracking()
-            .Where(topic => topic.AuthorId == userId && topic.PublishedAtUtc >= since)
-            .Select(topic => topic.PublishedAtUtc!.Value);
+            .Where(topic => topic.AuthorId == userId &&
+                (topic.PublishedAtUtc >= since || (topic.Status == TopicStatus.AwaitingReview && topic.CreatedAtUtc >= since)))
+            .Select(topic => topic.PublishedAtUtc ?? topic.CreatedAtUtc);
         return await CountAsync(published, cancellationToken);
     }
 

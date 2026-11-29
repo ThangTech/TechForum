@@ -10,7 +10,8 @@ const isPendingMedia = (value: unknown): value is PendingMedia =>
   typeof value.length === 'number' &&
   typeof value.createdAtUtc === 'string' &&
   isRecord(value.uploader) && typeof value.uploader.id === 'string' && typeof value.uploader.displayName === 'string' &&
-  isRecord(value.topic) && typeof value.topic.id === 'string' && typeof value.topic.title === 'string'
+  isRecord(value.topic) && typeof value.topic.id === 'string' && typeof value.topic.title === 'string' &&
+  typeof value.topic.isAwaitingReview === 'boolean'
 
 export const getPendingMedia = async (page: number, pageSize: number, signal?: AbortSignal): Promise<PendingMediaPage> => {
   const data: unknown = await apiRequest(`/api/admin/media/pending?page=${page}&pageSize=${pageSize}`, { signal })

@@ -80,7 +80,8 @@ export const getTopic = async (id: string, signal?: AbortSignal): Promise<TopicD
     typeof data.bodyHtml !== 'string' ||
     typeof data.createdAtUtc !== 'string' ||
     (data.updatedAtUtc !== null && typeof data.updatedAtUtc !== 'string') ||
-    (data.pendingVideoCount !== undefined && !Number.isInteger(data.pendingVideoCount))
+    (data.pendingVideoCount !== undefined && !Number.isInteger(data.pendingVideoCount)) ||
+    (data.isAwaitingReview !== undefined && typeof data.isAwaitingReview !== 'boolean')
   ) {
     throw new ApiError(500, 'Chi tiết nội dung từ API không đúng định dạng.')
   }
@@ -144,7 +145,7 @@ const isOwnTopicSummary = (value: unknown): value is OwnTopicSummary =>
   typeof value.title === 'string' &&
   typeof value.summary === 'string' &&
   (value.type === 'article' || value.type === 'question') &&
-  (value.status === 'draft' || value.status === 'published') &&
+  (value.status === 'draft' || value.status === 'published' || value.status === 'pending') &&
   isRecord(value.category) &&
   typeof value.category.id === 'string' &&
   typeof value.category.name === 'string' &&

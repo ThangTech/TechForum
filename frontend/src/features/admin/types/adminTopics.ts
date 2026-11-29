@@ -12,7 +12,7 @@ export interface AdminTopic {
   type: TopicType
   category: TopicCategory
   author: TopicAuthor
-  status: 'draft' | 'published'
+  status: 'draft' | 'published' | 'pending'
   createdAtUtc: string
   publishedAtUtc: string | null
   isDeleted: boolean
