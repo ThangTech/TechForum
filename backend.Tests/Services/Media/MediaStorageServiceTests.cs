@@ -23,6 +23,7 @@ public sealed class MediaStorageServiceTests : IDisposable
         $"techforum-media-tests-{Guid.NewGuid():N}");
     private readonly FakeMediaAssetRepository repository = new();
     private readonly FakeCloudMediaClient cloud = new();
+    private readonly FakeContentLimitService limits = new();
 
     // ---- tải lên
 
@@ -66,6 +67,43 @@ public sealed class MediaStorageServiceTests : IDisposable
         Assert.Equal(CloudResourceType.Video, upload.Type);
         Assert.Matches("^techforum/videos/[a-f0-9]{32}$", upload.PublicId);
         Assert.Matches("/video/upload/v\\d+/techforum/videos/[a-f0-9]{32}\\.mp4$", result.Value!.Link);
+    }
+
+    [Fact]
+    public async Task StoreVideoAsync_WhenTheDailyLimitIsUsed_RefusesWithTheWaitAndUploadsNothing()
+    {
+        limits.UploadRefusal = new LimitRefusal("Bạn đã tải đủ số video trong ngày", "Tài khoản mới được tối đa 3 video trong 24 giờ.", 3600);
+
+        var result = await CreateService().StoreVideoAsync(UserId, CreateFile(Mp4, "clip.mp4", "video/mp4"), default);
+
+        Assert.Equal(ErrorType.TooManyRequests, result.Error);
+        Assert.Equal(3600, result.RetryAfterSeconds);
+        Assert.Empty(cloud.Uploads);
+        Assert.Empty(repository.Items);
+    }
+
+    [Fact]
+    public async Task StoreVideoAsync_LongerThanTwoMinutes_IsDeletedFromCloudinaryAndRefused()
+    {
+        cloud.VideoSeconds = 121;
+
+        var result = await CreateService().StoreVideoAsync(UserId, CreateFile(Mp4, "clip.mp4", "video/mp4"), default);
+
+        Assert.Equal(ErrorType.Validation, result.Error);
+        Assert.Contains("2 phút", result.Message);
+        Assert.Single(cloud.Deleted);
+        Assert.Empty(repository.Items);
+    }
+
+    [Fact]
+    public async Task StoreVideoAsync_ExactlyTwoMinutes_IsKept()
+    {
+        cloud.VideoSeconds = 120;
+
+        var result = await CreateService().StoreVideoAsync(UserId, CreateFile(Mp4, "clip.mp4", "video/mp4"), default);
+
+        Assert.True(result.Succeeded);
+        Assert.Empty(cloud.Deleted);
     }
 
     [Theory]
@@ -305,10 +343,11 @@ public sealed class MediaStorageServiceTests : IDisposable
             StoragePath = "uploads",
             RequestPath = "/media",
             MaxImageBytes = 1024,
-            MaxVideoBytes = 2048
+            MaxVideoBytes = 2048,
+            MaxVideoSeconds = 120
         });
         return new MediaStorageService(
-            environment, options, repository, cloud, TestMediaRules.Create(), TimeProvider.System,
+            environment, options, repository, cloud, limits, TestMediaRules.Create(), TimeProvider.System,
             NullLogger<MediaStorageService>.Instance);
     }
 

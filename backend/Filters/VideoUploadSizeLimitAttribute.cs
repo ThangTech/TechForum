@@ -5,8 +5,8 @@ using TechForum.Api.Configuration;
 
 namespace TechForum.Api.Filters;
 
-// Kestrel chỉ nhận yêu cầu khoảng 30 MB, nhưng video được tới Media:MaxVideoBytes (50 MB).
-// Chỉ nâng giới hạn cho yêu cầu tải video (cộng 1 MB cho phần còn lại của form); yêu cầu khác giữ 30 MB.
+// Giới hạn của yêu cầu tải video đi theo Media:MaxVideoBytes (cộng 1 MB cho phần còn lại của form), để đổi
+// cấu hình là đủ; Kestrel mặc định nhận khoảng 30 MB cho các yêu cầu khác.
 [AttributeUsage(AttributeTargets.Method)]
 public sealed class VideoUploadSizeLimitAttribute : Attribute, IResourceFilter
 {

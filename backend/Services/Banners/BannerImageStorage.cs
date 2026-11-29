@@ -81,8 +81,8 @@ public sealed class BannerImageStorage : IBannerImageStorage
         try
         {
             await using var content = file.OpenReadStream();
-            var url = await cloud.UploadAsync(
-                content, $"{id:N}{extension}", CloudResourceType.Image, rules.CreatePublicId(FolderName, id), cancellationToken);
+            var url = (await cloud.UploadAsync(
+                content, $"{id:N}{extension}", CloudResourceType.Image, rules.CreatePublicId(FolderName, id), cancellationToken)).Url;
             if (rules.IsCloudBannerUrl(url))
             {
                 return Result<string>.Success(url);

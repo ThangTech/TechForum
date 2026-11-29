@@ -111,7 +111,10 @@ sao chép `.env.example` thành `.env.local` và sửa `VITE_API_BASE_URL`.
 Trình soạn thảo bài viết là TipTap mã nguồn mở (giấy phép MIT, không cần key hay
 tài khoản): `features/topics/hooks/useRichTextEditor.ts` cấu hình editor, tải
 ảnh/video qua `/api/media/*`, chế độ sửa HTML và bộ đếm từ/ký tự;
-`utils/editorVideo.ts` thêm khối `<video>`. Nội dung lưu dưới dạng HTML và được
+`utils/editorVideo.ts` thêm khối `<video>`. Trước khi tải lên, `utils/editorMedia.ts` kiểm tra loại tệp, dung
+lượng (ảnh 5 MB, video 20 MB) và thời lượng video (tối đa 2 phút, đọc từ phần đầu tệp); API vẫn kiểm tra lại, và
+các giới hạn theo ngày (tài khoản mới chặt hơn) chỉ có ở API, câu báo lỗi của API được hiện nguyên văn.
+Nội dung lưu dưới dạng HTML và được
 backend làm sạch như trước; bài viết cũ của Froala vẫn hiển thị trong
 `.reading-content`.
 

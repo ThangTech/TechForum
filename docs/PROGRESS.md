@@ -5,6 +5,13 @@ Cập nhật: 2026-10-21
 Tài liệu này chỉ đánh dấu một mục **đạt** khi đã có bằng chứng build, kiểm thử tự
 động hoặc kiểm thử tích hợp phù hợp. Số phần trăm không được suy ra từ số màn hình.
 
+## Giới hạn đăng bài và tải tệp — 2026-11-29
+
+- [x] Tài khoản mới (dưới 7 ngày và dưới 10 điểm danh tiếng): 5 bài/ngày, 5 ảnh hoặc video mỗi bài,
+      20 ảnh và video/ngày, trong đó 3 video. Tài khoản khác: 100 tệp/ngày, 10 video/ngày.
+- [x] Video tối đa 20 MB và 2 phút (trình duyệt báo trước, API kiểm tra lại bằng thời lượng Cloudinary trả về).
+- [x] Hết lượt trả 429 kèm thời gian chờ; số liệu chỉnh được trong `ContentLimits`.
+
 ## Gộp đánh giá vào bình chọn, thanh hành động dọc — 2026-11-28
 
 - [x] Bỏ "Sao hữu ích" của bài và "hữu ích" của câu trả lời; chỉ còn bình chọn ▲▼ (giữ ▼ cho hỏi đáp).

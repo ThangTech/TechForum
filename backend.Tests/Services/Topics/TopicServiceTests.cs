@@ -545,6 +545,44 @@ public sealed class TopicServiceTests
     }
 
     [Fact]
+    public async Task CreateAsync_WhenTheDailyLimitIsUsed_RefusesBeforeUsingTheThirtySecondLimit()
+    {
+        var repository = new FakeTopicRepository
+        {
+            Category = new Category { Id = TestIds.Id(1), Name = "Lập trình", Slug = "lap-trinh" }
+        };
+        var limiter = new RefusingPostingRateLimiter(TimeSpan.FromSeconds(25));
+        var limits = new FakeContentLimitService
+        {
+            PublishRefusal = new LimitRefusal("Bạn đã đăng đủ số bài trong ngày", "Tài khoản mới được tối đa 5 bài trong 24 giờ.", 7200)
+        };
+
+        var result = await CreateService(repository, postingRateLimiter: limiter, contentLimits: limits)
+            .CreateAsync("member-a", CreateRequest(), CancellationToken.None);
+
+        Assert.Equal(ErrorType.TooManyRequests, result.Error);
+        Assert.Equal(7200, result.RetryAfterSeconds);
+        Assert.Equal(0, limiter.Calls);
+        Assert.Null(repository.AddedTopic);
+    }
+
+    [Fact]
+    public async Task CreateAsync_WithMoreMediaThanANewMemberMayUse_ReturnsAFieldError()
+    {
+        var repository = new FakeTopicRepository
+        {
+            Category = new Category { Id = TestIds.Id(1), Name = "Lập trình", Slug = "lap-trinh" }
+        };
+        var limits = new FakeContentLimitService { MediaPerTopicRefusal = "Tài khoản mới được chèn tối đa 5 ảnh hoặc video trong một bài." };
+
+        var result = await CreateService(repository, contentLimits: limits).CreateAsync("member-a", CreateRequest(), CancellationToken.None);
+
+        Assert.Equal(ErrorType.Validation, result.Error);
+        Assert.Equal("mediaIds", result.Field);
+        Assert.Null(repository.AddedTopic);
+    }
+
+    [Fact]
     public async Task CreateAsync_SavingADraft_DoesNotUseThePostingLimit()
     {
         var repository = new FakeTopicRepository
@@ -795,9 +833,10 @@ public sealed class TopicServiceTests
         FakeTopicRepository repository,
         FakeMediaAssetRepository? mediaRepository = null,
         FakeDraftRepository? draftRepository = null,
-        IPostingRateLimiter? postingRateLimiter = null) =>
+        IPostingRateLimiter? postingRateLimiter = null,
+        FakeContentLimitService? contentLimits = null) =>
         new(repository, mediaRepository ?? new FakeMediaAssetRepository(), draftRepository ?? new FakeDraftRepository(), TestMediaRules.CreateSanitizer(), TestMediaRules.Create(), TimeProvider.System,
-            postingRateLimiter ?? new UnlimitedPostingRateLimiter());
+            postingRateLimiter ?? new UnlimitedPostingRateLimiter(), contentLimits ?? new FakeContentLimitService());
 
     private sealed class FakeTopicRepository : ITopicRepository
     {

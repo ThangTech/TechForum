@@ -10,13 +10,16 @@ public sealed class CloudMediaRejectedException(string cloudMessage)
     public string CloudMessage { get; } = cloudMessage;
 }
 
+// Địa chỉ của tệp vừa tải lên; video thì có thêm thời lượng (giây) do Cloudinary đọc từ tệp.
+public sealed record CloudUpload(string Url, double? DurationSeconds = null);
+
 // Class duy nhất nói chuyện với Cloudinary, để phần kiểm tra tệp (kích thước, loại, chủ sở hữu)
 // viết một lần và test được mà không cần mạng.
 public interface ICloudMediaClient
 {
     bool IsConfigured { get; }
 
-    Task<string> UploadAsync(
+    Task<CloudUpload> UploadAsync(
         Stream content,
         string fileName,
         CloudResourceType resourceType,

@@ -24,6 +24,7 @@ public sealed partial class TopicService : ITopicService
     private readonly MediaUrlRules mediaUrlRules;
     private readonly TimeProvider timeProvider;
     private readonly IPostingRateLimiter postingRateLimiter;
+    private readonly IContentLimitService contentLimits;
 
     public TopicService(
         ITopicRepository topicRepository,
@@ -32,7 +33,8 @@ public sealed partial class TopicService : ITopicService
         IContentSanitizer contentSanitizer,
         MediaUrlRules mediaUrlRules,
         TimeProvider timeProvider,
-        IPostingRateLimiter postingRateLimiter)
+        IPostingRateLimiter postingRateLimiter,
+        IContentLimitService contentLimits)
     {
         this.topicRepository = topicRepository;
         this.mediaAssetRepository = mediaAssetRepository;
@@ -41,6 +43,7 @@ public sealed partial class TopicService : ITopicService
         this.mediaUrlRules = mediaUrlRules;
         this.timeProvider = timeProvider;
         this.postingRateLimiter = postingRateLimiter;
+        this.contentLimits = contentLimits;
     }
 
     public async Task<PagedResultDto<TopicSummaryDto>> GetPublicPageAsync(
@@ -131,9 +134,10 @@ public sealed partial class TopicService : ITopicService
         }
 
         // Chỉ tính khi xuất bản và bài đã hợp lệ; lưu bản nháp thì không tính.
-        if (request.Publish && !postingRateLimiter.TryAcquireTopic(authorId, out var retryAfter))
+        if (request.Publish)
         {
-            return PostingTooFast(retryAfter, "đăng bài tiếp");
+            var refusal = await CheckPublishAsync(authorId, "đăng bài tiếp", cancellationToken);
+            if (refusal is not null) return refusal;
         }
 
         var values = validation.Values;
@@ -205,10 +209,10 @@ public sealed partial class TopicService : ITopicService
         }
 
         // Xuất bản một bản nháp cũng tính như đăng bài mới.
-        if (request.Publish && topic.Status != TopicStatus.Published &&
-            !postingRateLimiter.TryAcquireTopic(authorId, out var retryAfter))
+        if (request.Publish && topic.Status != TopicStatus.Published)
         {
-            return PostingTooFast(retryAfter, "xuất bản bài tiếp");
+            var refusal = await CheckPublishAsync(authorId, "xuất bản bài tiếp", cancellationToken);
+            if (refusal is not null) return refusal;
         }
 
         var values = validation.Values;
@@ -278,6 +282,18 @@ public sealed partial class TopicService : ITopicService
         await topicRepository.SaveChangesAsync(cancellationToken);
         await draftRepository.DeleteForTargetAsync(authorId, id, cancellationToken);
         return Result.Success();
+    }
+
+    // Giới hạn số bài trong ngày (đếm trong DB) xét trước, để bài bị từ chối không tốn lượt "cách nhau 30 giây".
+    private async Task<Result<OwnTopicDto>?> CheckPublishAsync(string authorId, string action, CancellationToken cancellationToken)
+    {
+        var refusal = await contentLimits.CheckPublishAsync(authorId, cancellationToken);
+        if (refusal is not null)
+        {
+            return Result<OwnTopicDto>.TooManyRequests(refusal.Title, refusal.Message, refusal.RetryAfterSeconds);
+        }
+
+        return postingRateLimiter.TryAcquireTopic(authorId, out var retryAfter) ? null : PostingTooFast(retryAfter, action);
     }
 
     private static Result<OwnTopicDto> PostingTooFast(TimeSpan retryAfter, string action)
@@ -390,6 +406,12 @@ public sealed partial class TopicService : ITopicService
         if (mediaIds.Length > 20 || mediaIds.Any(mediaId => mediaId == Guid.Empty))
         {
             return TopicValidation.Invalid("mediaIds", "Chỉ được dùng tối đa 20 media hợp lệ trong một nội dung.");
+        }
+
+        var mediaLimit = await contentLimits.CheckMediaPerTopicAsync(authorId, mediaIds.Length, cancellationToken);
+        if (mediaLimit is not null)
+        {
+            return TopicValidation.Invalid("mediaIds", mediaLimit);
         }
 
         // Bài mới chỉ dùng được tệp chưa gắn vào đâu; bài đang sửa thì được giữ cả tệp nó đã có.

@@ -134,7 +134,8 @@ const WriteTopicEditor = (options: TopicEditorOptions) => {
                   value={fields.bodyHtml}
                 />
                 <p className="write-note">
-                  Có thể chèn ảnh PNG, JPEG, GIF, WebP tối đa 5 MB và video MP4, WebM tối đa 50 MB.
+                  Có thể chèn ảnh PNG, JPEG, GIF, WebP tối đa 5 MB và video MP4, WebM tối đa 20 MB, dài tối đa 2 phút.
+                  Tài khoản mới (dưới 7 ngày và dưới 10 điểm danh tiếng) chèn được tối đa 5 ảnh hoặc video mỗi bài.
                 </p>
               </div>
 

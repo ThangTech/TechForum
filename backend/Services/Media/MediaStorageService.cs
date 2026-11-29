@@ -23,6 +23,7 @@ public sealed class MediaStorageService : IMediaStorageService
     private readonly string storageRoot;
     private readonly IMediaAssetRepository repository;
     private readonly ICloudMediaClient cloud;
+    private readonly IContentLimitService contentLimits;
     private readonly MediaUrlRules rules;
     private readonly TimeProvider timeProvider;
     private readonly ILogger<MediaStorageService> logger;
@@ -32,6 +33,7 @@ public sealed class MediaStorageService : IMediaStorageService
         IOptions<MediaOptions> optionsAccessor,
         IMediaAssetRepository repository,
         ICloudMediaClient cloud,
+        IContentLimitService contentLimits,
         MediaUrlRules rules,
         TimeProvider timeProvider,
         ILogger<MediaStorageService> logger)
@@ -39,6 +41,7 @@ public sealed class MediaStorageService : IMediaStorageService
         options = optionsAccessor.Value;
         this.repository = repository;
         this.cloud = cloud;
+        this.contentLimits = contentLimits;
         this.rules = rules;
         this.timeProvider = timeProvider;
         this.logger = logger;
@@ -167,13 +170,28 @@ public sealed class MediaStorageService : IMediaStorageService
             return Result<MediaUploadDto>.Fail(ErrorType.Unavailable, "Chưa thể lưu tệp", "Chưa thể lưu tệp lúc này. Vui lòng thử lại sau.");
         }
 
+        // Đếm lượt sau khi tệp đã hợp lệ (tệp sai không tốn lượt) và trước khi gửi đi (hết lượt thì không tốn băng thông).
+        var refusal = await contentLimits.CheckUploadAsync(uploaderId, resourceType == CloudResourceType.Video, cancellationToken);
+        if (refusal is not null)
+        {
+            return Result<MediaUploadDto>.TooManyRequests(refusal.Title, refusal.Message, refusal.RetryAfterSeconds);
+        }
+
         var id = Guid.NewGuid();
         var publicId = rules.CreatePublicId(kind, id);
         string url;
         try
         {
             await using var content = file.OpenReadStream();
-            url = await cloud.UploadAsync(content, $"{id:N}{media.Extension}", resourceType, publicId, cancellationToken);
+            var upload = await cloud.UploadAsync(content, $"{id:N}{media.Extension}", resourceType, publicId, cancellationToken);
+            url = upload.Url;
+            // Thời lượng chỉ biết được sau khi Cloudinary đọc tệp, nên video quá dài bị xóa ngay.
+            if (upload.DurationSeconds > options.MaxVideoSeconds)
+            {
+                await TryDeleteFromCloudAsync(url, cancellationToken);
+                return Result<MediaUploadDto>.Fail(ErrorType.Validation, "Tệp tải lên không hợp lệ",
+                    $"Video dài tối đa {FormatMinutes(options.MaxVideoSeconds)}. Hãy cắt ngắn video hoặc nhúng link YouTube.");
+            }
         }
         catch (CloudMediaRejectedException exception)
         {
@@ -218,6 +236,12 @@ public sealed class MediaStorageService : IMediaStorageService
         }
 
         return Result<MediaUploadDto>.Success(new MediaUploadDto(id, url, url));
+    }
+
+    // 120 -> "2 phút", 90 -> "90 giây".
+    private static string FormatMinutes(int seconds)
+    {
+        return seconds % 60 == 0 ? $"{seconds / 60} phút" : $"{seconds} giây";
     }
 
     private async Task DeleteStoredFileAsync(MediaAsset mediaAsset, CancellationToken cancellationToken)

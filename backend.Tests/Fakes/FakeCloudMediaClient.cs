@@ -23,7 +23,10 @@ public sealed class FakeCloudMediaClient : ICloudMediaClient
 
     public HashSet<string> UndeletableIds { get; } = [];
 
-    public Task<string> UploadAsync(
+    // Thời lượng (giây) Cloudinary báo cho video tải lên.
+    public double? VideoSeconds { get; set; }
+
+    public Task<CloudUpload> UploadAsync(
         Stream content,
         string fileName,
         CloudResourceType resourceType,
@@ -47,8 +50,9 @@ public sealed class FakeCloudMediaClient : ICloudMediaClient
         Uploads.Add((publicId, resourceType, fileName));
         var extension = Path.GetExtension(fileName);
         var kind = resourceType == CloudResourceType.Video ? "video" : "image";
-        return Task.FromResult(AddressToReturn ??
-            $"https://res.cloudinary.com/{TestMediaRules.CloudName}/{kind}/upload/v1699999999/{publicId}{extension}");
+        var url = AddressToReturn ??
+            $"https://res.cloudinary.com/{TestMediaRules.CloudName}/{kind}/upload/v1699999999/{publicId}{extension}";
+        return Task.FromResult(new CloudUpload(url, resourceType == CloudResourceType.Video ? VideoSeconds : null));
     }
 
     public Task DeleteAsync(CloudAsset asset, CancellationToken cancellationToken)

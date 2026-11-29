@@ -274,7 +274,9 @@ nguyên tệp vì còn khôi phục được.
 ### Endpoint
 
 - `POST /api/media/images`: multipart field `file`, hỗ trợ PNG/JPEG/GIF/WebP, tối đa 5 MB.
-- `POST /api/media/videos`: multipart field `file`, hỗ trợ MP4/WebM, tối đa 50 MB.
+- `POST /api/media/videos`: multipart field `file`, hỗ trợ MP4/WebM, tối đa 20 MB và 2 phút
+  (`Media:MaxVideoBytes`, `Media:MaxVideoSeconds`). Thời lượng do Cloudinary đọc sau khi tải lên; video dài hơn bị
+  xóa ngay và trả 400.
 
 Hai endpoint yêu cầu access token. Backend kiểm tra kích thước, MIME và magic bytes,
 bỏ tên tệp của client và đặt id ngẫu nhiên `{folder}/images|videos/{guid}`. Mỗi upload
@@ -289,7 +291,7 @@ Với tệp cũ lưu trên đĩa (`/media/...`) `link` là địa chỉ tuyệt 
 - Mã lỗi khi tải lên: **400** khi tệp không hợp lệ, gồm cả khi Cloudinary nhận được kết nối nhưng từ chối tệp
   (ví dụ vượt giới hạn dung lượng của gói: "Tệp vượt quá kích thước mà Cloudinary cho phép"; tệp không phải
   ảnh/video: "Cloudinary không đọc được tệp này"); **503** khi chưa cấu hình hoặc Cloudinary không phản hồi
-  (người dùng thử lại sau). Giới hạn của ứng dụng (ảnh 5 MB, avatar 2 MB, video 50 MB) nhỏ hơn giới hạn của
+  (người dùng thử lại sau). Giới hạn của ứng dụng (ảnh 5 MB, avatar 2 MB, video 20 MB) nhỏ hơn giới hạn của
   gói Free (ảnh 10 MB, video 100 MB), nên thường ứng dụng chặn trước; khi nâng giới hạn ứng dụng phải so với gói.
 
 ### Quy tắc địa chỉ
@@ -446,6 +448,24 @@ khóa chính `UserId + TagId`, tối đa 12 kỹ năng mỗi người):
 Hồ sơ công khai (`GET /api/profiles/{userId}`) trả kỹ năng đã chọn trước (`isChosen: true`,
 xếp theo tên), rồi mới tới các thẻ xuất hiện nhiều nhất trong nội dung công khai
 của thành viên (`isChosen: false`) cho đủ 12 chỗ, nên người chưa chọn gì vẫn có kỹ năng như trước.
+
+## Giới hạn theo ngày và tài khoản mới
+
+Cấu hình `ContentLimits` trong `appsettings.json` (`ContentLimitOptions`), đếm trong DB theo 24 giờ gần nhất nên
+khởi động lại server không làm mất. **Tài khoản mới** là tài khoản tạo chưa đủ 7 ngày *và* có dưới 10 điểm danh
+tiếng; đủ một trong hai là hết "mới" (học theo trust level của Discourse và giới hạn người mới của Stack Overflow).
+
+| Giới hạn | Tài khoản mới | Tài khoản khác |
+|---|---|---|
+| Ảnh và video tải lên / 24 giờ | 20 | 100 |
+| Trong đó video / 24 giờ | 3 | 10 |
+| Ảnh, video trong một bài | 5 | 20 |
+| Bài xuất bản / 24 giờ | 5 | không giới hạn (vẫn cách nhau 30 giây) |
+
+Hết lượt trả **429** kèm `Retry-After` (lúc mục cũ nhất ra khỏi 24 giờ) và câu báo nói rõ khi nào được tiếp tục;
+quá số ảnh trong một bài trả **400** ở trường `mediaIds`. Tệp sai định dạng không tốn lượt; kiểm tra lượt chạy trước
+khi gửi tệp lên Cloudinary. Bài xóa rồi đăng lại vẫn được tính, tệp tải lên rồi xóa khỏi bài cũng vậy cho tới khi
+bản ghi bị dọn.
 
 ## Bình chọn và điểm danh tiếng
 

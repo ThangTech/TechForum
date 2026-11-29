@@ -28,7 +28,7 @@ public sealed class CloudinaryMediaClient : ICloudMediaClient
 
     public bool IsConfigured => cloudinary is not null;
 
-    public async Task<string> UploadAsync(
+    public async Task<CloudUpload> UploadAsync(
         Stream content,
         string fileName,
         CloudResourceType resourceType,
@@ -73,7 +73,8 @@ public sealed class CloudinaryMediaClient : ICloudMediaClient
                 throw new CloudMediaRejectedException(CloudModeration.RejectedMessage);
             }
 
-            return result.SecureUrl.AbsoluteUri;
+            var duration = result is VideoUploadResult video && video.Duration > 0 ? video.Duration : (double?)null;
+            return new CloudUpload(result.SecureUrl.AbsoluteUri, duration);
         }
         catch (CloudMediaException)
         {

@@ -6,7 +6,10 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { getActionError } from '../../../shared/hooks/useActionFeedback'
 import type { UploadedMedia } from '../../../shared/types/media'
 import { uploadEditorMedia } from '../api/editorMedia'
-import { checkMediaFile, getMediaKind, MAX_CONTENT_CHARACTERS, normalizeLinkUrl, type EditorMediaKind } from '../utils/editorMedia'
+import {
+  checkMediaFile, getMediaKind, MAX_CONTENT_CHARACTERS, MAX_VIDEO_SECONDS, normalizeLinkUrl, readVideoSeconds, VIDEO_TOO_LONG,
+  type EditorMediaKind,
+} from '../utils/editorMedia'
 import { Video } from '../utils/editorVideo'
 import { addPlaceholderMeta, findPlaceholder, UploadPlaceholder } from '../utils/uploadPlaceholder'
 
@@ -153,6 +156,11 @@ export const useRichTextEditor = ({
     const problem = checkMediaFile(kind, file)
     if (problem) {
       setUploadError(problem)
+      return
+    }
+    // Video quá dài thì báo ngay, khỏi chờ tải cả tệp lên rồi mới bị từ chối.
+    if (kind === 'video' && ((await readVideoSeconds(file)) ?? 0) > MAX_VIDEO_SECONDS) {
+      setUploadError(VIDEO_TOO_LONG)
       return
     }
     setUploadError(null)

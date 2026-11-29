@@ -158,8 +158,8 @@ public sealed class AvatarService : IAvatarService
         try
         {
             await using var content = file.OpenReadStream();
-            var url = await cloud.UploadAsync(
-                content, $"{id:N}{extension}", CloudResourceType.Image, rules.CreatePublicId("avatars", id), cancellationToken);
+            var url = (await cloud.UploadAsync(
+                content, $"{id:N}{extension}", CloudResourceType.Image, rules.CreatePublicId("avatars", id), cancellationToken)).Url;
             if (rules.IsCloudAvatarUrl(url))
             {
                 return (url, null);

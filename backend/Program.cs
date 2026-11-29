@@ -187,6 +187,9 @@ builder.Services.Configure<VoteLimitOptions>(builder.Configuration.GetSection(Vo
 builder.Services.AddSingleton<IVoteRateLimiter, VoteRateLimiter>();
 builder.Services.Configure<PostingLimitOptions>(builder.Configuration.GetSection(PostingLimitOptions.SectionName));
 builder.Services.AddSingleton<IPostingRateLimiter, PostingRateLimiter>();
+builder.Services.Configure<ContentLimitOptions>(builder.Configuration.GetSection(ContentLimitOptions.SectionName));
+builder.Services.AddScoped<IContentLimitRepository, ContentLimitRepository>();
+builder.Services.AddScoped<IContentLimitService, ContentLimitService>();
 builder.Services.Configure<ReportLimitOptions>(builder.Configuration.GetSection(ReportLimitOptions.SectionName));
 builder.Services.AddScoped<IVoteService, VoteService>();
 builder.Services.AddSingleton<IBannedWordLoader, BannedWordLoader>();
