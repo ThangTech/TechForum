@@ -15,6 +15,7 @@ import {
   FolderIcon,
   ShieldIcon,
   TagIcon,
+  VideoReviewIcon,
 } from '../../../shared/components/NavIcons'
 import { adminLinks } from '../utils/adminNavigationLinks'
 
@@ -22,6 +23,7 @@ const iconByRoute: Record<string, ReactNode> = {
   [appRoutes.adminOverview]: <DashboardIcon />,
   [appRoutes.adminTopics]: <ArticleIcon />,
   [appRoutes.adminReports]: <FlagIcon />,
+  [appRoutes.adminMedia]: <VideoReviewIcon />,
   [appRoutes.adminAccounts]: <CommunityIcon />,
   [appRoutes.adminCategories]: <FolderIcon />,
   [appRoutes.adminTags]: <TagIcon />,
