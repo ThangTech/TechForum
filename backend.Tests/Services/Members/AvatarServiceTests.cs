@@ -177,7 +177,7 @@ public sealed class AvatarServiceTests : IDisposable
         Directory.CreateDirectory(testRoot);
         var options = Options.Create(new MediaOptions { StoragePath = "uploads", RequestPath = "/media", MaxAvatarBytes = 1024 });
         return new AvatarService(
-            accounts, new FakeEnvironment { ContentRootPath = testRoot }, options, cloud, TestMediaRules.Create(),
+            accounts, new FakeEnvironment { ContentRootPath = testRoot }, options, cloud, new FakeImageUploadCheck(), TestMediaRules.Create(),
             NullLogger<AvatarService>.Instance);
     }
 

@@ -471,8 +471,27 @@ của thành viên (`isChosen: false`) cho đủ 12 chỗ, nên người chưa c
   đăng, video đã hiện, video bị gỡ, bài về bản nháp kèm lý do). Bài còn video khác chờ thì chưa báo.
 
 Video được Cloudinary thu về tối đa 720p ngay khi nhận (`Cloudinary:VideoMaxHeight`, `c_limit`, chất lượng tự động)
-và chỉ lưu bản đã thu nhỏ, để tiết kiệm dung lượng và băng thông của gói miễn phí. Bước quét tự động bằng AI sẽ duyệt
-thay quản trị viên khi được cấu hình; trước đó mọi video chờ quản trị viên.
+và chỉ lưu bản đã thu nhỏ, để tiết kiệm dung lượng và băng thông của gói miễn phí.
+
+### Kiểm duyệt tự động bằng Gemini
+
+Cấu hình mục `Gemini` (`GeminiOptions`; khóa là bí mật, đặt bằng `Gemini__ApiKey`, Docker đọc `GEMINI_API_KEY` trong
+`.env`). Model mặc định `gemini-flash-lite-latest`. Không có khóa thì như trước: ảnh chỉ qua add-on của Cloudinary,
+video chờ quản trị viên. `GeminiMediaModerator` gửi tệp kèm thẳng trong yêu cầu (dưới 14 MB), ép câu trả lời theo khuôn
+JSON (`verdict` safe/unsafe/uncertain, `categories`, `confidence`, `reason` tiếng Việt), nhiệt độ 0, tắt bộ lọc an toàn
+của Gemini để nó phân loại được nội dung xấu; câu trả lời bị chặn vì an toàn được coi là đáng ngờ (`GeminiVerdictParser`).
+
+- **Ảnh** (trong bài và avatar): add-on của Cloudinary quét trước. Add-on chưa bật hoặc hết lượt (`CloudUpload.Moderated
+  = false`) thì `ImageUploadCheck` hỏi Gemini ngay lúc tải lên: an toàn thì nhận, còn lại xóa ảnh khỏi Cloudinary và trả
+  **400** (không phù hợp) hoặc **503** (chưa kiểm tra được, thử lại sau). Không ảnh nào lên mà chưa được kiểm tra.
+- **Video**: Cloudinary tạo sẵn bản nhẹ (tối đa 360p, `q_auto:low`, có tiếng; eager async) khi nhận video. Khi bài được
+  bấm đăng, video chờ duyệt vào `MediaReviewQueue` (trong bộ nhớ); `VideoReviewBackgroundService` lấy ra từng cái cho
+  `AutoMediaReviewer` gửi bản nhẹ cho Gemini. Chắc chắn an toàn (≥ 70%) thì tự duyệt (bài chờ duyệt lên luôn), chắc chắn
+  vi phạm (≥ 85%) thì tự gỡ (bài về bản nháp, tác giả nhận lý do), còn lại để quản trị viên quyết kèm ghi chú của máy
+  (`AutoReviewNote`, hiện trong "Duyệt media"). Bản nhẹ chưa tạo xong hoặc Gemini tạm lỗi thì thử lại sau 90 giây, tối
+  đa 4 lần. Máy duyệt không ghi nhật ký quản trị (không có quản trị viên); kết luận nằm ở `AutoReviewNote` và log.
+- Hàng đợi không đọc DB theo chu kỳ để Azure SQL gói miễn phí vẫn ngủ được: chỉ lúc khởi động server mới hỏi DB một lần
+  để nhặt lại video chưa quét xong.
 
 ## Giới hạn theo ngày và tài khoản mới
 

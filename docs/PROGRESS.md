@@ -11,7 +11,8 @@ Tài liệu này chỉ đánh dấu một mục **đạt** khi đã có bằng c
       gỡ thì bài về bản nháp. Video thêm vào bài đã đăng chỉ hiện với người khác khi được duyệt.
 - [x] Trang quản trị "Duyệt media": xem video, duyệt hoặc gỡ (có lý do), ghi nhật ký và báo người đăng.
 - [x] Cloudinary thu video về tối đa 720p khi nhận và chỉ lưu bản này.
-- [ ] Quét tự động bằng AI (chờ chọn dịch vụ và key).
+- [x] Quét tự động bằng Gemini: ảnh khi add-on Cloudinary hết lượt (quét ngay khi tải lên), video sau khi bài được
+      đăng (chạy ngầm trên bản 360p; chắc an toàn thì tự duyệt, chắc vi phạm thì tự gỡ, còn lại cho quản trị viên).
 
 ## Giới hạn đăng bài và tải tệp — 2026-11-29
 

@@ -9,6 +9,7 @@ const isPendingMedia = (value: unknown): value is PendingMedia =>
   typeof value.contentType === 'string' &&
   typeof value.length === 'number' &&
   typeof value.createdAtUtc === 'string' &&
+  (value.autoReviewNote === null || typeof value.autoReviewNote === 'string') &&
   isRecord(value.uploader) && typeof value.uploader.id === 'string' && typeof value.uploader.displayName === 'string' &&
   isRecord(value.topic) && typeof value.topic.id === 'string' && typeof value.topic.title === 'string' &&
   typeof value.topic.isAwaitingReview === 'boolean'

@@ -46,6 +46,18 @@ public sealed class AdminMediaRepository : IAdminMediaRepository
             cancellationToken);
     }
 
+    public async Task<IReadOnlyList<Guid>> GetUncheckedPendingIdsAsync(int maxAttempts, CancellationToken cancellationToken)
+    {
+        return await dbContext.MediaAssets.AsNoTracking()
+            .Where(item => item.ReviewStatus == MediaReviewStatus.Pending && item.AutoReviewNote == null &&
+                item.AutoReviewAttempts < maxAttempts && item.ContentType.StartsWith("video/") &&
+                item.Topic != null && !item.Topic.IsDeleted &&
+                (item.Topic.Status == TopicStatus.AwaitingReview || item.Topic.Status == TopicStatus.Published))
+            .OrderBy(item => item.CreatedAtUtc)
+            .Select(item => item.Id)
+            .ToListAsync(cancellationToken);
+    }
+
     public Task SaveChangesAsync(CancellationToken cancellationToken)
     {
         return dbContext.SaveChangesAsync(cancellationToken);

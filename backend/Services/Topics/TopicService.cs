@@ -25,6 +25,7 @@ public sealed partial class TopicService : ITopicService
     private readonly TimeProvider timeProvider;
     private readonly IPostingRateLimiter postingRateLimiter;
     private readonly IContentLimitService contentLimits;
+    private readonly IMediaReviewQueue reviewQueue;
 
     public TopicService(
         ITopicRepository topicRepository,
@@ -34,7 +35,8 @@ public sealed partial class TopicService : ITopicService
         MediaUrlRules mediaUrlRules,
         TimeProvider timeProvider,
         IPostingRateLimiter postingRateLimiter,
-        IContentLimitService contentLimits)
+        IContentLimitService contentLimits,
+        IMediaReviewQueue reviewQueue)
     {
         this.topicRepository = topicRepository;
         this.mediaAssetRepository = mediaAssetRepository;
@@ -44,6 +46,7 @@ public sealed partial class TopicService : ITopicService
         this.timeProvider = timeProvider;
         this.postingRateLimiter = postingRateLimiter;
         this.contentLimits = contentLimits;
+        this.reviewQueue = reviewQueue;
     }
 
     public async Task<PagedResultDto<TopicSummaryDto>> GetPublicPageAsync(
@@ -183,6 +186,7 @@ public sealed partial class TopicService : ITopicService
 
         // Bài đã lưu nên không cần bản nháp tự động của bài mới nữa.
         await draftRepository.DeleteForTargetAsync(authorId, null, cancellationToken);
+        QueuePendingMedia(topic, values);
         return Result<OwnTopicDto>.Success(MapSavedTopic(topic, values));
     }
 
@@ -278,6 +282,7 @@ public sealed partial class TopicService : ITopicService
 
         await topicRepository.SaveChangesAsync(cancellationToken);
         await draftRepository.DeleteForTargetAsync(authorId, topic.Id, cancellationToken);
+        QueuePendingMedia(topic, values);
         return Result<OwnTopicDto>.Success(MapSavedTopic(topic, values));
     }
 
@@ -306,6 +311,16 @@ public sealed partial class TopicService : ITopicService
         await topicRepository.SaveChangesAsync(cancellationToken);
         await draftRepository.DeleteForTargetAsync(authorId, id, cancellationToken);
         return Result.Success();
+    }
+
+    // Bài đã bấm đăng (chờ duyệt hoặc đã công khai) thì máy quét các video chưa duyệt; bản nháp thì chưa.
+    private void QueuePendingMedia(Topic topic, ValidatedTopic values)
+    {
+        if (topic.Status == TopicStatus.Draft) return;
+        foreach (var media in values.MediaAssets.Where(item => item.ReviewStatus == MediaReviewStatus.Pending))
+        {
+            reviewQueue.Enqueue(media.Id);
+        }
     }
 
     private static TopicStatus PublishedOrAwaiting(ValidatedTopic values)

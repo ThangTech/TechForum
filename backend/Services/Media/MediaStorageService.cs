@@ -25,6 +25,7 @@ public sealed class MediaStorageService : IMediaStorageService
     private readonly IMediaAssetRepository repository;
     private readonly ICloudMediaClient cloud;
     private readonly IContentLimitService contentLimits;
+    private readonly IImageUploadCheck imageCheck;
     private readonly MediaUrlRules rules;
     private readonly TimeProvider timeProvider;
     private readonly ILogger<MediaStorageService> logger;
@@ -35,6 +36,7 @@ public sealed class MediaStorageService : IMediaStorageService
         IMediaAssetRepository repository,
         ICloudMediaClient cloud,
         IContentLimitService contentLimits,
+        IImageUploadCheck imageCheck,
         MediaUrlRules rules,
         TimeProvider timeProvider,
         ILogger<MediaStorageService> logger)
@@ -43,6 +45,7 @@ public sealed class MediaStorageService : IMediaStorageService
         this.repository = repository;
         this.cloud = cloud;
         this.contentLimits = contentLimits;
+        this.imageCheck = imageCheck;
         this.rules = rules;
         this.timeProvider = timeProvider;
         this.logger = logger;
@@ -186,6 +189,18 @@ public sealed class MediaStorageService : IMediaStorageService
             await using var content = file.OpenReadStream();
             var upload = await cloud.UploadAsync(content, $"{id:N}{media.Extension}", resourceType, publicId, cancellationToken);
             url = upload.Url;
+            if (resourceType == CloudResourceType.Image)
+            {
+                var imageRefusal = await imageCheck.CheckAsync(upload, file, media.ContentTypes[0], cancellationToken);
+                if (imageRefusal is not null)
+                {
+                    await TryDeleteFromCloudAsync(url, cancellationToken);
+                    return imageRefusal.IsUnavailable
+                        ? Result<MediaUploadDto>.Fail(ErrorType.Unavailable, "Chưa thể lưu tệp", imageRefusal.Message)
+                        : Result<MediaUploadDto>.Fail(ErrorType.Validation, "Tệp tải lên không hợp lệ", imageRefusal.Message);
+                }
+            }
+
             // Thời lượng chỉ biết được sau khi Cloudinary đọc tệp, nên video quá dài bị xóa ngay.
             if (upload.DurationSeconds > options.MaxVideoSeconds)
             {

@@ -1,3 +1,4 @@
+import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
 import Chip from '@mui/material/Chip'
 import MuiLink from '@mui/material/Link'
@@ -39,6 +40,9 @@ export const MediaReviewCard = ({ media, isApproving, isBusy, onApprove, onRejec
         <MuiLink component={Link} target="_blank" to={appRoutes.member(media.uploader.id)} underline="hover">{media.uploader.displayName}</MuiLink>
         {' · '}{formatDate(media.createdAtUtc)}{' · '}{formatSize(media.length)}
       </Typography>
+      <Alert severity={media.autoReviewNote ? 'warning' : 'info'} sx={{ mt: 1.5 }}>
+        {media.autoReviewNote ?? 'Máy chưa quét video này (đang chờ lượt quét, hoặc chưa bật quét tự động).'}
+      </Alert>
       <Stack direction="row" sx={{ mt: 2, flexWrap: 'wrap', gap: 1 }}>
         <Button disabled={isBusy} loading={isApproving} onClick={onApprove} variant="contained">Duyệt, cho hiện</Button>
         <Button color="error" disabled={isBusy} onClick={onReject} variant="outlined">Gỡ video</Button>

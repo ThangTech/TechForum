@@ -26,6 +26,12 @@ public sealed class FakeCloudMediaClient : ICloudMediaClient
     // Thời lượng (giây) Cloudinary báo cho video tải lên.
     public double? VideoSeconds { get; set; }
 
+    // Ảnh đã được add-on AI của Cloudinary quét (false: chưa bật hoặc hết lượt).
+    public bool ImagesModerated { get; set; }
+
+    public string CreateReviewCopyUrl(CloudAsset video) =>
+        $"https://res.cloudinary.com/{TestMediaRules.CloudName}/video/upload/c_limit,h_360,q_auto:low,w_640/{video.PublicId}.mp4";
+
     public Task<CloudUpload> UploadAsync(
         Stream content,
         string fileName,
@@ -52,7 +58,8 @@ public sealed class FakeCloudMediaClient : ICloudMediaClient
         var kind = resourceType == CloudResourceType.Video ? "video" : "image";
         var url = AddressToReturn ??
             $"https://res.cloudinary.com/{TestMediaRules.CloudName}/{kind}/upload/v1699999999/{publicId}{extension}";
-        return Task.FromResult(new CloudUpload(url, resourceType == CloudResourceType.Video ? VideoSeconds : null));
+        return Task.FromResult(new CloudUpload(url, resourceType == CloudResourceType.Video ? VideoSeconds : null,
+            resourceType == CloudResourceType.Image && ImagesModerated));
     }
 
     public Task DeleteAsync(CloudAsset asset, CancellationToken cancellationToken)

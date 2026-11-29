@@ -613,6 +613,13 @@ namespace TechForum.Api.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<int>("AutoReviewAttempts")
+                        .HasColumnType("int");
+
+                    b.Property<string>("AutoReviewNote")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
                     b.Property<string>("ContentType")
                         .IsRequired()
                         .HasMaxLength(100)

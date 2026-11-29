@@ -192,6 +192,14 @@ builder.Services.AddSingleton<IPostingRateLimiter, PostingRateLimiter>();
 builder.Services.Configure<ContentLimitOptions>(builder.Configuration.GetSection(ContentLimitOptions.SectionName));
 builder.Services.AddScoped<IContentLimitRepository, ContentLimitRepository>();
 builder.Services.AddScoped<IContentLimitService, ContentLimitService>();
+builder.Services.Configure<GeminiOptions>(builder.Configuration.GetSection(GeminiOptions.SectionName));
+// Thời gian chờ thật do GeminiOptions quyết (ảnh, video), HttpClient chỉ cần dài hơn.
+builder.Services.AddHttpClient<IMediaModerator, GeminiMediaModerator>(client => client.Timeout = TimeSpan.FromMinutes(3));
+builder.Services.AddHttpClient(AutoMediaReviewer.DownloadClient, client => client.Timeout = TimeSpan.FromMinutes(2));
+builder.Services.AddSingleton<IMediaReviewQueue, MediaReviewQueue>();
+builder.Services.AddScoped<AutoMediaReviewer>();
+builder.Services.AddHostedService<VideoReviewBackgroundService>();
+builder.Services.AddScoped<IImageUploadCheck, ImageUploadCheck>();
 builder.Services.Configure<ReportLimitOptions>(builder.Configuration.GetSection(ReportLimitOptions.SectionName));
 builder.Services.AddScoped<IVoteService, VoteService>();
 builder.Services.AddSingleton<IBannedWordLoader, BannedWordLoader>();

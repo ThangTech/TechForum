@@ -9,6 +9,8 @@ public sealed record AdminMediaReviewDto(
     string ContentType,
     long Length,
     DateTimeOffset CreatedAtUtc,
+    // Kết luận của máy quét khi nó không tự quyết được (null khi máy chưa quét hoặc chưa bật).
+    string? AutoReviewNote,
     TopicAuthorDto Uploader,
     AdminMediaTopicDto Topic);
 

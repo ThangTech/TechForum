@@ -44,6 +44,7 @@ public sealed class CloudinaryMediaClient : ICloudMediaClient
         {
             // Id là tên ngẫu nhiên mới nên không ghi đè tệp nào, và không dùng tên tệp người dùng gửi lên.
             UploadResult result;
+            var moderated = false;
             if (resourceType == CloudResourceType.Video)
             {
                 result = await client.UploadAsync(
@@ -54,13 +55,16 @@ public sealed class CloudinaryMediaClient : ICloudMediaClient
                         Overwrite = false,
                         UseFilename = false,
                         UniqueFilename = false,
-                        Transformation = CreateVideoTransformation()
+                        Transformation = CreateVideoTransformation(),
+                        // Tạo trước bản nhẹ để quét; làm ngầm (async) để thành viên không phải chờ.
+                        EagerTransforms = [CreateReviewCopyTransformation()],
+                        EagerAsync = true
                     },
                     cancellationToken);
             }
             else
             {
-                result = await UploadImageAsync(client, content, fileName, publicId, cancellationToken);
+                (result, moderated) = await UploadImageAsync(client, content, fileName, publicId, cancellationToken);
             }
 
             // 400 là Cloudinary không nhận tệp; các lỗi khác (sai khóa, quá nhiều yêu cầu, lỗi server) không phải lỗi của tệp.
@@ -84,7 +88,7 @@ public sealed class CloudinaryMediaClient : ICloudMediaClient
             }
 
             var duration = result is VideoUploadResult video && video.Duration > 0 ? video.Duration : (double?)null;
-            return new CloudUpload(result.SecureUrl.AbsoluteUri, duration);
+            return new CloudUpload(result.SecureUrl.AbsoluteUri, duration, moderated);
         }
         catch (CloudMediaException)
         {
@@ -109,9 +113,19 @@ public sealed class CloudinaryMediaClient : ICloudMediaClient
             .Quality("auto");
     }
 
-    // Khi add-on không kiểm duyệt được (chưa đăng ký, hết hạn mức tháng) thì tải lại không kiểm duyệt,
-    // để thành viên vẫn đăng bài được; log ghi lý do.
-    private async Task<UploadResult> UploadImageAsync(
+    private static Transformation CreateReviewCopyTransformation()
+    {
+        return new Transformation().Width(640).Height(360).Crop("limit").Quality("auto:low");
+    }
+
+    public string CreateReviewCopyUrl(CloudAsset video)
+    {
+        return GetClient().Api.UrlVideoUp.Secure(true).Transform(CreateReviewCopyTransformation()).BuildUrl($"{video.PublicId}.mp4");
+    }
+
+    // Khi add-on không kiểm duyệt được (chưa đăng ký, hết hạn mức tháng) thì tải lại không kiểm duyệt và báo
+    // Moderated = false, để nơi gọi quét bằng máy khác (Gemini); log ghi lý do.
+    private async Task<(UploadResult Result, bool Moderated)> UploadImageAsync(
         Cloudinary client, Stream content, string fileName, string publicId, CancellationToken cancellationToken)
     {
         ImageUploadParams Create(Stream file, string? moderation) => new()
@@ -126,7 +140,7 @@ public sealed class CloudinaryMediaClient : ICloudMediaClient
 
         if (string.IsNullOrEmpty(imageModeration))
         {
-            return await client.UploadAsync(Create(content, null), cancellationToken);
+            return (await client.UploadAsync(Create(content, null), cancellationToken), false);
         }
 
         // Thư viện đóng stream sau khi tải lên, nên giữ ảnh (vài MB) trong bộ nhớ để gửi lần hai khi cần.
@@ -137,12 +151,12 @@ public sealed class CloudinaryMediaClient : ICloudMediaClient
         var result = await client.UploadAsync(Create(new MemoryStream(bytes), imageModeration), cancellationToken);
         if (result.Error is null || !CloudModeration.IsUnavailable(result.Error.Message))
         {
-            return result;
+            return (result, result.Error is null);
         }
 
-        logger.LogWarning("Không kiểm duyệt được ảnh bằng {Moderation}: {Error}. Ảnh được tải lên không kiểm duyệt.",
+        logger.LogWarning("Không kiểm duyệt được ảnh bằng {Moderation}: {Error}. Ảnh được tải lên rồi quét bằng máy khác.",
             imageModeration, result.Error.Message);
-        return await client.UploadAsync(Create(new MemoryStream(bytes), null), cancellationToken);
+        return (await client.UploadAsync(Create(new MemoryStream(bytes), null), cancellationToken), false);
     }
 
     private async Task TryDestroyRejectedAsync(Cloudinary client, string publicId)

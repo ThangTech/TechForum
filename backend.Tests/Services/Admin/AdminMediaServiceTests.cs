@@ -107,6 +107,19 @@ public sealed class AdminMediaServiceTests
     }
 
     [Fact]
+    public async Task ApproveAsync_ByTheMachine_DoesNotWriteTheAdminAuditLog()
+    {
+        var media = AddPendingVideo(TopicStatus.AwaitingReview);
+
+        var result = await CreateService().ApproveAsync(media.Id, administratorId: null, default);
+
+        Assert.True(result.Succeeded);
+        Assert.Null(media.ReviewedById);
+        Assert.Empty(audit.Actions);
+        Assert.Equal(("uploader", MediaReviewOutcome.TopicPublished), Assert.Single(notifications.Reviews));
+    }
+
+    [Fact]
     public async Task ApproveAsync_ForAVideoThatIsNoLongerWaiting_ReturnsNotFound()
     {
         var result = await CreateService().ApproveAsync(Guid.NewGuid(), "admin", default);
@@ -163,6 +176,9 @@ public sealed class AdminMediaServiceTests
 
         public Task<bool> HasOtherPendingAsync(Guid topicId, Guid mediaId, CancellationToken cancellationToken) =>
             Task.FromResult(OtherPending);
+
+        public Task<IReadOnlyList<Guid>> GetUncheckedPendingIdsAsync(int maxAttempts, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<Guid>>(Item is null ? [] : [Item.Id]);
 
         public Task SaveChangesAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 

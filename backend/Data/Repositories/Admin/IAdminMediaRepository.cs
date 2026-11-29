@@ -13,6 +13,9 @@ public interface IAdminMediaRepository
     // Bài còn video nào khác chờ duyệt không (bài chỉ lên khi mọi video đều được duyệt).
     Task<bool> HasOtherPendingAsync(Guid topicId, Guid mediaId, CancellationToken cancellationToken);
 
+    // Video chờ duyệt của bài đã bấm đăng mà máy chưa quét xong (chưa có ghi chú, còn lượt thử).
+    Task<IReadOnlyList<Guid>> GetUncheckedPendingIdsAsync(int maxAttempts, CancellationToken cancellationToken);
+
     Task SaveChangesAsync(CancellationToken cancellationToken);
 
     Task DeleteAsync(MediaAsset mediaAsset, CancellationToken cancellationToken);

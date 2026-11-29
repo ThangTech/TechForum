@@ -12,6 +12,7 @@ const media = {
   contentType: 'video/mp4',
   length: 1024,
   createdAtUtc: '2026-11-29T10:00:00Z',
+  autoReviewNote: 'AI: không chắc (60%)',
   uploader: { id: 'member', displayName: 'An' },
   topic: { id: '00000000-0000-0000-0000-000000000010', title: 'Lỗi build', isAwaitingReview: true },
 }

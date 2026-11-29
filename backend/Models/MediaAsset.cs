@@ -20,4 +20,9 @@ public sealed class MediaAsset
     public DateTimeOffset? ReviewedAtUtc { get; set; }
     // Quản trị viên đã duyệt; null khi máy quét duyệt hoặc tệp không cần duyệt.
     public string? ReviewedById { get; set; }
+
+    // Số lần máy (Gemini) đã thử quét video, và kết luận của nó cho quản trị viên đọc trong hàng chờ.
+    // Có ghi chú nghĩa là máy đã xong phần mình (không chắc, hoặc thử hết số lần), video chờ người duyệt.
+    public int AutoReviewAttempts { get; set; }
+    public string? AutoReviewNote { get; set; }
 }

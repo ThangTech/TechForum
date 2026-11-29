@@ -46,7 +46,7 @@ public sealed class AdminMediaService : IAdminMediaService
             page.Items.Select(Map).ToList(), query.Page, query.PageSize, page.TotalItems, totalPages);
     }
 
-    public async Task<Result> ApproveAsync(Guid mediaId, string administratorId, CancellationToken cancellationToken)
+    public async Task<Result> ApproveAsync(Guid mediaId, string? administratorId, CancellationToken cancellationToken)
     {
         var media = await repository.GetPendingAsync(mediaId, cancellationToken);
         if (media?.Topic is null) return Result.Fail(ErrorType.NotFound, NotFoundTitle, NotFoundMessage);
@@ -66,9 +66,12 @@ public sealed class AdminMediaService : IAdminMediaService
         }
         await repository.SaveChangesAsync(cancellationToken);
 
-        await auditService.RecordAsync(administratorId, "media.approve", "media", media.Id.ToString(),
-            "pending", outcome == MediaReviewOutcome.TopicPublished ? $"approved, đăng bài {topic.Id}" : "approved",
-            "Video phù hợp", cancellationToken);
+        if (administratorId is not null)
+        {
+            await auditService.RecordAsync(administratorId, "media.approve", "media", media.Id.ToString(),
+                "pending", outcome == MediaReviewOutcome.TopicPublished ? $"approved, đăng bài {topic.Id}" : "approved",
+                "Video phù hợp", cancellationToken);
+        }
         // Bài vẫn còn video khác chờ duyệt thì chưa báo: tác giả nhận một thông báo khi cả bài lên.
         if (topic.Status != TopicStatus.AwaitingReview)
         {
@@ -79,7 +82,7 @@ public sealed class AdminMediaService : IAdminMediaService
 
     // Gỡ video khỏi nội dung bài rồi xóa tệp. Xóa trên Cloudinary lỗi thì tệp chỉ bị tách khỏi bài, và việc dọn tệp
     // mồ côi hằng ngày sẽ xóa sau; video đã không còn trong bài nên không ai xem được nữa.
-    public async Task<Result> RejectAsync(Guid mediaId, string administratorId, string reason, CancellationToken cancellationToken)
+    public async Task<Result> RejectAsync(Guid mediaId, string? administratorId, string reason, CancellationToken cancellationToken)
     {
         var media = await repository.GetPendingAsync(mediaId, cancellationToken);
         if (media?.Topic is null) return Result.Fail(ErrorType.NotFound, NotFoundTitle, NotFoundMessage);
@@ -105,9 +108,12 @@ public sealed class AdminMediaService : IAdminMediaService
         }
 
         var trimmedReason = reason.Trim();
-        await auditService.RecordAsync(administratorId, "media.reject", "media", mediaId.ToString(),
-            "pending", outcome == MediaReviewOutcome.TopicBackToDraft ? $"gỡ khỏi bài {topic.Id}, bài về bản nháp" : $"gỡ khỏi bài {topic.Id}",
-            trimmedReason, cancellationToken);
+        if (administratorId is not null)
+        {
+            await auditService.RecordAsync(administratorId, "media.reject", "media", mediaId.ToString(),
+                "pending", outcome == MediaReviewOutcome.TopicBackToDraft ? $"gỡ khỏi bài {topic.Id}, bài về bản nháp" : $"gỡ khỏi bài {topic.Id}",
+                trimmedReason, cancellationToken);
+        }
         await notificationService.AddMediaReviewedAsync(media.UploaderId, topic.Id, topic.Title, outcome, trimmedReason, cancellationToken);
         return Result.Success();
     }
@@ -137,6 +143,7 @@ public sealed class AdminMediaService : IAdminMediaService
             media.ContentType,
             media.Length,
             media.CreatedAtUtc,
+            media.AutoReviewNote,
             new TopicAuthorDto(media.Uploader.Id, media.Uploader.DisplayName),
             new AdminMediaTopicDto(media.Topic!.Id, media.Topic.Title, media.Topic.Status == TopicStatus.AwaitingReview));
     }

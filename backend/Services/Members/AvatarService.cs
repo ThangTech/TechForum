@@ -17,6 +17,7 @@ public sealed class AvatarService : IAvatarService
     private readonly IAccountRepository accountRepository;
     private readonly IWebHostEnvironment environment;
     private readonly ICloudMediaClient cloud;
+    private readonly IImageUploadCheck imageCheck;
     private readonly MediaUrlRules rules;
     private readonly ILogger<AvatarService> logger;
     private readonly MediaOptions options;
@@ -26,12 +27,14 @@ public sealed class AvatarService : IAvatarService
         IWebHostEnvironment environment,
         IOptions<MediaOptions> optionsAccessor,
         ICloudMediaClient cloud,
+        IImageUploadCheck imageCheck,
         MediaUrlRules rules,
         ILogger<AvatarService> logger)
     {
         this.accountRepository = accountRepository;
         this.environment = environment;
         this.cloud = cloud;
+        this.imageCheck = imageCheck;
         this.rules = rules;
         this.logger = logger;
         options = optionsAccessor.Value;
@@ -158,11 +161,17 @@ public sealed class AvatarService : IAvatarService
         try
         {
             await using var content = file.OpenReadStream();
-            var url = (await cloud.UploadAsync(
-                content, $"{id:N}{extension}", CloudResourceType.Image, rules.CreatePublicId("avatars", id), cancellationToken)).Url;
+            var upload = await cloud.UploadAsync(
+                content, $"{id:N}{extension}", CloudResourceType.Image, rules.CreatePublicId("avatars", id), cancellationToken);
+            var url = upload.Url;
             if (rules.IsCloudAvatarUrl(url))
             {
-                return (url, null);
+                // Avatar hiện công khai ở hồ sơ và bài viết, nên cũng qua bước quét dự phòng như ảnh trong bài.
+                var refusal = await imageCheck.CheckAsync(upload, file, file.ContentType, cancellationToken);
+                if (refusal is null) return (url, null);
+
+                await DeleteFromCloudAsync(url, cancellationToken);
+                return (null, refusal.Message);
             }
 
             logger.LogWarning("Cloudinary trả về địa chỉ avatar không đúng quy tắc: {Url}", url);

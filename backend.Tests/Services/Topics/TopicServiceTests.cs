@@ -132,7 +132,8 @@ public sealed class TopicServiceTests
         {
             Category = new Category { Id = TestIds.Id(2), Name = "Web & Mobile", Slug = "web-mobile" }
         };
-        var service = CreateService(repository, new FakeMediaAssetRepository { Items = [media] });
+        var queue = new FakeMediaReviewQueue();
+        var service = CreateService(repository, new FakeMediaAssetRepository { Items = [media] }, reviewQueue: queue);
         var request = new CreateTopicRequest(
             "Lỗi build Docker trên Windows",
             "Tóm tắt hợp lệ có nhiều hơn hai mươi ký tự.",
@@ -149,6 +150,8 @@ public sealed class TopicServiceTests
         Assert.Equal(expected, repository.AddedTopic!.Status);
         Assert.Equal(expected == TopicStatus.Published, repository.AddedTopic.PublishedAtUtc is not null);
         Assert.Equal(expected == TopicStatus.Published ? "published" : "pending", result.Value!.Status);
+        // Video chờ duyệt được đưa cho máy quét ngay khi bài được bấm đăng.
+        Assert.Equal(expected == TopicStatus.AwaitingReview ? [mediaId] : [], queue.Queued);
     }
 
     [Fact]
@@ -923,9 +926,11 @@ public sealed class TopicServiceTests
         FakeMediaAssetRepository? mediaRepository = null,
         FakeDraftRepository? draftRepository = null,
         IPostingRateLimiter? postingRateLimiter = null,
-        FakeContentLimitService? contentLimits = null) =>
+        FakeContentLimitService? contentLimits = null,
+        FakeMediaReviewQueue? reviewQueue = null) =>
         new(repository, mediaRepository ?? new FakeMediaAssetRepository(), draftRepository ?? new FakeDraftRepository(), TestMediaRules.CreateSanitizer(), TestMediaRules.Create(), TimeProvider.System,
-            postingRateLimiter ?? new UnlimitedPostingRateLimiter(), contentLimits ?? new FakeContentLimitService());
+            postingRateLimiter ?? new UnlimitedPostingRateLimiter(), contentLimits ?? new FakeContentLimitService(),
+            reviewQueue ?? new FakeMediaReviewQueue());
 
     private sealed class FakeTopicRepository : ITopicRepository
     {

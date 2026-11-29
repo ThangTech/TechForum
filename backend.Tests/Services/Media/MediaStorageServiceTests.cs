@@ -24,6 +24,7 @@ public sealed class MediaStorageServiceTests : IDisposable
     private readonly FakeMediaAssetRepository repository = new();
     private readonly FakeCloudMediaClient cloud = new();
     private readonly FakeContentLimitService limits = new();
+    private readonly FakeImageUploadCheck imageCheck = new();
 
     // ---- tải lên
 
@@ -67,6 +68,29 @@ public sealed class MediaStorageServiceTests : IDisposable
         Assert.Equal(CloudResourceType.Video, upload.Type);
         Assert.Matches("^techforum/videos/[a-f0-9]{32}$", upload.PublicId);
         Assert.Matches("/video/upload/v\\d+/techforum/videos/[a-f0-9]{32}\\.mp4$", result.Value!.Link);
+    }
+
+    [Theory]
+    [InlineData(false, ErrorType.Validation)]
+    [InlineData(true, ErrorType.Unavailable)]
+    public async Task StoreImageAsync_RefusedByTheFallbackCheck_IsDeletedFromCloudinary(bool unavailable, ErrorType expected)
+    {
+        imageCheck.Refusal = new ImageCheckRefusal("Ảnh không phù hợp.", unavailable);
+
+        var result = await CreateService().StoreImageAsync(UserId, CreateFile(Png, "a.png", "image/png"), default);
+
+        Assert.Equal(expected, result.Error);
+        Assert.Equal("Ảnh không phù hợp.", result.Message);
+        Assert.Single(cloud.Deleted);
+        Assert.Empty(repository.Items);
+    }
+
+    [Fact]
+    public async Task StoreVideoAsync_DoesNotUseTheImageCheck()
+    {
+        await CreateService().StoreVideoAsync(UserId, CreateFile(Mp4, "clip.mp4", "video/mp4"), default);
+
+        Assert.Equal(0, imageCheck.Calls);
     }
 
     [Fact]
@@ -359,7 +383,7 @@ public sealed class MediaStorageServiceTests : IDisposable
             MaxVideoSeconds = 120
         });
         return new MediaStorageService(
-            environment, options, repository, cloud, limits, TestMediaRules.Create(), TimeProvider.System,
+            environment, options, repository, cloud, limits, imageCheck, TestMediaRules.Create(), TimeProvider.System,
             NullLogger<MediaStorageService>.Instance);
     }
 
