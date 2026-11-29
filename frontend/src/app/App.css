@@ -967,6 +967,32 @@
   font-size: 0.8rem;
 }
 
+.write-note summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.write-note summary::-webkit-details-marker {
+  display: none;
+}
+
+.write-note__more {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.write-note summary:hover .write-note__more,
+.write-note summary:focus-visible .write-note__more {
+  text-decoration: underline;
+}
+
+.write-note ul {
+  margin: 8px 0 0;
+  padding-left: 1.2em;
+  list-style: disc;
+  line-height: 1.6;
+}
+
 .write-error {
   margin: 0 0 16px;
   padding: 12px 14px;

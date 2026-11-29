@@ -22,7 +22,22 @@ public sealed class AvatarServiceTests : IDisposable
 
     private readonly string testRoot = Path.Combine(Path.GetTempPath(), $"techforum-avatar-tests-{Guid.NewGuid():N}");
     private readonly FakeCloudMediaClient cloud = new();
+    private readonly FakeImageUploadCheck imageCheck = new();
     private readonly FakeAccounts accounts = new();
+
+    [Fact]
+    public async Task UpdateAsync_AnAvatarRefusedByTheFallbackCheck_IsDeletedAndNotSaved()
+    {
+        imageCheck.Result = new ImageCheckResult(ImageCheckOutcome.Refused, "Chưa kiểm tra được ảnh lúc này. Vui lòng thử lại sau ít phút.", IsUnavailable: true);
+
+        var result = await CreateService().UpdateAsync(UserId, CreateFile(Png, "image/png"), default);
+
+        Assert.False(result.Succeeded);
+        Assert.Contains("thử lại sau", result.Message);
+        Assert.Single(cloud.Deleted);
+        // Avatar không chờ duyệt được: nó hiện ngay ở mọi nơi.
+        Assert.False(imageCheck.LastCanWaitForReview);
+    }
 
     [Fact]
     public async Task UpdateAsync_SendsTheAvatarToCloudinaryAndSavesItsAddress()
@@ -177,7 +192,7 @@ public sealed class AvatarServiceTests : IDisposable
         Directory.CreateDirectory(testRoot);
         var options = Options.Create(new MediaOptions { StoragePath = "uploads", RequestPath = "/media", MaxAvatarBytes = 1024 });
         return new AvatarService(
-            accounts, new FakeEnvironment { ContentRootPath = testRoot }, options, cloud, new FakeImageUploadCheck(), TestMediaRules.Create(),
+            accounts, new FakeEnvironment { ContentRootPath = testRoot }, options, cloud, imageCheck, TestMediaRules.Create(),
             NullLogger<AvatarService>.Instance);
     }
 

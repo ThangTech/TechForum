@@ -133,13 +133,18 @@ const WriteTopicEditor = (options: TopicEditorOptions) => {
                   onUploadStateChange={editor.setIsMediaUploading}
                   value={fields.bodyHtml}
                 />
-                <p className="write-note">
-                  Có thể chèn ảnh PNG, JPEG, GIF, WebP tối đa 5 MB và video MP4, WebM tối đa 20 MB, dài tối đa 2 phút.
-                  Tài khoản mới (dưới 7 ngày và dưới 10 điểm danh tiếng) chèn được tối đa 5 ảnh hoặc video mỗi bài.
-                  Video được lưu ở 720p. Bài có video mới (hoặc ảnh chưa kiểm tra được tự động) sẽ hiện cho mọi người sau khi
-                  được duyệt. Nên quay màn hình ở 720p
-                  (OBS, ShareX, Xbox Game Bar) để được video dài hơn trong 20 MB.
-                </p>
+                {/* Chỉ một dòng luôn hiện; chi tiết mở khi cần. Vượt giới hạn thì trình soạn thảo và API báo đúng lúc. */}
+                <details className="write-note">
+                  <summary>Ảnh ≤ 5 MB · Video ≤ 20 MB, tối đa 2 phút · <span className="write-note__more">Xem quy định</span></summary>
+                  <ul>
+                    <li>Ảnh PNG, JPEG, GIF, WebP; video MP4, WebM. Kéo thả hoặc dán thẳng vào ô soạn thảo cũng được.</li>
+                    <li>Video được lưu ở 720p. Quay màn hình ở 720p (OBS, ShareX, Xbox Game Bar) để được video dài hơn trong 20 MB;
+                      video dài hơn thì nhúng link YouTube.</li>
+                    <li>Bài có video mới hiện cho mọi người sau khi video được kiểm duyệt, thường dưới một phút.</li>
+                    <li>Tài khoản mới (dưới 7 ngày và dưới 10 điểm danh tiếng) chèn tối đa 5 ảnh hoặc video mỗi bài và tải tối đa
+                      20 tệp mỗi ngày.</li>
+                  </ul>
+                </details>
               </div>
 
               {preview.isOpen && (

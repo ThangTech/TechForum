@@ -4,19 +4,34 @@ export type EditorMediaKind = 'image' | 'video'
 const mediaRules = {
   image: {
     types: ['image/png', 'image/jpeg', 'image/gif', 'image/webp'],
+    typeNames: 'PNG, JPEG, GIF hoặc WebP',
     maxBytes: 5 * 1024 * 1024,
-    problem: 'Ảnh phải là PNG, JPEG, GIF hoặc WebP, tối đa 5 MB.',
+    tooBigTip: 'Hãy thu nhỏ hoặc cắt bớt ảnh rồi thử lại.',
   },
   video: {
     types: ['video/mp4', 'video/webm'],
+    typeNames: 'MP4 hoặc WebM',
     maxBytes: 20 * 1024 * 1024,
-    problem: 'Video phải là MP4 hoặc WebM, tối đa 20 MB.',
+    tooBigTip: 'Hãy quay ở 720p, cắt ngắn video hoặc nhúng link YouTube.',
   },
 }
 
 // Giống Media:MaxVideoSeconds của API: đủ cho một đoạn quay màn hình mô tả lỗi.
 export const MAX_VIDEO_SECONDS = 120
-export const VIDEO_TOO_LONG = 'Video dài tối đa 2 phút. Hãy cắt ngắn video hoặc nhúng link YouTube.'
+
+const formatMegabytes = (bytes: number) => `${(bytes / 1024 / 1024).toLocaleString('vi-VN', { maximumFractionDigits: 1 })} MB`
+
+// "3 phút 20 giây", "45 giây".
+const formatDuration = (seconds: number) => {
+  const whole = Math.round(seconds)
+  const minutes = Math.floor(whole / 60)
+  const rest = whole % 60
+  if (minutes === 0) return `${rest} giây`
+  return rest === 0 ? `${minutes} phút` : `${minutes} phút ${rest} giây`
+}
+
+export const describeTooLongVideo = (seconds: number) =>
+  `Video dài ${formatDuration(seconds)}, tối đa ${formatDuration(MAX_VIDEO_SECONDS)}. Hãy cắt ngắn video hoặc nhúng link YouTube.`
 
 export const MAX_CONTENT_CHARACTERS = 100000
 
@@ -29,10 +44,14 @@ export const getMediaKind = (file: File): EditorMediaKind | null => {
   return null
 }
 
-// Câu báo lỗi khi tệp không đúng loại hoặc quá lớn, null khi tệp dùng được.
+// Câu báo lỗi khi tệp không đúng loại hoặc quá lớn (nói rõ tệp nặng bao nhiêu), null khi tệp dùng được.
 export const checkMediaFile = (kind: EditorMediaKind, file: File): string | null => {
   const rule = mediaRules[kind]
-  if (!rule.types.includes(file.type) || file.size > rule.maxBytes) return rule.problem
+  const name = kind === 'image' ? 'Ảnh' : 'Video'
+  if (!rule.types.includes(file.type)) return `${name} phải là ${rule.typeNames}.`
+  if (file.size > rule.maxBytes) {
+    return `${name} nặng ${formatMegabytes(file.size)}, tối đa ${formatMegabytes(rule.maxBytes)}. ${rule.tooBigTip}`
+  }
   return null
 }
 

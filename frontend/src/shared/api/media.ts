@@ -27,7 +27,7 @@ export const parseUploadedMedia = (response: unknown): UploadedMedia => {
     throw new ApiError(500, 'API upload trả về dữ liệu không đúng định dạng.')
   }
 
-  return { id: data.id, link: data.link, path: data.path }
+  return { id: data.id, link: data.link, path: data.path, pendingReview: data.pendingReview === true }
 }
 
 // A file on Cloudinary is shown from its own address. An old file of the media storage is served by the API, so its

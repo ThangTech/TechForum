@@ -7,7 +7,7 @@ import { getActionError } from '../../../shared/hooks/useActionFeedback'
 import type { UploadedMedia } from '../../../shared/types/media'
 import { uploadEditorMedia } from '../api/editorMedia'
 import {
-  checkMediaFile, getMediaKind, MAX_CONTENT_CHARACTERS, MAX_VIDEO_SECONDS, normalizeLinkUrl, readVideoSeconds, VIDEO_TOO_LONG,
+  checkMediaFile, describeTooLongVideo, getMediaKind, MAX_CONTENT_CHARACTERS, MAX_VIDEO_SECONDS, normalizeLinkUrl, readVideoSeconds,
   type EditorMediaKind,
 } from '../utils/editorMedia'
 import { Video } from '../utils/editorVideo'
@@ -95,6 +95,8 @@ export const useRichTextEditor = ({
 }: RichTextEditorOptions) => {
   const [uploadedMedia] = useState(() => new Map(initialMedia.map((media) => [media.link, media])))
   const [uploadError, setUploadError] = useState<string | null>(null)
+  // Báo đúng lúc sau khi chèn tệp phải chờ duyệt (video, ảnh máy chưa quét được), thay cho đoạn hướng dẫn dài.
+  const [uploadNotice, setUploadNotice] = useState<string | null>(null)
   const [pendingUploadCount, setPendingUploadCount] = useState(0)
   const [htmlDraft, setHtmlDraft] = useState<string | null>(null)
 
@@ -159,8 +161,9 @@ export const useRichTextEditor = ({
       return
     }
     // Video quá dài thì báo ngay, khỏi chờ tải cả tệp lên rồi mới bị từ chối.
-    if (kind === 'video' && ((await readVideoSeconds(file)) ?? 0) > MAX_VIDEO_SECONDS) {
-      setUploadError(VIDEO_TOO_LONG)
+    const seconds = kind === 'video' ? await readVideoSeconds(file) : null
+    if (seconds !== null && seconds > MAX_VIDEO_SECONDS) {
+      setUploadError(describeTooLongVideo(seconds))
       return
     }
     setUploadError(null)
@@ -175,6 +178,11 @@ export const useRichTextEditor = ({
       const pos = findPlaceholder(editor.state, id) ?? editor.state.selection.to
       const node = kind === 'image' ? { type: 'image', attrs: { src: media.link, alt: '' } } : { type: 'video', attrs: { src: media.link } }
       editor.chain().insertContentAt(pos, node).run()
+      if (media.pendingReview) {
+        setUploadNotice(kind === 'video'
+          ? 'Video sẽ được kiểm duyệt (thường dưới một phút sau khi đăng) rồi mới hiện cho mọi người.'
+          : 'Chưa kiểm tra được ảnh này tự động, nên bài sẽ chờ kiểm duyệt trước khi hiện cho mọi người.')
+      }
     } catch (requestError) {
       setUploadError(getActionError(requestError, uploadFallback[kind]))
     } finally {
@@ -254,6 +262,7 @@ export const useRichTextEditor = ({
     characterLimit,
     isUploading: pendingUploadCount > 0,
     uploadError,
+    uploadNotice,
   }
 }
 

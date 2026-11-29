@@ -49,7 +49,7 @@ export const MyTopicsPage = () => {
       </Box>
       <ConfirmDialog
         confirmLabel="Xóa nội dung"
-        description="Nội dung chưa có câu trả lời sẽ được xóa mềm và không còn xuất hiện công khai. Nội dung đã có đóng góp cộng đồng không thể tự xóa; bạn cần liên hệ quản trị viên khi cần xử lý."
+        description="Bài sẽ bị gỡ khỏi trang. Bài đã có người trả lời thì không tự xóa được; hãy liên hệ quản trị viên."
         isBusy={removal.isBusy}
         isOpen={removal.isOpen}
         onCancel={removal.cancel}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { checkMediaFile, getMediaKind, normalizeLinkUrl } from '../../../../features/topics/utils/editorMedia'
+import { checkMediaFile, describeTooLongVideo, getMediaKind, normalizeLinkUrl } from '../../../../features/topics/utils/editorMedia'
 
 const fileOf = (type: string, size: number) => {
   const file = new File(['x'], 'tep', { type })
@@ -7,7 +7,17 @@ const fileOf = (type: string, size: number) => {
   return file
 }
 
+describe('describeTooLongVideo', () => {
+  it('says how long the video is and how long it may be', () => {
+    expect(describeTooLongVideo(200)).toContain('3 phút 20 giây, tối đa 2 phút')
+  })
+})
+
 describe('checkMediaFile', () => {
+  it('says how large a file is when it is too large', () => {
+    expect(checkMediaFile('video', fileOf('video/mp4', 34.2 * 1024 * 1024))).toContain('nặng 34,2 MB, tối đa 20 MB')
+  })
+
   it('accepts a picture and a video inside the limits of the API', () => {
     expect(checkMediaFile('image', fileOf('image/webp', 5 * 1024 * 1024))).toBeNull()
     expect(checkMediaFile('video', fileOf('video/mp4', 20 * 1024 * 1024))).toBeNull()

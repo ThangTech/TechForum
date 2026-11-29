@@ -32,7 +32,7 @@ export const AdminBannedWordsPage = () => {
         <form className="admin-toolbar" onSubmit={(event) => void adding.submit(event)}>
           <TextField
             disabled={adding.isBusy}
-            helperText="Có thể nhập cụm từ. Không phân biệt chữ hoa/thường nhưng phân biệt dấu, để không che nhầm từ thường (ví dụ dạng không dấu của một từ tục có thể là một từ bình thường). Muốn chặn cả dạng không dấu thì thêm riêng."
+            helperText="Nhập từ hoặc cụm từ. Phân biệt dấu: muốn chặn cả dạng không dấu thì thêm riêng."
             label="Từ hoặc cụm từ cần cấm"
             onChange={(event) => adding.setWord(event.target.value)}
             size="small"

@@ -46,6 +46,7 @@ export const TopicEditorField = ({ error, initialMedia = [], ...options }: Topic
         <Typography color="primary" role="status" variant="body2">Đang tải media lên, vui lòng chờ hoàn tất…</Typography>
       )}
       {editor.uploadError && <Typography color="warning" role="status" variant="body2">{editor.uploadError}</Typography>}
+      {!editor.uploadError && editor.uploadNotice && <Typography color="text.secondary" role="status" variant="body2">{editor.uploadNotice}</Typography>}
       {error && <Typography color="error" variant="body2">{error}</Typography>}
     </Stack>
   )
