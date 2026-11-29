@@ -56,7 +56,7 @@ public sealed class MediaAssetRepository : IMediaAssetRepository
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyList<string>> GetPendingVideoUrlsAsync(Guid topicId, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<string>> GetPendingMediaUrlsAsync(Guid topicId, CancellationToken cancellationToken)
     {
         return await dbContext.MediaAssets.AsNoTracking()
             .Where(item => item.TopicId == topicId && item.ReviewStatus == MediaReviewStatus.Pending)

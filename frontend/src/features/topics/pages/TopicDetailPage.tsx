@@ -30,7 +30,7 @@ const formatDateTime = (value: string) => new Intl.DateTimeFormat('vi-VN', {
 }).format(new Date(value))
 
 export const TopicDetailPage = () => {
-  const { topic, readingContent, isLoading, error, notFoundTitle, retry, isTopicReady, isOwnTopic, pendingVideoCount, isAwaitingReview, wasUpdatedAfterPublication } =
+  const { topic, readingContent, isLoading, error, notFoundTitle, retry, isTopicReady, isOwnTopic, pendingMediaCount, isAwaitingReview, wasUpdatedAfterPublication } =
     useTopicDetailPage()
   usePageMeta(topic?.title, topic?.summary)
   const [answerCount, setAnswerCount] = useState<number | null>(null)
@@ -137,14 +137,14 @@ export const TopicDetailPage = () => {
 
                 {isOwnTopic && isAwaitingReview && (
                   <Alert severity="info" sx={{ mx: { xs: 3, sm: 4 }, mt: 3 }}>
-                    Bài đang chờ duyệt video nên mới chỉ bạn xem được. Bài sẽ hiện cho mọi người khi video được duyệt;
-                    bạn sẽ nhận thông báo khi có kết quả.
+                    Bài đang chờ kiểm duyệt ảnh hoặc video nên mới chỉ bạn xem được. Bài sẽ hiện cho mọi người khi
+                    được duyệt; bạn sẽ nhận thông báo khi có kết quả.
                   </Alert>
                 )}
-                {isOwnTopic && !isAwaitingReview && pendingVideoCount > 0 && (
+                {isOwnTopic && !isAwaitingReview && pendingMediaCount > 0 && (
                   <Alert severity="info" sx={{ mx: { xs: 3, sm: 4 }, mt: 3 }}>
-                    {pendingVideoCount === 1 ? 'Video mới' : `${pendingVideoCount} video mới`} trong bài đang chờ duyệt. Bạn vẫn xem được,
-                    người khác sẽ thấy sau khi video được duyệt.
+                    {pendingMediaCount === 1 ? 'Một ảnh hoặc video mới' : `${pendingMediaCount} ảnh, video mới`} trong bài đang chờ duyệt.
+                    Bạn vẫn xem được, người khác sẽ thấy sau khi được duyệt.
                   </Alert>
                 )}
                 <RichHtml

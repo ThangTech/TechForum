@@ -107,6 +107,22 @@ public sealed class AdminMediaServiceTests
     }
 
     [Fact]
+    public async Task ApproveAsync_AnImageOfAWaitingPost_PublishesItAndMakesItTheCover()
+    {
+        const string imageUrl = "https://res.cloudinary.com/demo-cloud/image/upload/v1/techforum/images/0123456789abcdef0123456789abcdef.png";
+        var media = AddPendingVideo(TopicStatus.AwaitingReview);
+        media.ContentType = "image/png";
+        media.PublicUrl = imageUrl;
+        media.Topic!.BodyHtml = $"<p>Ảnh lỗi</p><img alt=\"\" src=\"{imageUrl}\">";
+
+        await CreateService().ApproveAsync(media.Id, "admin", default);
+
+        Assert.Equal(TopicStatus.Published, media.Topic.Status);
+        Assert.Equal(imageUrl, media.Topic.CoverImageUrl);
+        Assert.Equal([false], notifications.Kinds);
+    }
+
+    [Fact]
     public async Task ApproveAsync_ByTheMachine_DoesNotWriteTheAdminAuditLog()
     {
         var media = AddPendingVideo(TopicStatus.AwaitingReview);
@@ -174,8 +190,8 @@ public sealed class AdminMediaServiceTests
 
         public bool OtherPending { get; set; }
 
-        public Task<bool> HasOtherPendingAsync(Guid topicId, Guid mediaId, CancellationToken cancellationToken) =>
-            Task.FromResult(OtherPending);
+        public Task<IReadOnlyList<string>> GetOtherPendingUrlsAsync(Guid topicId, Guid mediaId, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<string>>(OtherPending ? ["https://res.cloudinary.com/demo-cloud/video/upload/v1/techforum/videos/other.mp4"] : []);
 
         public Task<IReadOnlyList<Guid>> GetUncheckedPendingIdsAsync(int maxAttempts, CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<Guid>>(Item is null ? [] : [Item.Id]);
@@ -207,9 +223,12 @@ public sealed class AdminMediaServiceTests
     {
         public List<(string Recipient, MediaReviewOutcome Outcome)> Reviews { get; } = [];
 
-        public Task AddMediaReviewedAsync(string recipientId, Guid topicId, string topicTitle, MediaReviewOutcome outcome, string? reason, CancellationToken cancellationToken)
+        public List<bool> Kinds { get; } = [];
+
+        public Task AddMediaReviewedAsync(string recipientId, Guid topicId, string topicTitle, MediaReviewOutcome outcome, bool isVideo, string? reason, CancellationToken cancellationToken)
         {
             Reviews.Add((recipientId, outcome));
+            Kinds.Add(isVideo);
             return Task.CompletedTask;
         }
 

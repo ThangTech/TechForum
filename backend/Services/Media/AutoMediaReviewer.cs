@@ -13,8 +13,9 @@ public enum AutoReviewStep
     RetryLater
 }
 
-// Quét một video chờ duyệt bằng Gemini trên bản nhẹ của Cloudinary: chắc chắn an toàn thì duyệt (bài chờ duyệt lên
-// luôn), chắc chắn vi phạm thì gỡ (bài về bản nháp), còn lại để quản trị viên quyết kèm kết luận của máy.
+// Quét một tệp chờ duyệt bằng Gemini: video thì trên bản nhẹ của Cloudinary, ảnh (lúc tải lên máy chưa quét được) thì
+// trên chính ảnh. Chắc chắn an toàn thì duyệt (bài chờ duyệt lên luôn), chắc chắn vi phạm thì gỡ (bài về bản nháp),
+// còn lại để quản trị viên quyết kèm kết luận của máy.
 public sealed class AutoMediaReviewer
 {
     public const string DownloadClient = "media-review-download";
@@ -54,31 +55,31 @@ public sealed class AutoMediaReviewer
 
         var media = await repository.GetPendingAsync(mediaId, cancellationToken);
         // Bản nháp chưa ai thấy: quét khi tác giả bấm đăng.
-        if (media?.Topic is null || media.Topic.Status == TopicStatus.Draft || media.AutoReviewNote is not null ||
-            !media.ContentType.StartsWith("video/", StringComparison.OrdinalIgnoreCase))
+        if (media?.Topic is null || media.Topic.Status == TopicStatus.Draft || media.AutoReviewNote is not null)
         {
             return AutoReviewStep.Done;
         }
 
         var settings = options.Value;
         media.AutoReviewAttempts++;
-        var verdict = await CheckAsync(media.PublicUrl, settings, cancellationToken);
+        var isVideo = media.ContentType.StartsWith("video/", StringComparison.OrdinalIgnoreCase);
+        var verdict = await CheckAsync(media.PublicUrl, media.ContentType, isVideo, settings, cancellationToken);
         if (verdict.Kind == MediaVerdictKind.Unavailable && media.AutoReviewAttempts < settings.VideoMaxAttempts)
         {
             await repository.SaveChangesAsync(cancellationToken);
-            logger.LogInformation("Chưa quét được video {MediaId} (lần {Attempt}): {Reason}. Sẽ thử lại.",
+            logger.LogInformation("Chưa quét được tệp {MediaId} (lần {Attempt}): {Reason}. Sẽ thử lại.",
                 mediaId, media.AutoReviewAttempts, verdict.Reason);
             return AutoReviewStep.RetryLater;
         }
 
-        logger.LogInformation("Máy quét video {MediaId}: {Verdict}", mediaId, verdict.Describe());
-        if (verdict.ApprovesVideo)
+        logger.LogInformation("Máy quét {Kind} {MediaId}: {Verdict}", isVideo ? "video" : "ảnh", mediaId, verdict.Describe());
+        if (verdict.Approves)
         {
             media.AutoReviewNote = verdict.Describe();
             await repository.SaveChangesAsync(cancellationToken);
             await reviewService.ApproveAsync(mediaId, administratorId: null, cancellationToken);
         }
-        else if (verdict.RemovesVideo)
+        else if (verdict.Removes)
         {
             await repository.SaveChangesAsync(cancellationToken);
             var reason = $"hệ thống kiểm duyệt tự động phát hiện nội dung không phù hợp ({verdict.Reason.Trim().TrimEnd('.')})";
@@ -93,36 +94,38 @@ public sealed class AutoMediaReviewer
         return AutoReviewStep.Done;
     }
 
-    private async Task<MediaVerdict> CheckAsync(string videoUrl, GeminiOptions settings, CancellationToken cancellationToken)
+    private async Task<MediaVerdict> CheckAsync(
+        string mediaUrl, string contentType, bool isVideo, GeminiOptions settings, CancellationToken cancellationToken)
     {
-        var asset = rules.TryGetCloudAsset(videoUrl);
-        if (asset is null) return MediaVerdict.Unavailable("Video không nằm trên Cloudinary nên không có bản nhẹ để quét.");
+        var asset = rules.TryGetCloudAsset(mediaUrl);
+        if (asset is null) return MediaVerdict.Unavailable("Tệp không nằm trên Cloudinary nên không tải về để quét được.");
 
         try
         {
             using var client = httpClientFactory.CreateClient(DownloadClient);
-            using var response = await client.GetAsync(cloud.CreateReviewCopyUrl(asset), HttpCompletionOption.ResponseHeadersRead, cancellationToken);
-            // Cloudinary trả 423 (hoặc 404) khi bản nhẹ còn đang được tạo.
+            var downloadUrl = isVideo ? cloud.CreateReviewCopyUrl(asset) : mediaUrl;
+            using var response = await client.GetAsync(downloadUrl, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+            // Cloudinary trả 423 (hoặc 404) khi bản nhẹ của video còn đang được tạo.
             if (!response.IsSuccessStatusCode)
             {
-                return MediaVerdict.Unavailable($"Bản nhẹ của video chưa sẵn sàng ({(int)response.StatusCode}).");
+                return MediaVerdict.Unavailable($"Tệp để quét chưa sẵn sàng ({(int)response.StatusCode}).");
             }
             if (response.Content.Headers.ContentLength > settings.MaxInlineBytes)
             {
-                return new MediaVerdict(MediaVerdictKind.Uncertain, 0, [], "Video quá lớn để quét tự động.");
+                return new MediaVerdict(MediaVerdictKind.Uncertain, 0, [], "Tệp quá lớn để quét tự động.");
             }
 
             var bytes = await response.Content.ReadAsByteArrayAsync(cancellationToken);
-            return await moderator.CheckAsync(bytes, "video/mp4", isVideo: true, cancellationToken);
+            return await moderator.CheckAsync(bytes, isVideo ? "video/mp4" : contentType, isVideo, cancellationToken);
         }
         catch (HttpRequestException exception)
         {
-            logger.LogWarning(exception, "Không tải được bản nhẹ của video để quét.");
-            return MediaVerdict.Unavailable("Không tải được bản nhẹ của video.");
+            logger.LogWarning(exception, "Không tải được tệp để quét.");
+            return MediaVerdict.Unavailable("Không tải được tệp để quét.");
         }
         catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
-            return MediaVerdict.Unavailable("Tải bản nhẹ của video quá lâu.");
+            return MediaVerdict.Unavailable("Tải tệp để quét quá lâu.");
         }
     }
 }

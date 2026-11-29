@@ -85,7 +85,7 @@ public sealed class TopicServiceTests
         var reader = await service.GetPublicByIdAsync(topic.Id, CancellationToken.None, "someone-else");
         var author = await service.GetPublicByIdAsync(topic.Id, CancellationToken.None, topic.AuthorId);
 
-        Assert.Equal(1, reader!.PendingVideoCount);
+        Assert.Equal(1, reader!.PendingMediaCount);
         Assert.Equal($"<p>Lỗi</p><video controls=\"\" src=\"{approvedUrl}\"></video>", reader.BodyHtml);
         Assert.Contains(pendingUrl, author!.BodyHtml);
         // Bản lưu trong DB không đổi.
@@ -1035,7 +1035,7 @@ public sealed class TopicServiceTests
     private sealed class FakeMediaAssetRepository : IMediaAssetRepository
     {
 
-        public Task<IReadOnlyList<string>> GetPendingVideoUrlsAsync(Guid topicId, CancellationToken cancellationToken) =>
+        public Task<IReadOnlyList<string>> GetPendingMediaUrlsAsync(Guid topicId, CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<string>>(Items
                 .Where(item => item.TopicId == topicId && item.ReviewStatus == TechForum.Api.Enums.MediaReviewStatus.Pending)
                 .Select(item => item.PublicUrl)

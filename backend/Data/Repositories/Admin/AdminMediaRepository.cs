@@ -39,18 +39,19 @@ public sealed class AdminMediaRepository : IAdminMediaRepository
                 cancellationToken);
     }
 
-    public Task<bool> HasOtherPendingAsync(Guid topicId, Guid mediaId, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<string>> GetOtherPendingUrlsAsync(Guid topicId, Guid mediaId, CancellationToken cancellationToken)
     {
-        return dbContext.MediaAssets.AnyAsync(
-            item => item.TopicId == topicId && item.Id != mediaId && item.ReviewStatus == MediaReviewStatus.Pending,
-            cancellationToken);
+        return await dbContext.MediaAssets.AsNoTracking()
+            .Where(item => item.TopicId == topicId && item.Id != mediaId && item.ReviewStatus == MediaReviewStatus.Pending)
+            .Select(item => item.PublicUrl)
+            .ToListAsync(cancellationToken);
     }
 
     public async Task<IReadOnlyList<Guid>> GetUncheckedPendingIdsAsync(int maxAttempts, CancellationToken cancellationToken)
     {
         return await dbContext.MediaAssets.AsNoTracking()
             .Where(item => item.ReviewStatus == MediaReviewStatus.Pending && item.AutoReviewNote == null &&
-                item.AutoReviewAttempts < maxAttempts && item.ContentType.StartsWith("video/") &&
+                item.AutoReviewAttempts < maxAttempts &&
                 item.Topic != null && !item.Topic.IsDeleted &&
                 (item.Topic.Status == TopicStatus.AwaitingReview || item.Topic.Status == TopicStatus.Published))
             .OrderBy(item => item.CreatedAtUtc)

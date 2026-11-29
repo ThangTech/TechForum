@@ -184,6 +184,7 @@ public sealed class MediaStorageService : IMediaStorageService
         var id = Guid.NewGuid();
         var publicId = rules.CreatePublicId(kind, id);
         string url;
+        var waitsForReview = resourceType == CloudResourceType.Video;
         try
         {
             await using var content = file.OpenReadStream();
@@ -191,14 +192,15 @@ public sealed class MediaStorageService : IMediaStorageService
             url = upload.Url;
             if (resourceType == CloudResourceType.Image)
             {
-                var imageRefusal = await imageCheck.CheckAsync(upload, file, media.ContentTypes[0], cancellationToken);
-                if (imageRefusal is not null)
+                var check = await imageCheck.CheckAsync(upload, file, media.ContentTypes[0], canWaitForReview: true, cancellationToken);
+                if (check.Outcome == ImageCheckOutcome.Refused)
                 {
                     await TryDeleteFromCloudAsync(url, cancellationToken);
-                    return imageRefusal.IsUnavailable
-                        ? Result<MediaUploadDto>.Fail(ErrorType.Unavailable, "Chưa thể lưu tệp", imageRefusal.Message)
-                        : Result<MediaUploadDto>.Fail(ErrorType.Validation, "Tệp tải lên không hợp lệ", imageRefusal.Message);
+                    return check.IsUnavailable
+                        ? Result<MediaUploadDto>.Fail(ErrorType.Unavailable, "Chưa thể lưu tệp", check.Message)
+                        : Result<MediaUploadDto>.Fail(ErrorType.Validation, "Tệp tải lên không hợp lệ", check.Message);
                 }
+                waitsForReview = check.Outcome == ImageCheckOutcome.NeedsReview;
             }
 
             // Thời lượng chỉ biết được sau khi Cloudinary đọc tệp, nên video quá dài bị xóa ngay.
@@ -239,8 +241,8 @@ public sealed class MediaStorageService : IMediaStorageService
             ContentType = media.ContentTypes[0],
             Length = file.Length,
             CreatedAtUtc = timeProvider.GetUtcNow(),
-            // Ảnh đã được quét lúc tải lên; video quét lâu hơn nên chờ duyệt rồi mới hiện cho người khác.
-            ReviewStatus = resourceType == CloudResourceType.Video ? MediaReviewStatus.Pending : MediaReviewStatus.Approved
+            // Ảnh đã được quét lúc tải lên; video quét lâu hơn, và ảnh máy chưa quét được, chờ duyệt rồi mới hiện.
+            ReviewStatus = waitsForReview ? MediaReviewStatus.Pending : MediaReviewStatus.Approved
         };
 
         try
@@ -253,7 +255,7 @@ public sealed class MediaStorageService : IMediaStorageService
             throw;
         }
 
-        return Result<MediaUploadDto>.Success(new MediaUploadDto(id, url, url));
+        return Result<MediaUploadDto>.Success(new MediaUploadDto(id, url, url, waitsForReview));
     }
 
     // 120 -> "2 phút", 90 -> "90 giây".

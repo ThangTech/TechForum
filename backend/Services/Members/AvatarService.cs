@@ -167,11 +167,11 @@ public sealed class AvatarService : IAvatarService
             if (rules.IsCloudAvatarUrl(url))
             {
                 // Avatar hiện công khai ở hồ sơ và bài viết, nên cũng qua bước quét dự phòng như ảnh trong bài.
-                var refusal = await imageCheck.CheckAsync(upload, file, file.ContentType, cancellationToken);
-                if (refusal is null) return (url, null);
+                var check = await imageCheck.CheckAsync(upload, file, file.ContentType, canWaitForReview: false, cancellationToken);
+                if (check.Outcome == ImageCheckOutcome.Accepted) return (url, null);
 
                 await DeleteFromCloudAsync(url, cancellationToken);
-                return (null, refusal.Message);
+                return (null, check.Message);
             }
 
             logger.LogWarning("Cloudinary trả về địa chỉ avatar không đúng quy tắc: {Url}", url);

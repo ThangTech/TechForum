@@ -93,13 +93,14 @@ public sealed partial class TopicService : ITopicService
         }
         if (topic is null) return null;
 
-        // Video chờ duyệt bị bỏ khỏi nội dung với người đọc khác (họ không thấy dấu vết gì); tác giả vẫn thấy video
-        // của mình. Bài không có video thì khỏi hỏi DB.
-        IReadOnlyList<string> pendingVideos = topic.BodyHtml.Contains("<video", StringComparison.OrdinalIgnoreCase)
-            ? await mediaAssetRepository.GetPendingVideoUrlsAsync(topic.Id, cancellationToken)
+        // Ảnh, video chờ duyệt bị bỏ khỏi nội dung với người đọc khác (họ không thấy dấu vết gì); tác giả vẫn thấy tệp
+        // của mình. Bài không có ảnh, video thì khỏi hỏi DB.
+        IReadOnlyList<string> pendingMedia = topic.BodyHtml.Contains("<video", StringComparison.OrdinalIgnoreCase) ||
+            topic.BodyHtml.Contains("<img", StringComparison.OrdinalIgnoreCase)
+            ? await mediaAssetRepository.GetPendingMediaUrlsAsync(topic.Id, cancellationToken)
             : [];
         var isAuthor = viewerId is not null && viewerId == topic.AuthorId;
-        return MapDetail(topic, timeProvider.GetUtcNow(), pendingVideos, isAuthor);
+        return MapDetail(topic, timeProvider.GetUtcNow(), pendingMedia, isAuthor);
     }
 
     public async Task<OwnTopicDto?> GetOwnedByIdAsync(
@@ -166,7 +167,7 @@ public sealed partial class TopicService : ITopicService
             Summary = values.Summary,
             BodyHtml = values.SanitizedBody,
             SearchText = TopicSearchText.Build(values.Title, values.Summary, values.SanitizedBody),
-            CoverImageUrl = mediaUrlRules.FindFirstImageUrl(values.SanitizedBody),
+            CoverImageUrl = FindCover(values),
             Type = values.Type,
             Status = status,
             CategoryId = values.Category.Id,
@@ -238,7 +239,7 @@ public sealed partial class TopicService : ITopicService
         topic.Summary = values.Summary;
         topic.BodyHtml = values.SanitizedBody;
         topic.SearchText = TopicSearchText.Build(values.Title, values.Summary, values.SanitizedBody);
-        topic.CoverImageUrl = mediaUrlRules.FindFirstImageUrl(values.SanitizedBody);
+        topic.CoverImageUrl = FindCover(values);
         topic.Type = values.Type;
         if (values.Type == TopicType.Article)
         {
@@ -313,7 +314,14 @@ public sealed partial class TopicService : ITopicService
         return Result.Success();
     }
 
-    // Bài đã bấm đăng (chờ duyệt hoặc đã công khai) thì máy quét các video chưa duyệt; bản nháp thì chưa.
+    // Ảnh bìa ở danh sách là ảnh đầu tiên đã được duyệt; ảnh chờ duyệt thì bỏ qua (được duyệt thì bìa tính lại).
+    private string? FindCover(ValidatedTopic values)
+    {
+        var pending = values.MediaAssets.Where(item => item.ReviewStatus == MediaReviewStatus.Pending).Select(item => item.PublicUrl);
+        return mediaUrlRules.FindFirstImageUrl(PendingMediaHtml.Hide(values.SanitizedBody, pending));
+    }
+
+    // Bài đã bấm đăng (chờ duyệt hoặc đã công khai) thì máy quét các ảnh, video chưa duyệt; bản nháp thì chưa.
     private void QueuePendingMedia(Topic topic, ValidatedTopic values)
     {
         if (topic.Status == TopicStatus.Draft) return;
@@ -618,14 +626,14 @@ public sealed partial class TopicService : ITopicService
         return topic.PublishedAtUtc.HasValue && ReputationRules.IsScoreHidden(topic.PublishedAtUtc.Value, now);
     }
 
-    private static TopicDetailDto MapDetail(Topic topic, DateTimeOffset now, IReadOnlyList<string> pendingVideos, bool isAuthor)
+    private static TopicDetailDto MapDetail(Topic topic, DateTimeOffset now, IReadOnlyList<string> pendingMedia, bool isAuthor)
     {
         return new(
             topic.Id,
             topic.Title,
             topic.Slug,
             topic.Summary,
-            pendingVideos.Count == 0 || isAuthor ? topic.BodyHtml : PendingVideoHtml.Hide(topic.BodyHtml, pendingVideos),
+            pendingMedia.Count == 0 || isAuthor ? topic.BodyHtml : PendingMediaHtml.Hide(topic.BodyHtml, pendingMedia),
             MapType(topic.Type),
             MapCategory(topic),
             MapAuthor(topic),
@@ -640,7 +648,7 @@ public sealed partial class TopicService : ITopicService
             topic.ShareCount,
             ReputationRules.ShownScore(topic.Score, IsScoreHidden(topic, now)),
             IsScoreHidden(topic, now),
-            pendingVideos.Count,
+            pendingMedia.Count,
             topic.Status == TopicStatus.AwaitingReview);
     }
 

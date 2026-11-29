@@ -16,8 +16,8 @@ public sealed class MediaVerdictTests
     {
         var verdict = new MediaVerdict(kind, confidence, [], "");
 
-        Assert.Equal(approves, verdict.ApprovesVideo);
-        Assert.Equal(removes, verdict.RemovesVideo);
+        Assert.Equal(approves, verdict.Approves);
+        Assert.Equal(removes, verdict.Removes);
     }
 
     [Theory]

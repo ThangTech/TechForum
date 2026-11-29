@@ -482,9 +482,12 @@ JSON (`verdict` safe/unsafe/uncertain, `categories`, `confidence`, `reason` ti�
 của Gemini để nó phân loại được nội dung xấu; câu trả lời bị chặn vì an toàn được coi là đáng ngờ (`GeminiVerdictParser`).
 
 - **Ảnh** (trong bài và avatar): add-on của Cloudinary quét trước. Add-on chưa bật hoặc hết lượt (`CloudUpload.Moderated
-  = false`) thì `ImageUploadCheck` hỏi Gemini ngay lúc tải lên: an toàn thì nhận, còn lại xóa ảnh khỏi Cloudinary và trả
-  **400** (không phù hợp) hoặc **503** (chưa kiểm tra được, thử lại sau). Không ảnh nào lên mà chưa được kiểm tra.
-- **Video**: Cloudinary tạo sẵn bản nhẹ (tối đa 360p, `q_auto:low`, có tiếng; eager async) khi nhận video. Khi bài được
+  = false`) thì `ImageUploadCheck` hỏi Gemini ngay lúc tải lên: an toàn thì nhận; không phù hợp hoặc không chắc thì xóa
+  ảnh khỏi Cloudinary và trả **400**. Gemini cũng không trả lời được (hết lượt, lỗi) thì ảnh trong bài được nhận nhưng
+  **chờ duyệt** như video (`MediaUploadDto.pendingReview`; bài có nó chờ duyệt, ảnh bìa bỏ qua nó, máy quét lại sau, còn
+  không thì vào "Duyệt media"); avatar thì trả **503** (thử lại sau) vì nó hiện ngay ở mọi nơi. Không ảnh nào hiện cho
+  mọi người mà chưa được kiểm tra.
+- **Video** (và ảnh chờ duyệt, quét trên chính ảnh): Cloudinary tạo sẵn bản nhẹ (tối đa 360p, `q_auto:low`, có tiếng; eager async) khi nhận video. Khi bài được
   bấm đăng, video chờ duyệt vào `MediaReviewQueue` (trong bộ nhớ); `VideoReviewBackgroundService` lấy ra từng cái cho
   `AutoMediaReviewer` gửi bản nhẹ cho Gemini. Chắc chắn an toàn (≥ 70%) thì tự duyệt (bài chờ duyệt lên luôn), chắc chắn
   vi phạm (≥ 85%) thì tự gỡ (bài về bản nháp, tác giả nhận lý do), còn lại để quản trị viên quyết kèm ghi chú của máy

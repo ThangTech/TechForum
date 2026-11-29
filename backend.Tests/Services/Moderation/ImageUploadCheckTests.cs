@@ -13,33 +13,45 @@ public sealed class ImageUploadCheckTests
     [Fact]
     public async Task CheckAsync_AnImageCloudinaryAlreadyChecked_IsNotSentToGemini()
     {
-        var refusal = await CreateCheck().CheckAsync(new CloudUpload("u", Moderated: true), CreateFile(), "image/png", default);
+        var result = await CreateCheck().CheckAsync(new CloudUpload("u", Moderated: true), CreateFile(), "image/png", true, default);
 
-        Assert.Null(refusal);
+        Assert.Equal(ImageCheckOutcome.Accepted, result.Outcome);
         Assert.Empty(moderator.Calls);
     }
 
     [Fact]
     public async Task CheckAsync_WhenCloudinaryDidNotCheck_AsksGeminiWithTheImage()
     {
-        var refusal = await CreateCheck().CheckAsync(new CloudUpload("u"), CreateFile(), "image/png", default);
+        var result = await CreateCheck().CheckAsync(new CloudUpload("u"), CreateFile(), "image/png", true, default);
 
-        Assert.Null(refusal);
+        Assert.Equal(ImageCheckOutcome.Accepted, result.Outcome);
         Assert.Equal((4, "image/png", false), Assert.Single(moderator.Calls));
     }
 
     [Theory]
+    [InlineData(MediaVerdictKind.Unsafe, true)]
+    [InlineData(MediaVerdictKind.Uncertain, true)]
     [InlineData(MediaVerdictKind.Unsafe, false)]
-    [InlineData(MediaVerdictKind.Uncertain, false)]
-    [InlineData(MediaVerdictKind.Unavailable, true)]
-    public async Task CheckAsync_RefusesAnImageThatIsNotClearlySafe(MediaVerdictKind kind, bool unavailable)
+    public async Task CheckAsync_RefusesAnImageThatIsNotClearlySafe(MediaVerdictKind kind, bool canWait)
     {
         moderator.Verdict = new MediaVerdict(kind, 0.9, [], "");
 
-        var refusal = await CreateCheck().CheckAsync(new CloudUpload("u"), CreateFile(), "image/png", default);
+        var result = await CreateCheck().CheckAsync(new CloudUpload("u"), CreateFile(), "image/png", canWait, default);
 
-        Assert.NotNull(refusal);
-        Assert.Equal(unavailable, refusal.IsUnavailable);
+        Assert.Equal(ImageCheckOutcome.Refused, result.Outcome);
+        Assert.False(result.IsUnavailable);
+    }
+
+    [Theory]
+    [InlineData(true, ImageCheckOutcome.NeedsReview)]
+    [InlineData(false, ImageCheckOutcome.Refused)] // avatar không chờ duyệt được
+    public async Task CheckAsync_WhenGeminiIsOutOfQuota_SendsPostImagesToTheReviewQueue(bool canWait, ImageCheckOutcome expected)
+    {
+        moderator.Verdict = MediaVerdict.Unavailable("Dịch vụ kiểm duyệt đã hết lượt tạm thời.");
+
+        var result = await CreateCheck().CheckAsync(new CloudUpload("u"), CreateFile(), "image/png", canWait, default);
+
+        Assert.Equal(expected, result.Outcome);
     }
 
     [Fact]
@@ -47,7 +59,7 @@ public sealed class ImageUploadCheckTests
     {
         moderator.IsConfigured = false;
 
-        Assert.Null(await CreateCheck().CheckAsync(new CloudUpload("u"), CreateFile(), "image/png", default));
+        Assert.Equal(ImageCheckOutcome.Accepted, (await CreateCheck().CheckAsync(new CloudUpload("u"), CreateFile(), "image/png", true, default)).Outcome);
         Assert.Empty(moderator.Calls);
     }
 

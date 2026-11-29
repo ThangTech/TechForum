@@ -18,9 +18,10 @@ public sealed record MediaVerdict(MediaVerdictKind Kind, double Confidence, IRea
     // Ảnh được quét lúc tải lên nên chỉ nhận khi máy nói rõ là an toàn; không chắc thì từ chối để thành viên chọn ảnh khác.
     public bool AllowsImage => Kind == MediaVerdictKind.Safe && Confidence >= 0.5;
 
-    // Video: chắc chắn an toàn thì tự duyệt, chắc chắn vi phạm thì tự gỡ, còn lại để quản trị viên xem.
-    public bool ApprovesVideo => Kind == MediaVerdictKind.Safe && Confidence >= 0.7;
-    public bool RemovesVideo => Kind == MediaVerdictKind.Unsafe && Confidence >= 0.85;
+    // Tệp trong hàng chờ (video, ảnh chưa quét được lúc tải lên): chắc chắn an toàn thì tự duyệt, chắc chắn vi phạm
+    // thì tự gỡ, còn lại để quản trị viên xem.
+    public bool Approves => Kind == MediaVerdictKind.Safe && Confidence >= 0.7;
+    public bool Removes => Kind == MediaVerdictKind.Unsafe && Confidence >= 0.85;
 
     // Ghi chú cho hàng chờ "Duyệt media", ví dụ "AI: không chắc (60%) · bạo lực · Có cảnh đánh nhau.".
     public string Describe()

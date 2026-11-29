@@ -28,7 +28,7 @@ export const useTopicDetailPage = () => {
   const isNotFound = !isValidId || (requestError instanceof ApiError && requestError.status === 404)
   const isOwnTopic = Boolean(topic && user?.id === topic.author.id)
   // API đã bỏ video chờ duyệt khỏi nội dung với người đọc khác; tác giả nhận đủ video của mình.
-  const pendingVideoCount = topic?.pendingVideoCount ?? 0
+  const pendingMediaCount = topic?.pendingMediaCount ?? 0
   const isAwaitingReview = topic?.isAwaitingReview ?? false
   const readingContent = useMemo(
     () => topic ? prepareReadingContent(toDisplayMediaHtml(topic.bodyHtml), topic.id) : null,
@@ -55,7 +55,7 @@ export const useTopicDetailPage = () => {
     retry: () => void topicQuery.refetch(),
     isTopicReady: !isLoading && !error && topic?.id === topicId && readingContent !== null,
     isOwnTopic,
-    pendingVideoCount,
+    pendingMediaCount,
     isAwaitingReview,
     wasUpdatedAfterPublication: Boolean(topic?.updatedAtUtc &&
       new Date(topic.updatedAtUtc).getTime() > new Date(topic.publishedAtUtc).getTime()),

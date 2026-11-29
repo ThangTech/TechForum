@@ -106,18 +106,20 @@ public sealed class NotificationService : INotificationService
         Guid topicId,
         string topicTitle,
         MediaReviewOutcome outcome,
+        bool isVideo,
         string? reason,
         CancellationToken cancellationToken)
     {
+        var kind = isVideo ? "Video" : "Ảnh";
         var now = timeProvider.GetUtcNow();
         var approved = outcome is MediaReviewOutcome.VideoShown or MediaReviewOutcome.TopicPublished;
         var (title, message) = outcome switch
         {
-            MediaReviewOutcome.TopicPublished => ("Bài đã được đăng", $"Video đã được duyệt, bài \"{topicTitle}\" đã hiện cho mọi người."),
-            MediaReviewOutcome.VideoShown => ("Video đã được duyệt", $"Video mới trong bài \"{topicTitle}\" đã hiện cho mọi người."),
-            MediaReviewOutcome.TopicBackToDraft => ("Video bị gỡ, bài về bản nháp",
-                $"Video trong bài \"{topicTitle}\" đã bị gỡ. Lý do: {reason?.TrimEnd('.')}. Bài đã chuyển về bản nháp, bạn có thể sửa rồi đăng lại."),
-            _ => ("Video bị gỡ khỏi bài", $"Video trong bài \"{topicTitle}\" đã bị gỡ. Lý do: {reason}")
+            MediaReviewOutcome.TopicPublished => ("Bài đã được đăng", $"{kind} đã được duyệt, bài \"{topicTitle}\" đã hiện cho mọi người."),
+            MediaReviewOutcome.VideoShown => ($"{kind} đã được duyệt", $"{kind} mới trong bài \"{topicTitle}\" đã hiện cho mọi người."),
+            MediaReviewOutcome.TopicBackToDraft => ($"{kind} bị gỡ, bài về bản nháp",
+                $"{kind} trong bài \"{topicTitle}\" đã bị gỡ. Lý do: {reason?.TrimEnd('.')}. Bài đã chuyển về bản nháp, bạn có thể sửa rồi đăng lại."),
+            _ => ($"{kind} bị gỡ khỏi bài", $"{kind} trong bài \"{topicTitle}\" đã bị gỡ. Lý do: {reason}")
         };
         var added = await notificationRepository.AddIfMissingAsync(new Notification
         {

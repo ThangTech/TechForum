@@ -41,7 +41,7 @@ export const OwnTopicList = ({ data, onDelete, onPageChange }: OwnTopicListProps
             <Stack direction="row" sx={{ flexWrap: 'wrap', alignItems: 'center', gap: 1 }}>
               <TopicTypeBadge type={topic.type} />
               <Chip
-                label={topic.status === 'published' ? 'Đã xuất bản' : topic.status === 'pending' ? 'Chờ duyệt video' : 'Bản nháp'}
+                label={topic.status === 'published' ? 'Đã xuất bản' : topic.status === 'pending' ? 'Chờ kiểm duyệt' : 'Bản nháp'}
                 size="small"
                 sx={topic.status === 'published'
                   ? { bgcolor: 'success.light', color: 'success.main', fontWeight: 700 }

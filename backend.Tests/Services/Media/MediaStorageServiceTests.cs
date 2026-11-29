@@ -75,7 +75,7 @@ public sealed class MediaStorageServiceTests : IDisposable
     [InlineData(true, ErrorType.Unavailable)]
     public async Task StoreImageAsync_RefusedByTheFallbackCheck_IsDeletedFromCloudinary(bool unavailable, ErrorType expected)
     {
-        imageCheck.Refusal = new ImageCheckRefusal("Ảnh không phù hợp.", unavailable);
+        imageCheck.Result = new ImageCheckResult(ImageCheckOutcome.Refused, "Ảnh không phù hợp.", unavailable);
 
         var result = await CreateService().StoreImageAsync(UserId, CreateFile(Png, "a.png", "image/png"), default);
 
@@ -83,6 +83,20 @@ public sealed class MediaStorageServiceTests : IDisposable
         Assert.Equal("Ảnh không phù hợp.", result.Message);
         Assert.Single(cloud.Deleted);
         Assert.Empty(repository.Items);
+    }
+
+    [Fact]
+    public async Task StoreImageAsync_WhenTheMachineCannotCheckIt_KeepsTheImageWaitingForReview()
+    {
+        imageCheck.Result = ImageCheckResult.NeedsReview;
+
+        var result = await CreateService().StoreImageAsync(UserId, CreateFile(Png, "a.png", "image/png"), default);
+
+        Assert.True(result.Succeeded);
+        Assert.True(result.Value!.PendingReview);
+        Assert.True(imageCheck.LastCanWaitForReview);
+        Assert.Equal(TechForum.Api.Enums.MediaReviewStatus.Pending, Assert.Single(repository.Items).ReviewStatus);
+        Assert.Empty(cloud.Deleted);
     }
 
     [Fact]
@@ -410,7 +424,7 @@ public sealed class MediaStorageServiceTests : IDisposable
     private sealed class FakeMediaAssetRepository : IMediaAssetRepository
     {
 
-        public Task<IReadOnlyList<string>> GetPendingVideoUrlsAsync(Guid topicId, CancellationToken cancellationToken) =>
+        public Task<IReadOnlyList<string>> GetPendingMediaUrlsAsync(Guid topicId, CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<string>>([]);
         public List<MediaAsset> Items { get; } = [];
 

@@ -17,6 +17,7 @@ export const MediaRejectDialog = ({ media, onClose, onConfirm }: {
   const [isBusy, setIsBusy] = useState(false)
   const trimmed = reason.trim()
   const canSubmit = trimmed.length >= 5 && trimmed.length <= 300
+  const kind = media.contentType.startsWith('video/') ? 'video' : 'ảnh'
 
   const submit = async () => {
     if (!canSubmit || isBusy) return
@@ -35,15 +36,15 @@ export const MediaRejectDialog = ({ media, onClose, onConfirm }: {
       actions={
         <>
           <Button disabled={isBusy} onClick={onClose} variant="outlined">Hủy</Button>
-          <Button color="error" disabled={!canSubmit} loading={isBusy} onClick={() => void submit()} variant="contained">Gỡ video</Button>
+          <Button color="error" disabled={!canSubmit} loading={isBusy} onClick={() => void submit()} variant="contained">Gỡ {kind}</Button>
         </>
       }
       error={error}
       onClose={() => { if (!isBusy) onClose() }}
-      title="Gỡ video khỏi bài?"
+      title={`Gỡ ${kind} khỏi bài?`}
     >
       <Typography sx={{ lineHeight: '1.6rem' }} variant="body2">
-        Video sẽ bị xóa khỏi bài "{media.topic.title}" và khỏi kho lưu trữ.
+        {kind === 'video' ? 'Video' : 'Ảnh'} sẽ bị xóa khỏi bài "{media.topic.title}" và khỏi kho lưu trữ.
         {media.topic.isAwaitingReview ? ' Bài chưa lên nên sẽ về bản nháp để tác giả sửa rồi đăng lại.' : ' Phần còn lại của bài giữ nguyên.'}
         {' '}{media.uploader.displayName} sẽ nhận thông báo kèm lý do bên dưới.
       </Typography>

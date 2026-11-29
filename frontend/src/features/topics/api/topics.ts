@@ -80,7 +80,7 @@ export const getTopic = async (id: string, signal?: AbortSignal): Promise<TopicD
     typeof data.bodyHtml !== 'string' ||
     typeof data.createdAtUtc !== 'string' ||
     (data.updatedAtUtc !== null && typeof data.updatedAtUtc !== 'string') ||
-    (data.pendingVideoCount !== undefined && !Number.isInteger(data.pendingVideoCount)) ||
+    (data.pendingMediaCount !== undefined && !Number.isInteger(data.pendingMediaCount)) ||
     (data.isAwaitingReview !== undefined && typeof data.isAwaitingReview !== 'boolean')
   ) {
     throw new ApiError(500, 'Chi tiết nội dung từ API không đúng định dạng.')

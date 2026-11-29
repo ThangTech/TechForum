@@ -90,6 +90,20 @@ public sealed class AutoMediaReviewerTests
     }
 
     [Fact]
+    public async Task ReviewAsync_AnImageThatWaits_IsCheckedOnTheImageItself()
+    {
+        var media = AddVideo();
+        media.ContentType = "image/png";
+        media.PublicUrl = "https://res.cloudinary.com/demo-cloud/image/upload/v1/techforum/images/0123456789abcdef0123456789abcdef.png";
+
+        await CreateReviewer().ReviewAsync(media.Id, default);
+
+        Assert.Equal(media.PublicUrl, Assert.Single(downloads.Urls));
+        Assert.Equal((5, "image/png", false), Assert.Single(moderator.Calls));
+        Assert.Equal([media.Id], reviews.Approved);
+    }
+
+    [Fact]
     public async Task ReviewAsync_AVideoOfADraft_IsLeftUntilThePostIsPublished()
     {
         var media = AddVideo();
@@ -165,7 +179,7 @@ public sealed class AutoMediaReviewerTests
         public Task SaveChangesAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 
         public Task<AdminMediaPage> GetPendingPageAsync(int page, int pageSize, CancellationToken cancellationToken) => throw new NotSupportedException();
-        public Task<bool> HasOtherPendingAsync(Guid topicId, Guid mediaId, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<IReadOnlyList<string>> GetOtherPendingUrlsAsync(Guid topicId, Guid mediaId, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task<IReadOnlyList<Guid>> GetUncheckedPendingIdsAsync(int maxAttempts, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task DeleteAsync(MediaAsset mediaAsset, CancellationToken cancellationToken) => throw new NotSupportedException();
     }

@@ -34,6 +34,7 @@ public interface INotificationService
         Guid topicId,
         string topicTitle,
         MediaReviewOutcome outcome,
+        bool isVideo,
         string? reason,
         CancellationToken cancellationToken);
 

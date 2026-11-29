@@ -638,6 +638,7 @@
 .admin-media-card__video {
   width: 100%;
   max-height: 240px;
+  object-fit: contain;
   border-radius: 8px;
   background: #000;
 }

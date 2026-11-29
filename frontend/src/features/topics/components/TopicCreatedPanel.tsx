@@ -22,7 +22,7 @@ export const TopicCreatedPanel = ({ actionLabel = 'Soạn nội dung khác', top
         {topic.status === 'published'
           ? 'Nội dung đã được xuất bản.'
           : topic.status === 'pending'
-            ? 'Bài có video mới nên sẽ hiện cho mọi người sau khi video được duyệt. Bạn sẽ nhận thông báo khi có kết quả.'
+            ? 'Bài có ảnh hoặc video đang chờ kiểm duyệt nên sẽ hiện cho mọi người sau khi được duyệt. Bạn sẽ nhận thông báo khi có kết quả.'
             : 'Bản nháp chỉ bạn mới có thể quản lý.'}
       </Typography>
       <Stack direction="row" sx={{ mt: 3, justifyContent: 'center', gap: 1.5 }}>

@@ -48,9 +48,9 @@ export interface TopicDetail extends TopicSummary {
   bodyHtml: string
   createdAtUtc: string
   updatedAtUtc: string | null
-  // Video còn chờ duyệt. Người đọc khác không thấy chúng trong bodyHtml; tác giả thì vẫn thấy.
-  pendingVideoCount?: number
-  // Bài chờ duyệt video: chỉ tác giả mở được.
+  // Ảnh, video còn chờ duyệt. Người đọc khác không thấy chúng trong bodyHtml; tác giả thì vẫn thấy.
+  pendingMediaCount?: number
+  // Bài chờ duyệt ảnh, video: chỉ tác giả mở được.
   isAwaitingReview?: boolean
 }
 
@@ -93,7 +93,7 @@ export interface OwnTopic {
   summary: string
   bodyHtml: string
   type: TopicType
-  // pending: đã bấm đăng, chờ video được duyệt rồi mới hiện cho mọi người.
+  // pending: đã bấm đăng, chờ ảnh hoặc video được duyệt rồi mới hiện cho mọi người.
   status: 'draft' | 'published' | 'pending'
   category: TopicCategory
   tags: TopicTag[]
@@ -107,7 +107,7 @@ export interface OwnTopicSummary {
   title: string
   summary: string
   type: TopicType
-  // pending: đã bấm đăng, chờ video được duyệt rồi mới hiện cho mọi người.
+  // pending: đã bấm đăng, chờ ảnh hoặc video được duyệt rồi mới hiện cho mọi người.
   status: 'draft' | 'published' | 'pending'
   category: TopicCategory
   tags: TopicTag[]

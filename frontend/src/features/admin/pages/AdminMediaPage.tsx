@@ -15,7 +15,7 @@ export const AdminMediaPage = () => {
     <section className="admin-page">
       <div>
         <AdminPageHeading
-          description="Bài mới có video chỉ hiện cho mọi người khi mọi video của bài được duyệt; video thêm vào bài đã đăng thì người khác chưa thấy cho tới khi được duyệt. Máy (Gemini) tự duyệt video chắc chắn an toàn và tự gỡ video chắc chắn vi phạm; ở đây là những video máy không tự quyết được hoặc chưa quét. Video đăng trước nằm trên cùng. Gỡ video sẽ xóa nó khỏi bài và báo lý do cho người đăng."
+          description="Video, và ảnh mà máy chưa quét được lúc tải lên (hết lượt, lỗi), phải được duyệt rồi mới hiện: bài mới chờ tới khi mọi tệp được duyệt, tệp thêm vào bài đã đăng thì người khác chưa thấy. Máy (Gemini) tự duyệt tệp chắc chắn an toàn và tự gỡ tệp chắc chắn vi phạm; ở đây là những tệp máy không tự quyết được hoặc chưa quét. Tệp đăng trước nằm trên cùng. Gỡ sẽ xóa tệp khỏi bài và báo lý do cho người đăng."
           eyebrow="Quản trị nội dung"
           title="Duyệt media"
         />

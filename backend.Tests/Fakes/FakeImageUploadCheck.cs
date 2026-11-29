@@ -3,15 +3,18 @@ using TechForum.Api.Services;
 
 namespace TechForum.Api.Tests.Fakes;
 
-// Mặc định nhận mọi ảnh. Đặt Refusal để thử nhánh ảnh bị máy quét dự phòng từ chối.
+// Mặc định nhận mọi ảnh. Đặt Result để thử nhánh ảnh bị từ chối hoặc phải chờ duyệt.
 public sealed class FakeImageUploadCheck : IImageUploadCheck
 {
-    public ImageCheckRefusal? Refusal { get; set; }
+    public ImageCheckResult Result { get; set; } = ImageCheckResult.Accepted;
     public int Calls { get; private set; }
+    public bool? LastCanWaitForReview { get; private set; }
 
-    public Task<ImageCheckRefusal?> CheckAsync(CloudUpload upload, IFormFile file, string contentType, CancellationToken cancellationToken)
+    public Task<ImageCheckResult> CheckAsync(CloudUpload upload, IFormFile file, string contentType, bool canWaitForReview,
+        CancellationToken cancellationToken)
     {
         Calls++;
-        return Task.FromResult(Refusal);
+        LastCanWaitForReview = canWaitForReview;
+        return Task.FromResult(Result);
     }
 }

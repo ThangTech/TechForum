@@ -10,7 +10,7 @@ import TableRow from '@mui/material/TableRow'
 const getTopicStatusLabel = (topic: AdminTopic) => {
   if (topic.isDeleted) return 'Tác giả đã xóa'
   if (topic.status === 'draft') return 'Bản nháp'
-  if (topic.status === 'pending') return 'Chờ duyệt video'
+  if (topic.status === 'pending') return 'Chờ kiểm duyệt'
   if (topic.isAutoHidden) return 'Tạm ẩn vì báo cáo'
   if (topic.isHiddenByModerator) return 'Đang bị ẩn'
   return 'Công khai'
