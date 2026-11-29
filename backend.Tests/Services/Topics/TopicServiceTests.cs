@@ -63,6 +63,36 @@ public sealed class TopicServiceTests
     }
 
     [Fact]
+    public async Task GetPublicByIdAsync_ReplacesAVideoThatWaitsForReviewWithANotice()
+    {
+        const string pendingUrl = "https://res.cloudinary.com/demo-cloud/video/upload/v1/techforum/videos/a.mp4";
+        const string approvedUrl = "https://res.cloudinary.com/demo-cloud/video/upload/v1/techforum/videos/b.mp4";
+        var topic = CreateTopic();
+        topic.PublishedAtUtc = DateTimeOffset.UtcNow.AddHours(-3);
+        topic.BodyHtml = $"<p>Lỗi</p><video controls=\"\" src=\"{pendingUrl}\"></video><video controls=\"\" src=\"{approvedUrl}\"></video>";
+        var mediaRepository = new FakeMediaAssetRepository
+        {
+            Items =
+            [
+                new MediaAsset { UploaderId = "member-a", RelativePath = "a", PublicUrl = pendingUrl, ContentType = "video/mp4",
+                    TopicId = topic.Id, ReviewStatus = TechForum.Api.Enums.MediaReviewStatus.Pending },
+                new MediaAsset { UploaderId = "member-a", RelativePath = "b", PublicUrl = approvedUrl, ContentType = "video/mp4",
+                    TopicId = topic.Id, ReviewStatus = TechForum.Api.Enums.MediaReviewStatus.Approved },
+            ]
+        };
+        var service = CreateService(new FakeTopicRepository { Page = new TopicPage([topic], 1) }, mediaRepository);
+
+        var detail = await service.GetPublicByIdAsync(topic.Id, CancellationToken.None);
+
+        Assert.Equal(1, detail!.PendingVideoCount);
+        Assert.DoesNotContain(pendingUrl, detail.BodyHtml);
+        Assert.Contains(approvedUrl, detail.BodyHtml);
+        Assert.Contains("media-pending", detail.BodyHtml);
+        // Bản lưu trong DB không đổi: tác giả vẫn sửa bài với video của mình.
+        Assert.Contains(pendingUrl, topic.BodyHtml);
+    }
+
+    [Fact]
     public async Task GetPublicByIdAsync_HidesTheScoreOfANewPostAndShowsItLater()
     {
         var topic = CreateTopic();
@@ -936,6 +966,12 @@ public sealed class TopicServiceTests
 
     private sealed class FakeMediaAssetRepository : IMediaAssetRepository
     {
+
+        public Task<IReadOnlyList<string>> GetPendingVideoUrlsAsync(Guid topicId, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<string>>(Items
+                .Where(item => item.TopicId == topicId && item.ReviewStatus == TechForum.Api.Enums.MediaReviewStatus.Pending)
+                .Select(item => item.PublicUrl)
+                .ToList());
         public IReadOnlyList<MediaAsset> Items { get; init; } = [];
 
         public Task AddAsync(MediaAsset mediaAsset, CancellationToken cancellationToken) =>

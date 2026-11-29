@@ -1,0 +1,158 @@
+using Microsoft.Extensions.Logging.Abstractions;
+using TechForum.Api.Data.Repositories;
+using TechForum.Api.Dtos;
+using TechForum.Api.Enums;
+using TechForum.Api.Models;
+using TechForum.Api.Services;
+using TechForum.Api.Tests.Fakes;
+using Xunit;
+
+namespace TechForum.Api.Tests.Services;
+
+public sealed class AdminMediaServiceTests
+{
+    private const string VideoUrl = "https://res.cloudinary.com/demo-cloud/video/upload/v1/techforum/videos/0123456789abcdef0123456789abcdef.mp4";
+
+    private readonly FakeRepository repository = new();
+    private readonly FakeCloudMediaClient cloud = new();
+    private readonly FakeAudit audit = new();
+    private readonly FakeNotifications notifications = new();
+
+    [Fact]
+    public async Task ApproveAsync_ShowsTheVideoRecordsItAndTellsTheUploader()
+    {
+        var media = AddPendingVideo();
+
+        var result = await CreateService().ApproveAsync(media.Id, "admin", default);
+
+        Assert.True(result.Succeeded);
+        Assert.Equal(MediaReviewStatus.Approved, media.ReviewStatus);
+        Assert.Equal("admin", media.ReviewedById);
+        Assert.NotNull(media.ReviewedAtUtc);
+        Assert.Equal(["media.approve"], audit.Actions);
+        Assert.Equal(("uploader", true), Assert.Single(notifications.Reviews));
+    }
+
+    [Fact]
+    public async Task RejectAsync_RemovesTheVideoFromThePostAndDeletesTheFile()
+    {
+        var media = AddPendingVideo();
+        var topic = media.Topic!;
+
+        var result = await CreateService().RejectAsync(media.Id, "admin", "  Có hình ảnh bạo lực  ", default);
+
+        Assert.True(result.Succeeded);
+        Assert.Equal("<p>Mô tả lỗi</p><p>Cảm ơn</p>", topic.BodyHtml);
+        Assert.Null(media.TopicId);
+        Assert.Single(cloud.Deleted);
+        Assert.Same(media, repository.Deleted);
+        Assert.Equal(["media.reject"], audit.Actions);
+        Assert.Equal("Có hình ảnh bạo lực", audit.Reasons.Single());
+        Assert.Equal(("uploader", false), Assert.Single(notifications.Reviews));
+    }
+
+    [Fact]
+    public async Task RejectAsync_WhenCloudinaryFails_KeepsTheDetachedFileForTheDailyCleanup()
+    {
+        var media = AddPendingVideo();
+        cloud.Fails = true;
+
+        var result = await CreateService().RejectAsync(media.Id, "admin", "Không phù hợp", default);
+
+        Assert.True(result.Succeeded);
+        Assert.Null(media.TopicId);
+        Assert.DoesNotContain(VideoUrl, media.Topic?.BodyHtml ?? repository.Topic!.BodyHtml);
+        Assert.Null(repository.Deleted);
+    }
+
+    [Fact]
+    public async Task ApproveAsync_ForAVideoThatIsNoLongerWaiting_ReturnsNotFound()
+    {
+        var result = await CreateService().ApproveAsync(Guid.NewGuid(), "admin", default);
+
+        Assert.Equal(ErrorType.NotFound, result.Error);
+        Assert.Empty(audit.Actions);
+    }
+
+    private MediaAsset AddPendingVideo()
+    {
+        var topic = new Topic
+        {
+            Id = TestIds.Id(10),
+            Title = "Lỗi khi build Docker",
+            Slug = "loi-khi-build-docker",
+            Summary = "Tóm tắt",
+            BodyHtml = $"<p>Mô tả lỗi</p><video controls=\"\" src=\"{VideoUrl}\"></video><p>Cảm ơn</p>",
+            AuthorId = "uploader"
+        };
+        var media = new MediaAsset
+        {
+            Id = TestIds.Id(20),
+            UploaderId = "uploader",
+            RelativePath = "techforum/videos/0123456789abcdef0123456789abcdef",
+            PublicUrl = VideoUrl,
+            ContentType = "video/mp4",
+            TopicId = topic.Id,
+            Topic = topic,
+            ReviewStatus = MediaReviewStatus.Pending
+        };
+        repository.Item = media;
+        repository.Topic = topic;
+        return media;
+    }
+
+    private AdminMediaService CreateService() => new(
+        repository, cloud, TestMediaRules.Create(), audit, notifications, TimeProvider.System, NullLogger<AdminMediaService>.Instance);
+
+    private sealed class FakeRepository : IAdminMediaRepository
+    {
+        public MediaAsset? Item { get; set; }
+        public Topic? Topic { get; set; }
+        public MediaAsset? Deleted { get; private set; }
+
+        public Task<AdminMediaPage> GetPendingPageAsync(int page, int pageSize, CancellationToken cancellationToken) =>
+            Task.FromResult(new AdminMediaPage(Item is null ? [] : [Item], Item is null ? 0 : 1));
+
+        public Task<MediaAsset?> GetPendingAsync(Guid id, CancellationToken cancellationToken) =>
+            Task.FromResult(Item?.Id == id && Item.ReviewStatus == MediaReviewStatus.Pending ? Item : null);
+
+        public Task SaveChangesAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+
+        public Task DeleteAsync(MediaAsset mediaAsset, CancellationToken cancellationToken)
+        {
+            Deleted = mediaAsset;
+            return Task.CompletedTask;
+        }
+    }
+
+    private sealed class FakeAudit : IAdminAuditService
+    {
+        public List<string> Actions { get; } = [];
+        public List<string> Reasons { get; } = [];
+
+        public Task RecordAsync(string administratorId, string action, string targetType, string targetId,
+            string? previousValue, string? newValue, string reason, CancellationToken cancellationToken)
+        {
+            Actions.Add(action);
+            Reasons.Add(reason);
+            return Task.CompletedTask;
+        }
+    }
+
+    private sealed class FakeNotifications : INotificationService
+    {
+        public List<(string Recipient, bool Approved)> Reviews { get; } = [];
+
+        public Task AddMediaReviewedAsync(string recipientId, Guid topicId, string topicTitle, bool approved, string? reason, CancellationToken cancellationToken)
+        {
+            Reviews.Add((recipientId, approved));
+            return Task.CompletedTask;
+        }
+
+        public Task<NotificationPageDto> GetPageAsync(string userId, int page, int pageSize, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task AddAcceptedAnswerAsync(string recipientId, Guid topicId, Guid answerId, string topicTitle, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task AddNewAnswerAsync(string recipientId, Guid topicId, Guid answerId, string answerAuthorName, string topicTitle, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task AddNewFollowerAsync(string recipientId, string followerId, string followerName, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<bool> MarkReadAsync(Guid id, string userId, CancellationToken cancellationToken) => throw new NotSupportedException();
+    }
+}

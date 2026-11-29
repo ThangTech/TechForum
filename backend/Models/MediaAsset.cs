@@ -1,3 +1,5 @@
+using TechForum.Api.Enums;
+
 namespace TechForum.Api.Models;
 
 public sealed class MediaAsset
@@ -12,4 +14,10 @@ public sealed class MediaAsset
     public DateTimeOffset CreatedAtUtc { get; set; }
     public Guid? TopicId { get; set; }
     public Topic? Topic { get; set; }
+
+    // Video mới chờ duyệt: người khác chỉ thấy khung "đang được kiểm duyệt" cho tới khi được duyệt.
+    public MediaReviewStatus ReviewStatus { get; set; }
+    public DateTimeOffset? ReviewedAtUtc { get; set; }
+    // Quản trị viên đã duyệt; null khi máy quét duyệt hoặc tệp không cần duyệt.
+    public string? ReviewedById { get; set; }
 }

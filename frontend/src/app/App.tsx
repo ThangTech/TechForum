@@ -36,6 +36,7 @@ const AdminAccountsPage = lazy(() => import('../features/admin/pages/AdminAccoun
 const AdminAuditPage = lazy(() => import('../features/admin/pages/AdminAuditPage').then((module) => ({ default: module.AdminAuditPage })))
 const AdminBannedWordsPage = lazy(() => import('../features/admin/pages/AdminBannedWordsPage').then((module) => ({ default: module.AdminBannedWordsPage })))
 const AdminBannersPage = lazy(() => import('../features/admin/pages/AdminBannersPage').then((module) => ({ default: module.AdminBannersPage })))
+const AdminMediaPage = lazy(() => import('../features/admin/pages/AdminMediaPage').then((module) => ({ default: module.AdminMediaPage })))
 const AdminCategoriesPage = lazy(() => import('../features/admin/pages/AdminCategoriesPage').then((module) => ({ default: module.AdminCategoriesPage })))
 const AdminOverviewPage = lazy(() => import('../features/admin/pages/AdminOverviewPage').then((module) => ({ default: module.AdminOverviewPage })))
 const AdminReportsPage = lazy(() => import('../features/admin/pages/AdminReportsPage').then((module) => ({ default: module.AdminReportsPage })))
@@ -135,6 +136,7 @@ const App = () => {
           <Route index element={<AdminOverviewPage />} />
           <Route path="topics" element={<AdminTopicsPage />} />
           <Route path="reports" element={<AdminReportsPage />} />
+          <Route path="media" element={<AdminMediaPage />} />
           <Route path="categories" element={<AdminCategoriesPage />} />
           <Route path="tags" element={<AdminTagsPage />} />
           <Route path="banners" element={<AdminBannersPage />} />

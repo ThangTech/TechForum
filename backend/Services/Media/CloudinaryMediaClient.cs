@@ -10,12 +10,14 @@ public sealed class CloudinaryMediaClient : ICloudMediaClient
 {
     private readonly Cloudinary? cloudinary;
     private readonly string imageModeration;
+    private readonly int videoMaxHeight;
     private readonly ILogger<CloudinaryMediaClient> logger;
 
     public CloudinaryMediaClient(IOptions<CloudinaryOptions> optionsAccessor, ILogger<CloudinaryMediaClient> logger)
     {
         var options = optionsAccessor.Value;
         imageModeration = options.ImageModeration.Trim();
+        videoMaxHeight = options.VideoMaxHeight;
         this.logger = logger;
         if (options.IsConfigured)
         {
@@ -45,7 +47,15 @@ public sealed class CloudinaryMediaClient : ICloudMediaClient
             if (resourceType == CloudResourceType.Video)
             {
                 result = await client.UploadAsync(
-                    new VideoUploadParams { File = file, PublicId = publicId, Overwrite = false, UseFilename = false, UniqueFilename = false },
+                    new VideoUploadParams
+                    {
+                        File = file,
+                        PublicId = publicId,
+                        Overwrite = false,
+                        UseFilename = false,
+                        UniqueFilename = false,
+                        Transformation = CreateVideoTransformation()
+                    },
                     cancellationToken);
             }
             else
@@ -84,6 +94,19 @@ public sealed class CloudinaryMediaClient : ICloudMediaClient
         {
             throw new CloudMediaException("Không thể kết nối tới Cloudinary.", exception);
         }
+    }
+
+    // "c_limit" chỉ thu nhỏ, không phóng to video nhỏ hơn; chiều rộng tối đa giữ tỉ lệ 16:9 cho video nằm ngang,
+    // video dọc của điện thoại chỉ bị giới hạn theo chiều cao. Chất lượng do Cloudinary tự chọn.
+    private Transformation? CreateVideoTransformation()
+    {
+        if (videoMaxHeight <= 0) return null;
+
+        return new Transformation()
+            .Width(videoMaxHeight * 16 / 9)
+            .Height(videoMaxHeight)
+            .Crop("limit")
+            .Quality("auto");
     }
 
     // Khi add-on không kiểm duyệt được (chưa đăng ký, hết hạn mức tháng) thì tải lại không kiểm duyệt,

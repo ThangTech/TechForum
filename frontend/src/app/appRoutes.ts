@@ -19,6 +19,7 @@ export const appRoutes = {
   adminTags: '/admin/tags',
   adminBanners: '/admin/banners',
   adminBannedWords: '/admin/banned-words',
+  adminMedia: '/admin/media',
   adminAccounts: '/admin/accounts',
   adminTopics: '/admin/topics',
   adminOverview: '/admin',

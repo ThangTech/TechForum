@@ -17,6 +17,10 @@ public sealed class CloudinaryOptions
     // Để trống thì không kiểm duyệt.
     public string ImageModeration { get; init; } = string.Empty;
 
+    // Video lớn hơn được thu nhỏ còn chiều cao này (giữ tỉ lệ) ngay khi Cloudinary nhận, và chỉ lưu bản đã thu nhỏ,
+    // để tiết kiệm dung lượng lưu và băng thông của gói miễn phí. 0 là giữ nguyên.
+    public int VideoMaxHeight { get; init; } = 720;
+
     public bool IsConfigured =>
         !string.IsNullOrWhiteSpace(CloudName) &&
         !string.IsNullOrWhiteSpace(ApiKey) &&

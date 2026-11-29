@@ -5,6 +5,13 @@ Cập nhật: 2026-10-21
 Tài liệu này chỉ đánh dấu một mục **đạt** khi đã có bằng chứng build, kiểm thử tự
 động hoặc kiểm thử tích hợp phù hợp. Số phần trăm không được suy ra từ số màn hình.
 
+## Duyệt video và lưu 720p — 2026-11-29
+
+- [x] Video mới chờ duyệt: người khác thấy khung "đang được kiểm duyệt", tác giả vẫn xem được kèm thông báo.
+- [x] Trang quản trị "Duyệt media": xem video, duyệt hoặc gỡ (có lý do), ghi nhật ký và báo người đăng.
+- [x] Cloudinary thu video về tối đa 720p khi nhận và chỉ lưu bản này.
+- [ ] Quét tự động bằng AI (chờ chọn dịch vụ và key).
+
 ## Giới hạn đăng bài và tải tệp — 2026-11-29
 
 - [x] Tài khoản mới (dưới 7 ngày và dưới 10 điểm danh tiếng): 5 bài/ngày, 5 ảnh hoặc video mỗi bài,

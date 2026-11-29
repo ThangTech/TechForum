@@ -216,6 +216,9 @@ public sealed class DraftServiceTests
     // Chỉ biết các tệp được truyền vào, đều thuộc thành viên và chưa dùng.
     private sealed class FakeMediaRepository(params MediaAsset[] assets) : IMediaAssetRepository
     {
+
+        public Task<IReadOnlyList<string>> GetPendingVideoUrlsAsync(Guid topicId, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<string>>([]);
         public Task AddAsync(MediaAsset mediaAsset, CancellationToken cancellationToken) => Task.CompletedTask;
 
         public Task<MediaAsset?> GetOwnedAsync(Guid id, string uploaderId, CancellationToken cancellationToken) =>

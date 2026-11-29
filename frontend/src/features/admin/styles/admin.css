@@ -619,3 +619,36 @@
     font-size: 13px;
   }
 }
+
+/* Trang "Duyệt media": mỗi video một thẻ, video bên trái, thông tin và nút bên phải; điện thoại thì xếp dọc. */
+.admin-media-list {
+  display: grid;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.admin-media-card {
+  display: grid;
+  grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+  padding: 16px;
+}
+
+.admin-media-card__video {
+  width: 100%;
+  max-height: 240px;
+  border-radius: 8px;
+  background: #000;
+}
+
+.admin-media-card__body {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 720px) {
+  .admin-media-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

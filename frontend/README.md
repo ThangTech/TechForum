@@ -196,6 +196,10 @@ này, Mọi thời đại; `?range=`, mặc định Tuần này). Thẻ bài ở
 đầu**: nút ▲▼, thẻ bài và câu trả lời hiện dấu `•` thay cho số (rê chuột để đọc lý do); phiếu của chính bạn vẫn hiện.
 Trang `/starred` cũ chuyển thẳng sang `/saved` ("Đã lưu").
 
+Video mới chỉ hiện với người khác sau khi được duyệt: trang bài hiện khung "Video đang được kiểm duyệt" ở chỗ của
+video (API đã thay sẵn). Tác giả vẫn xem được video của mình (trang lấy nội dung từ `/api/topics/mine/{id}`) kèm
+dòng báo đang chờ duyệt. Quản trị viên duyệt hoặc gỡ ở `/admin/media` ("Duyệt media"); gỡ phải nhập lý do.
+
 Đầu trang bài, hồ sơ và danh sách theo dõi có đường dẫn `PageBreadcrumbs` (Trang chủ › Bài viết › chuyên mục › tên
 bài) thay cho link "← Quay lại"; mục cuối là trang đang xem, tên dài bị cắt bằng "…" để luôn nằm trên một dòng.
 

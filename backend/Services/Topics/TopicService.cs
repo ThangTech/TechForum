@@ -84,7 +84,14 @@ public sealed partial class TopicService : ITopicService
     public async Task<TopicDetailDto?> GetPublicByIdAsync(Guid id, CancellationToken cancellationToken)
     {
         var topic = await topicRepository.GetPublicByIdAsync(id, cancellationToken);
-        return topic is null ? null : MapDetail(topic, timeProvider.GetUtcNow());
+        if (topic is null) return null;
+
+        // Trang bài là dữ liệu công khai (mọi người nhận cùng một bản), nên video chờ duyệt bị ẩn với cả tác giả;
+        // trang bài của tác giả lấy bản đầy đủ từ /api/topics/mine/{id}. Bài không có video thì khỏi hỏi DB.
+        IReadOnlyList<string> pendingVideos = topic.BodyHtml.Contains("<video", StringComparison.OrdinalIgnoreCase)
+            ? await mediaAssetRepository.GetPendingVideoUrlsAsync(topic.Id, cancellationToken)
+            : [];
+        return MapDetail(topic, timeProvider.GetUtcNow(), pendingVideos);
     }
 
     public async Task<OwnTopicDto?> GetOwnedByIdAsync(
@@ -572,14 +579,14 @@ public sealed partial class TopicService : ITopicService
         return topic.PublishedAtUtc.HasValue && ReputationRules.IsScoreHidden(topic.PublishedAtUtc.Value, now);
     }
 
-    private static TopicDetailDto MapDetail(Topic topic, DateTimeOffset now)
+    private static TopicDetailDto MapDetail(Topic topic, DateTimeOffset now, IReadOnlyList<string> pendingVideos)
     {
         return new(
             topic.Id,
             topic.Title,
             topic.Slug,
             topic.Summary,
-            topic.BodyHtml,
+            pendingVideos.Count == 0 ? topic.BodyHtml : PendingVideoHtml.Hide(topic.BodyHtml, pendingVideos),
             MapType(topic.Type),
             MapCategory(topic),
             MapAuthor(topic),
@@ -592,7 +599,8 @@ public sealed partial class TopicService : ITopicService
             topic.ViewCount,
             topic.ShareCount,
             ReputationRules.ShownScore(topic.Score, IsScoreHidden(topic, now)),
-            IsScoreHidden(topic, now));
+            IsScoreHidden(topic, now),
+            pendingVideos.Count);
     }
 
     private static OwnTopicSummaryDto MapOwnedSummary(Topic topic)

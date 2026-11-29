@@ -28,4 +28,7 @@ public interface IMediaAssetRepository
         CancellationToken cancellationToken);
 
     Task DeleteAsync(MediaAsset mediaAsset, CancellationToken cancellationToken);
+
+    // Địa chỉ các video của bài còn chờ duyệt.
+    Task<IReadOnlyList<string>> GetPendingVideoUrlsAsync(Guid topicId, CancellationToken cancellationToken);
 }

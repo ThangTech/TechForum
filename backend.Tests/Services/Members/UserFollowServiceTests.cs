@@ -101,6 +101,9 @@ public sealed class UserFollowServiceTests
 
     private sealed class FakeNotifications : INotificationService
     {
+
+        public Task AddMediaReviewedAsync(string recipientId, Guid topicId, string topicTitle, bool approved, string? reason, CancellationToken cancellationToken) =>
+            Task.CompletedTask;
         public List<(string Recipient, string Follower, string Name)> Followers { get; } = [];
         public Task AddNewFollowerAsync(string recipientId, string followerId, string followerName, CancellationToken cancellationToken)
         {

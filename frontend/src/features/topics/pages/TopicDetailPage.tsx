@@ -1,3 +1,4 @@
+import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Chip from '@mui/material/Chip'
 import MuiLink from '@mui/material/Link'
@@ -29,7 +30,7 @@ const formatDateTime = (value: string) => new Intl.DateTimeFormat('vi-VN', {
 }).format(new Date(value))
 
 export const TopicDetailPage = () => {
-  const { topic, readingContent, isLoading, error, notFoundTitle, retry, isTopicReady, isOwnTopic, wasUpdatedAfterPublication } =
+  const { topic, readingContent, isLoading, error, notFoundTitle, retry, isTopicReady, isOwnTopic, pendingVideoCount, wasUpdatedAfterPublication } =
     useTopicDetailPage()
   usePageMeta(topic?.title, topic?.summary)
   const [answerCount, setAnswerCount] = useState<number | null>(null)
@@ -134,6 +135,12 @@ export const TopicDetailPage = () => {
                   )}
                 </Box>
 
+                {isOwnTopic && pendingVideoCount > 0 && (
+                  <Alert severity="info" sx={{ mx: { xs: 3, sm: 4 }, mt: 3 }}>
+                    {pendingVideoCount === 1 ? 'Video' : `${pendingVideoCount} video`} trong bài đang chờ kiểm duyệt. Bạn vẫn xem được,
+                    người khác sẽ thấy sau khi video được duyệt; bạn sẽ nhận thông báo khi có kết quả.
+                  </Alert>
+                )}
                 <RichHtml
                   className="reading-content"
                   html={readingContent.html}

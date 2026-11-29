@@ -449,6 +449,24 @@ Hồ sơ công khai (`GET /api/profiles/{userId}`) trả kỹ năng đã chọn 
 xếp theo tên), rồi mới tới các thẻ xuất hiện nhiều nhất trong nội dung công khai
 của thành viên (`isChosen: false`) cho đủ 12 chỗ, nên người chưa chọn gì vẫn có kỹ năng như trước.
 
+## Duyệt video
+
+Ảnh được quét ngay khi tải lên nên hiện luôn. Video quét lâu hơn, nên mỗi video mới có `ReviewStatus = Pending`
+(`MediaReviewStatus`; tệp cũ trước migration `AddMediaReviewStatus` là `Approved`):
+
+- `GET /api/topics/{id}` thay video chờ duyệt bằng `<p class="media-pending">Video đang được kiểm duyệt…</p>` và trả
+  `pendingVideoCount`. Dữ liệu này công khai, mọi người nhận cùng một bản; tác giả xem video của mình qua
+  `GET /api/topics/mine/{id}` (trang bài tự dùng bản này cho tác giả). Bản lưu trong DB không đổi.
+- `GET /api/admin/media/pending` (quản trị viên, `page`, `pageSize`): video chờ duyệt đã gắn vào bài, cũ nhất trước.
+- `POST /api/admin/media/{id}/approve`: video hiện cho mọi người.
+- `POST /api/admin/media/{id}/reject`, body `{ "reason": "…" }` (5–300 ký tự): gỡ thẻ `<video>` khỏi bài, tách tệp khỏi
+  bài rồi xóa trên Cloudinary (lỗi thì việc dọn tệp mồ côi hằng ngày xóa sau).
+- Cả hai đều ghi nhật ký (`media.approve`, `media.reject`) và gửi thông báo cho người đăng (kèm lý do khi gỡ).
+
+Video được Cloudinary thu về tối đa 720p ngay khi nhận (`Cloudinary:VideoMaxHeight`, `c_limit`, chất lượng tự động)
+và chỉ lưu bản đã thu nhỏ, để tiết kiệm dung lượng và băng thông của gói miễn phí. Bước quét tự động bằng AI sẽ duyệt
+thay quản trị viên khi được cấu hình; trước đó mọi video chờ quản trị viên.
+
 ## Giới hạn theo ngày và tài khoản mới
 
 Cấu hình `ContentLimits` trong `appsettings.json` (`ContentLimitOptions`), đếm trong DB theo 24 giờ gần nhất nên

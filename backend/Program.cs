@@ -141,6 +141,8 @@ builder.Services.AddScoped<IAdminAccountRepository, AdminAccountRepository>();
 builder.Services.AddScoped<IAdminAccountService, AdminAccountService>();
 builder.Services.AddScoped<IAdminTopicRepository, AdminTopicRepository>();
 builder.Services.AddScoped<IAdminTopicService, AdminTopicService>();
+builder.Services.AddScoped<IAdminMediaRepository, AdminMediaRepository>();
+builder.Services.AddScoped<IAdminMediaService, AdminMediaService>();
 builder.Services.AddScoped<IAdminOverviewRepository, AdminOverviewRepository>();
 builder.Services.AddScoped<IAdminOverviewService, AdminOverviewService>();
 builder.Services.AddScoped<IAdminAuditRepository, AdminAuditRepository>();

@@ -70,6 +70,18 @@ public sealed class MediaStorageServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task StoreAsync_ImagesAreShownAtOnceAndVideosWaitForReview()
+    {
+        var service = CreateService();
+
+        await service.StoreImageAsync(UserId, CreateFile(Png, "a.png", "image/png"), default);
+        await service.StoreVideoAsync(UserId, CreateFile(Mp4, "clip.mp4", "video/mp4"), default);
+
+        Assert.Equal(TechForum.Api.Enums.MediaReviewStatus.Approved, repository.Items[0].ReviewStatus);
+        Assert.Equal(TechForum.Api.Enums.MediaReviewStatus.Pending, repository.Items[1].ReviewStatus);
+    }
+
+    [Fact]
     public async Task StoreVideoAsync_WhenTheDailyLimitIsUsed_RefusesWithTheWaitAndUploadsNothing()
     {
         limits.UploadRefusal = new LimitRefusal("Bạn đã tải đủ số video trong ngày", "Tài khoản mới được tối đa 3 video trong 24 giờ.", 3600);
@@ -373,6 +385,9 @@ public sealed class MediaStorageServiceTests : IDisposable
 
     private sealed class FakeMediaAssetRepository : IMediaAssetRepository
     {
+
+        public Task<IReadOnlyList<string>> GetPendingVideoUrlsAsync(Guid topicId, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<string>>([]);
         public List<MediaAsset> Items { get; } = [];
 
         // Giả lập DB từ chối bản ghi.

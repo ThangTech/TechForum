@@ -157,6 +157,9 @@ public sealed class TechForumDbContext : IdentityDbContext<ApplicationUser>, IDa
         mediaAsset.HasIndex(item => item.PublicUrl).IsUnique();
         mediaAsset.HasIndex(item => new { item.TopicId, item.CreatedAtUtc });
         mediaAsset.HasIndex(item => new { item.UploaderId, item.TopicId });
+        mediaAsset.Property(item => item.ReviewedById).HasMaxLength(450);
+        // Hàng chờ "Duyệt media": video chờ duyệt, cũ nhất trước.
+        mediaAsset.HasIndex(item => new { item.ReviewStatus, item.CreatedAtUtc });
         mediaAsset.HasOne(item => item.Uploader)
             .WithMany()
             .HasForeignKey(item => item.UploaderId)

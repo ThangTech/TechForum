@@ -1,3 +1,4 @@
+using TechForum.Api.Enums;
 using TechForum.Api.Dtos;
 using Microsoft.Extensions.Options;
 using TechForum.Api.Configuration;
@@ -222,7 +223,9 @@ public sealed class MediaStorageService : IMediaStorageService
             PublicUrl = url,
             ContentType = media.ContentTypes[0],
             Length = file.Length,
-            CreatedAtUtc = timeProvider.GetUtcNow()
+            CreatedAtUtc = timeProvider.GetUtcNow(),
+            // Ảnh đã được quét lúc tải lên; video quét lâu hơn nên chờ duyệt rồi mới hiện cho người khác.
+            ReviewStatus = resourceType == CloudResourceType.Video ? MediaReviewStatus.Pending : MediaReviewStatus.Approved
         };
 
         try

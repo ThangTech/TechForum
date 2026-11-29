@@ -634,6 +634,16 @@ namespace TechForum.Api.Data.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)");
 
+                    b.Property<int>("ReviewStatus")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("ReviewedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("ReviewedById")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
                     b.Property<Guid?>("TopicId")
                         .HasColumnType("uniqueidentifier");
 
@@ -649,6 +659,8 @@ namespace TechForum.Api.Data.Migrations
 
                     b.HasIndex("RelativePath")
                         .IsUnique();
+
+                    b.HasIndex("ReviewStatus", "CreatedAtUtc");
 
                     b.HasIndex("TopicId", "CreatedAtUtc");
 

@@ -1,3 +1,4 @@
+using TechForum.Api.Enums;
 using Microsoft.EntityFrameworkCore;
 using TechForum.Api.Models;
 
@@ -52,6 +53,14 @@ public sealed class MediaAssetRepository : IMediaAssetRepository
                 ids.Contains(item.Id) &&
                 item.UploaderId == uploaderId &&
                 (item.TopicId == null || item.TopicId == topicId))
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<string>> GetPendingVideoUrlsAsync(Guid topicId, CancellationToken cancellationToken)
+    {
+        return await dbContext.MediaAssets.AsNoTracking()
+            .Where(item => item.TopicId == topicId && item.ReviewStatus == MediaReviewStatus.Pending)
+            .Select(item => item.PublicUrl)
             .ToListAsync(cancellationToken);
     }
 

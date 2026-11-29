@@ -7,6 +7,8 @@ export const auditActionLabels: Record<string, string> = {
   'topic.unpin': 'Bỏ ghim',
   'topic.move': 'Chuyển chuyên mục',
   'answer.hide': 'Ẩn câu trả lời',
+  'media.approve': 'Duyệt video',
+  'media.reject': 'Gỡ video',
   'account-locked': 'Khóa tài khoản',
   'account-unlocked': 'Mở khóa tài khoản',
   'account-role-granted': 'Cấp quyền quản trị',

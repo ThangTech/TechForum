@@ -39,5 +39,5 @@ export const useActionFeedback = () => {
     }
   }
 
-  return { error, success, setError, clear, run }
+  return { error, success, setError, setSuccess, clear, run }
 }

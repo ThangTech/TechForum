@@ -101,6 +101,35 @@ public sealed class NotificationService : INotificationService
         }
     }
 
+    public async Task AddMediaReviewedAsync(
+        string recipientId,
+        Guid topicId,
+        string topicTitle,
+        bool approved,
+        string? reason,
+        CancellationToken cancellationToken)
+    {
+        var now = timeProvider.GetUtcNow();
+        var added = await notificationRepository.AddIfMissingAsync(new Notification
+        {
+            UserId = recipientId,
+            Type = approved ? "media-approved" : "media-rejected",
+            Title = approved ? "Video đã được duyệt" : "Video bị gỡ khỏi bài",
+            Message = approved
+                ? $"Video trong bài \"{topicTitle}\" đã hiện cho mọi người."
+                : $"Video trong bài \"{topicTitle}\" đã bị gỡ. Lý do: {reason}",
+            Link = $"/topics/{topicId}",
+            // Mỗi lần duyệt là một thông báo riêng, kể cả với cùng một bài.
+            SourceKey = $"media-review:{topicId}:{now.ToUnixTimeMilliseconds()}",
+            CreatedAtUtc = now
+        }, cancellationToken);
+
+        if (added)
+        {
+            await notificationRepository.SaveChangesAsync(cancellationToken);
+        }
+    }
+
     public async Task<bool> MarkReadAsync(
         Guid id,
         string userId,

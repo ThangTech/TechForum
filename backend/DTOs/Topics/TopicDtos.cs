@@ -48,6 +48,8 @@ public sealed record TopicDetailDto(
     int ShareCount,
     // Bằng 0 khi điểm của bài mới còn bị ẩn.
     int Score = 0,
-    bool ScoreHidden = false);
+    bool ScoreHidden = false,
+    // Số video còn chờ duyệt; trong BodyHtml chúng đã được thay bằng khung "đang được kiểm duyệt".
+    int PendingVideoCount = 0);
 
 public sealed record TopicEngagementDto(int ViewCount, int ShareCount);

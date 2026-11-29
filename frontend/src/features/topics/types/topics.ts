@@ -48,6 +48,8 @@ export interface TopicDetail extends TopicSummary {
   bodyHtml: string
   createdAtUtc: string
   updatedAtUtc: string | null
+  // Video còn chờ duyệt: trong bodyHtml chúng là khung "đang được kiểm duyệt" (API cũ không gửi số này).
+  pendingVideoCount?: number
 }
 
 export interface TopicPage {

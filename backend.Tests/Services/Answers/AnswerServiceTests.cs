@@ -506,6 +506,9 @@ public sealed class AnswerServiceTests
 
     private sealed class FakeNotificationService : INotificationService
     {
+
+        public Task AddMediaReviewedAsync(string recipientId, Guid topicId, string topicTitle, bool approved, string? reason, CancellationToken cancellationToken) =>
+            Task.CompletedTask;
         public string? RecipientId { get; private set; }
         public Task AddNewAnswerAsync(string recipientId, Guid topicId, Guid answerId, string answerAuthorName, string topicTitle, CancellationToken cancellationToken)
         {
