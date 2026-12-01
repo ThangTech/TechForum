@@ -103,7 +103,7 @@ const parseOwnTopic = (data: unknown): OwnTopic => {
     typeof data.summary !== 'string' ||
     typeof data.bodyHtml !== 'string' ||
     (data.type !== 'article' && data.type !== 'question') ||
-    (data.status !== 'draft' && data.status !== 'published') ||
+    (data.status !== 'draft' && data.status !== 'published' && data.status !== 'pending') ||
     !isRecord(data.category) ||
     typeof data.category.id !== 'string' ||
     typeof data.category.name !== 'string' ||
