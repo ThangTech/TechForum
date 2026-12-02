@@ -58,6 +58,31 @@ public sealed class DraftServiceTests
     }
 
     [Fact]
+    public async Task GetAsync_LeavesOutAVideoThatNowBelongsToAPublishedPost()
+    {
+        // Bài đã được đăng từ bản nháp này nên video đã gắn vào bài; bản nháp còn sót lại không được mang video đó theo,
+        // nếu không bài mới sẽ không lưu được ("không khớp").
+        var videoId = Guid.NewGuid();
+        var videoUrl = $"/media/videos/{videoId:N}.mp4";
+        var drafts = new FakeDraftRepository();
+        drafts.Drafts.Add(new Draft
+        {
+            Id = Guid.NewGuid(), UserId = Member, TopicId = null, Title = "Cách React JS hoạt động", Summary = "",
+            BodyHtml = $"<p>Video:</p><video controls=\"\" src=\"{videoUrl}\"></video><p>Hết</p>", MediaIds = [videoId]
+        });
+        var media = new FakeMediaRepository(new MediaAsset
+        {
+            Id = videoId, UploaderId = Member, RelativePath = $"videos/{videoId:N}.mp4", PublicUrl = videoUrl,
+            ContentType = "video/mp4", TopicId = TestIds.Id(9)
+        });
+
+        var draft = await CreateService(drafts, media).GetAsync(Member, null, default);
+
+        Assert.Equal("<p>Video:</p><p>Hết</p>", draft!.BodyHtml);
+        Assert.Empty(draft.Media);
+    }
+
+    [Fact]
     public async Task SaveAsync_WhenAnotherRequestCreatedTheFirstDraftAtTheSameTime_UpdatesThatDraft()
     {
         var drafts = new FakeDraftRepository
@@ -201,7 +226,7 @@ public sealed class DraftServiceTests
     }
 
     private static DraftService CreateService(FakeDraftRepository? drafts = null, FakeMediaRepository? media = null) =>
-        new(drafts ?? new FakeDraftRepository(), media ?? new FakeMediaRepository(), TestMediaRules.CreateSanitizer(), TimeProvider.System);
+        new(drafts ?? new FakeDraftRepository(), media ?? new FakeMediaRepository(), TestMediaRules.CreateSanitizer(), TestMediaRules.Create(), TimeProvider.System);
 
     private static SaveDraftRequest Request(
         string? title = null,

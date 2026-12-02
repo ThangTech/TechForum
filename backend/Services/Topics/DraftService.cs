@@ -18,17 +18,20 @@ public sealed partial class DraftService : IDraftService
     private readonly IDraftRepository draftRepository;
     private readonly IMediaAssetRepository mediaAssetRepository;
     private readonly IContentSanitizer contentSanitizer;
+    private readonly MediaUrlRules mediaUrlRules;
     private readonly TimeProvider timeProvider;
 
     public DraftService(
         IDraftRepository draftRepository,
         IMediaAssetRepository mediaAssetRepository,
         IContentSanitizer contentSanitizer,
+        MediaUrlRules mediaUrlRules,
         TimeProvider timeProvider)
     {
         this.draftRepository = draftRepository;
         this.mediaAssetRepository = mediaAssetRepository;
         this.contentSanitizer = contentSanitizer;
+        this.mediaUrlRules = mediaUrlRules;
         this.timeProvider = timeProvider;
     }
 
@@ -177,14 +180,20 @@ public sealed partial class DraftService : IDraftService
             : await mediaAssetRepository.GetOwnedUnattachedByIdsAsync(mediaIds, userId, cancellationToken);
     }
 
-    private static DraftDto Map(Draft draft, IReadOnlyList<MediaAsset> media)
+    // Ảnh, video trong bản nháp mà không còn dùng được (đã gắn vào bài khác, ví dụ bài vừa đăng từ chính bản nháp này,
+    // hoặc đã bị xóa) bị bỏ khỏi nội dung. Nếu để lại, nội dung có tệp mà danh sách tệp thì không, và bài không lưu được.
+    private DraftDto Map(Draft draft, IReadOnlyList<MediaAsset> media)
     {
+        var usable = media.Select(item => item.PublicUrl).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var unusable = mediaUrlRules.FindTopicMediaUrls(draft.BodyHtml)
+            .Where(url => !usable.Contains(url))
+            .Distinct(StringComparer.OrdinalIgnoreCase);
         return new(
             draft.Id,
             draft.TopicId,
             draft.Title,
             draft.Summary,
-            draft.BodyHtml,
+            PendingMediaHtml.Hide(draft.BodyHtml, unusable),
             draft.Type == TopicType.Question ? "question" : "article",
             draft.CategoryId,
             draft.TagIds,

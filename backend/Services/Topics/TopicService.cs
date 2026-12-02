@@ -477,7 +477,7 @@ public sealed partial class TopicService : ITopicService
             return TopicValidation.Invalid(
                 "mediaIds",
                 editingTopicId is null
-                    ? "Một hoặc nhiều media không tồn tại, đã được sử dụng hoặc không thuộc tài khoản này."
+                    ? "Một số ảnh hoặc video không còn dùng được (đã thuộc bài khác hoặc đã bị xóa). Hãy xóa chúng khỏi nội dung rồi tải lên lại."
                     : "Một hoặc nhiều media không hợp lệ hoặc không thuộc tài khoản này.");
         }
 
@@ -487,7 +487,9 @@ public sealed partial class TopicService : ITopicService
         if (embeddedMediaUrls.Length != mediaAssets.Count ||
             mediaAssets.Any(asset => !embeddedMediaUrls.Contains(asset.PublicUrl, StringComparer.OrdinalIgnoreCase)))
         {
-            return TopicValidation.Invalid("mediaIds", "Danh sách media không khớp với ảnh hoặc video trong nội dung.");
+            return TopicValidation.Invalid("mediaIds",
+                "Một số ảnh hoặc video trong nội dung không còn dùng được (đã thuộc bài khác, đã bị xóa, hoặc được sao chép từ bài khác). " +
+                "Hãy xóa chúng khỏi nội dung rồi tải lên lại.");
         }
 
         return TopicValidation.Valid(new ValidatedTopic(
