@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TechForum.Api.Dtos;
@@ -41,6 +42,7 @@ public sealed class ProfilesController : ControllerBase
     }
 
     [HttpGet("{userId}")]
+    [OutputCache(PolicyName = PublicCache.PolicyName)]
     public async Task<ActionResult<PublicProfileDto>> GetByUserId(
         string userId,
         CancellationToken cancellationToken)
@@ -63,12 +65,14 @@ public sealed class ProfilesController : ControllerBase
     }
 
     [HttpGet("{userId}/followers")]
+    [OutputCache(PolicyName = PublicCache.PolicyName)]
     public async Task<ActionResult<PagedResultDto<FollowMemberDto>>> GetFollowers(string userId, [FromQuery] PageQuery query, CancellationToken cancellationToken)
     {
         return await GetConnections(userId, true, query, cancellationToken);
     }
 
     [HttpGet("{userId}/following")]
+    [OutputCache(PolicyName = PublicCache.PolicyName)]
     public async Task<ActionResult<PagedResultDto<FollowMemberDto>>> GetFollowing(string userId, [FromQuery] PageQuery query, CancellationToken cancellationToken)
     {
         return await GetConnections(userId, false, query, cancellationToken);

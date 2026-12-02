@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TechForum.Api.Dtos;
@@ -18,6 +19,7 @@ public sealed class TopicBookmarksController : ControllerBase
     }
 
     [HttpGet]
+    [OutputCache(PolicyName = PublicCache.PolicyName)]
     public async Task<ActionResult<BookmarkStatusDto>> Get(Guid topicId, CancellationToken cancellationToken)
     {
         var result = await bookmarkService.GetStatusAsync(topicId, User.GetUserIdOrNull(), cancellationToken);

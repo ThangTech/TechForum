@@ -1,6 +1,8 @@
+using TechForum.Api.Data;
+
 namespace TechForum.Api.Services;
 
-public sealed class MediaCleanupBackgroundService : BackgroundService
+public sealed class MediaCleanupBackgroundService : DatabaseFriendlyJob
 {
     private readonly IServiceScopeFactory scopeFactory;
     private readonly IConfiguration configuration;
@@ -9,28 +11,20 @@ public sealed class MediaCleanupBackgroundService : BackgroundService
     public MediaCleanupBackgroundService(
         IServiceScopeFactory scopeFactory,
         IConfiguration configuration,
+        DatabaseActivity activity,
+        TimeProvider timeProvider,
         ILogger<MediaCleanupBackgroundService> logger)
+        : base(activity, timeProvider)
     {
         this.scopeFactory = scopeFactory;
         this.configuration = configuration;
         this.logger = logger;
     }
 
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
-    {
-        // Mặc định mỗi ngày một lần, cùng nhịp với các tác vụ dọn dẹp khác: Azure SQL gói miễn phí chỉ tự ngủ khi không
-        // có truy vấn trong khoảng một giờ, chạy mỗi giờ sẽ giữ database thức suốt ngày và tiêu hết hạn mức vCore.
-        var intervalMinutes = Math.Max(
-            1,
-            configuration.GetValue<int?>("Media:CleanupIntervalMinutes") ?? 1440);
+    // Chỉ chạy khi database đang thức sẵn (xem DatabaseFriendlyJob), để việc dọn dẹp không đánh thức Azure SQL.
+    protected override TimeSpan Interval => TimeSpan.FromMinutes(Math.Max(1, configuration.GetValue<int?>("Media:CleanupIntervalMinutes") ?? 1440));
 
-        using var timer = new PeriodicTimer(TimeSpan.FromMinutes(intervalMinutes));
-        do
-        {
-            await CleanupAsync(stoppingToken);
-        }
-        while (await timer.WaitForNextTickAsync(stoppingToken));
-    }
+    protected override Task RunOnceAsync(CancellationToken cancellationToken) => CleanupAsync(cancellationToken);
 
     private async Task CleanupAsync(CancellationToken cancellationToken)
     {

@@ -4,10 +4,7 @@ namespace TechForum.Api.Data.Repositories;
 
 public interface ITopicEngagementRepository
 {
-    Task<TopicEngagementDto?> RecordViewAsync(
-        Guid topicId,
-        string visitorKeyHash,
-        DateTimeOffset viewedAtUtc,
-        CancellationToken cancellationToken);
+    // Ghi gộp các lượt xem đang chờ; bỏ qua bài không còn công khai và lượt đã có trong ngày. Trả số lượt mới ghi.
+    Task<int> RecordViewsAsync(IReadOnlyList<TechForum.Api.Services.PendingTopicView> views, CancellationToken cancellationToken);
     Task<TopicEngagementDto?> RecordShareAsync(Guid topicId, CancellationToken cancellationToken);
 }

@@ -20,6 +20,7 @@ public sealed class AutoMediaReviewerTests
     private readonly FakeReviewService reviews = new();
     private readonly FakeMediaModerator moderator = new();
     private readonly FakeDownloads downloads = new();
+    private readonly FakePublicCache cache = new();
 
     [Fact]
     public async Task ReviewAsync_ASafeVideo_IsApprovedByTheMachine()
@@ -31,6 +32,8 @@ public sealed class AutoMediaReviewerTests
 
         Assert.Equal(AutoReviewStep.Done, step);
         Assert.Equal([media.Id], reviews.Approved);
+        // Bài vừa lên: bộ nhớ đệm của khách phải bị xóa để bài hiện ngay.
+        Assert.Equal(1, cache.Evictions);
         Assert.Equal((5, "video/mp4", true), Assert.Single(moderator.Calls));
         // Máy quét bản nhẹ, không phải bản đầy đủ.
         Assert.Contains("q_auto:low", Assert.Single(downloads.Urls));
@@ -129,7 +132,18 @@ public sealed class AutoMediaReviewerTests
 
     private AutoMediaReviewer CreateReviewer() => new(
         repository, reviews, moderator, new FakeCloudMediaClient(), TestMediaRules.Create(), downloads,
-        Options.Create(new GeminiOptions { ApiKey = "test", VideoMaxAttempts = 4 }), NullLogger<AutoMediaReviewer>.Instance);
+        Options.Create(new GeminiOptions { ApiKey = "test", VideoMaxAttempts = 4 }), cache, NullLogger<AutoMediaReviewer>.Instance);
+
+    private sealed class FakePublicCache : IPublicCache
+    {
+        public int Evictions { get; private set; }
+
+        public Task EvictAsync(CancellationToken cancellationToken)
+        {
+            Evictions++;
+            return Task.CompletedTask;
+        }
+    }
 
     private sealed class FakeDownloads : IHttpClientFactory
     {

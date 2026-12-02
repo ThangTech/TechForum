@@ -60,8 +60,10 @@ builder.Services.Configure<FormOptions>(options =>
     options.MultipartBodyLengthLimit = Math.Max(
         mediaOptions.MaxImageBytes,
         mediaOptions.MaxVideoBytes) + 1024 * 1024);
-builder.Services.AddDbContext<TechForumDbContext>(options =>
-    options.UseSqlServer(connectionString));
+builder.Services.AddSingleton<DatabaseActivity>();
+builder.Services.AddSingleton<DatabaseActivityInterceptor>();
+builder.Services.AddDbContext<TechForumDbContext>((services, options) =>
+    options.UseSqlServer(connectionString).AddInterceptors(services.GetRequiredService<DatabaseActivityInterceptor>()));
 var jwtSection = builder.Configuration.GetSection(JwtOptions.SectionName);
 var jwtOptions = jwtSection.Get<JwtOptions>() ?? new JwtOptions();
 var jwtConfigurationError = jwtOptions.GetConfigurationError();
@@ -180,6 +182,18 @@ builder.Services.AddScoped<IUserSkillRepository, UserSkillRepository>();
 builder.Services.AddScoped<IUserSkillService, UserSkillService>();
 // Từ cấm được nạp từ SQL Server vào IMemoryCache khi khởi động; [ProfanityFilter] đọc từ cache.
 builder.Services.AddMemoryCache();
+builder.Services.AddOutputCache(options =>
+{
+    options.SizeLimit = 32 * 1024 * 1024;
+    // Chính sách mặc định của ASP.NET Core không lưu và không trả bản lưu cho yêu cầu có Authorization hoặc đã đăng nhập.
+    options.AddPolicy(PublicCache.PolicyName, policy => policy
+        .Expire(PublicCache.Lifetime)
+        .SetVaryByQuery("*")
+        .Tag(PublicCache.Tag));
+});
+builder.Services.AddSingleton<IPublicCache, PublicCache>();
+builder.Services.AddSingleton<TopicViewBuffer>();
+builder.Services.AddHostedService<TopicViewFlushJob>();
 builder.Services.AddScoped<IBannedWordRepository, BannedWordRepository>();
 builder.Services.AddScoped<IBannedWordService, BannedWordService>();
 builder.Services.AddScoped<IBannedWordSeeder, BannedWordSeeder>();
@@ -293,6 +307,9 @@ app.UseRateLimiter();
 app.UseMiddleware<ActiveAccountMiddleware>();
 
 app.UseAuthorization();
+
+app.UseOutputCache();
+app.UseMiddleware<PublicCacheEvictionMiddleware>();
 
 app.MapControllers();
 

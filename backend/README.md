@@ -496,6 +496,26 @@ của Gemini để nó phân loại được nội dung xấu; câu trả lời 
 - Hàng đợi không đọc DB theo chu kỳ để Azure SQL gói miễn phí vẫn ngủ được: chỉ lúc khởi động server mới hỏi DB một lần
   để nhặt lại video chưa quét xong.
 
+## Giữ Azure SQL được ngủ
+
+Azure SQL serverless gói miễn phí (100.000 vCore-giây mỗi tháng) tính theo thời gian database thức, và chỉ tự ngủ sau
+khoảng một giờ không có truy vấn. Một truy vấn lẻ mỗi giờ là đủ giữ nó thức cả ngày (khoảng 43.000 vCore-giây), nên:
+
+- **Phiên đăng nhập** chỉ được gia hạn khi có yêu cầu cần đến (frontend `session.ts`), không theo hẹn giờ: tab để mở
+  mà không làm gì không còn ghi vào database mỗi 15 phút.
+- **Bộ nhớ đệm công khai** (`OutputCache`, chính sách `PublicRead`, 10 phút, `PublicCache`): danh sách và chi tiết bài,
+  câu trả lời, bình chọn và lượt lưu (số), chuyên mục, thẻ, banner, cộng đồng, hồ sơ, câu hỏi nổi bật, bài liên quan,
+  thống kê, sitemap, thẻ chia sẻ. Chỉ cho yêu cầu không có token (khách, bot); người đăng nhập luôn nhận dữ liệu mới.
+  Mọi yêu cầu ghi thành công (trừ đăng nhập, bản nháp, thông báo, tải tệp, lượt xem) xóa bộ nhớ đệm
+  (`PublicCacheEvictionMiddleware`); máy quét Gemini tự duyệt hoặc gỡ cũng xóa.
+- **Lượt xem** (`POST /api/topics/{id}/view`) trả **202** và chỉ được giữ trong bộ nhớ (`TopicViewBuffer`, mỗi người một
+  lượt mỗi ngày); `TopicViewFlushJob` ghi gộp khi database đang thức, ghi nốt khi server dừng.
+- **Việc nền** (dọn media, refresh token, tài khoản chưa xác minh, ghi lượt xem) kế thừa `DatabaseFriendlyJob`: mỗi phút
+  chỉ kiểm tra bộ nhớ, chạy khi tới hạn **và** database đang thức sẵn (`DatabaseActivity`, ghi lại qua
+  `DatabaseActivityInterceptor`, coi là thức trong 30 phút sau truy vấn cuối). Database ngủ quá lâu (7 ngày với dọn dẹp,
+  3 ngày với lượt xem) hoặc bộ nhớ lượt xem đầy thì mới tự đánh thức.
+- `/api/health` (cho cron ping) không chạm database; `robots.txt` chặn các bot chỉ thu thập dữ liệu huấn luyện AI.
+
 ## Giới hạn theo ngày và tài khoản mới
 
 Cấu hình `ContentLimits` trong `appsettings.json` (`ContentLimitOptions`), đếm trong DB theo 24 giờ gần nhất nên

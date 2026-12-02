@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.AspNetCore.Mvc;
 using TechForum.Api.Dtos;
 using TechForum.Api.Services;
@@ -16,6 +17,7 @@ public sealed class CategoriesController : ControllerBase
     }
 
     [HttpGet]
+    [OutputCache(PolicyName = PublicCache.PolicyName)]
     public async Task<ActionResult<IReadOnlyList<CategoryDto>>> GetAll(CancellationToken cancellationToken)
     {
         var categories = await categoryService.GetAllAsync(cancellationToken);
@@ -23,6 +25,7 @@ public sealed class CategoriesController : ControllerBase
     }
 
     [HttpGet("{id:guid}")]
+    [OutputCache(PolicyName = PublicCache.PolicyName)]
     public async Task<ActionResult<CategoryDto>> GetById(Guid id, CancellationToken cancellationToken)
     {
         var category = await categoryService.GetByIdAsync(id, cancellationToken);

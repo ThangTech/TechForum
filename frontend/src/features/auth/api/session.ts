@@ -6,14 +6,12 @@ import { useAuthStore } from '../store/authStore'
 // otherwise two tabs could send the same old token and look like a stolen token.
 const REFRESH_LOCK_NAME = 'techforum-refresh-session'
 
-// Ask for a new access token this long before the current one expires.
+// A request asks for a new access token when the current one expires within this time.
 const REFRESH_MARGIN_MS = 60_000
-const MIN_TIMER_DELAY_MS = 5_000
 
 let isInitialized = false
 let refreshInFlight: Promise<string | null> | null = null
 let restorePromise: Promise<void> | null = null
-let refreshTimer: ReturnType<typeof setTimeout> | undefined
 
 // Uses the refresh cookie to get a new access token.
 // Returns null when the user is signed out or the server cannot be reached.
@@ -49,7 +47,7 @@ export const refreshAccessToken = (): Promise<string | null> => {
 }
 
 const isTokenExpiring = (expiresAt: number | null): boolean =>
-  expiresAt !== null && expiresAt - Date.now() <= MIN_TIMER_DELAY_MS
+  expiresAt !== null && expiresAt - Date.now() <= REFRESH_MARGIN_MS
 
 const getAccessToken = async (): Promise<string | null> => {
   // Requests wait for the first restore, so a page reload does not send them as a guest.
@@ -63,26 +61,9 @@ const getAccessToken = async (): Promise<string | null> => {
   return accessToken
 }
 
-const scheduleRefresh = (expiresAt: number | null) => {
-  clearTimeout(refreshTimer)
-  if (expiresAt === null) {
-    return
-  }
-
-  const delay = Math.max(expiresAt - Date.now() - REFRESH_MARGIN_MS, MIN_TIMER_DELAY_MS)
-  refreshTimer = setTimeout(() => {
-    void refreshAccessToken()
-  }, delay)
-}
-
-// Timers are slow in background tabs and stop while the computer sleeps.
-const refreshWhenTabIsVisible = () => {
-  const { accessToken, accessTokenExpiresAt } = useAuthStore.getState()
-  const isStale = accessTokenExpiresAt !== null && accessTokenExpiresAt - Date.now() <= REFRESH_MARGIN_MS
-  if (document.visibilityState === 'visible' && accessToken && isStale) {
-    void refreshAccessToken()
-  }
-}
+// The access token is renewed only when a request needs it (getAccessToken, or a 401 in the API client), never on a
+// timer. Renewing writes to the database, and a timer in an open but idle tab would keep Azure SQL from pausing all
+// day. A member who comes back after a while waits for one extra short request; the refresh cookie keeps them signed in.
 
 // Call once before the app renders. It connects the API client to the session
 // and tries to restore the session from the refresh cookie.
@@ -93,14 +74,6 @@ export const initializeSession = () => {
   isInitialized = true
 
   configureApiAuth({ getAccessToken, refreshAccessToken })
-  useAuthStore.subscribe((state, previousState) => {
-    if (state.accessTokenExpiresAt !== previousState.accessTokenExpiresAt) {
-      scheduleRefresh(state.accessTokenExpiresAt)
-    }
-  })
-  if (typeof document !== 'undefined') {
-    document.addEventListener('visibilitychange', refreshWhenTabIsVisible)
-  }
 
   restorePromise = refreshAccessToken()
     .then(() => undefined)

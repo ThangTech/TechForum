@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.AspNetCore.Mvc;
 using TechForum.Api.Dtos;
 using TechForum.Api.Services;
@@ -16,6 +17,7 @@ public sealed class SkillCommunitiesController : ControllerBase
     }
 
     [HttpGet]
+    [OutputCache(PolicyName = PublicCache.PolicyName)]
     public async Task<ActionResult<SkillCommunityDto>> Get(Guid tagId, [FromQuery] PageQuery query, CancellationToken cancellationToken)
     {
         var result = await service.GetAsync(tagId, query.Page, query.PageSize, cancellationToken);

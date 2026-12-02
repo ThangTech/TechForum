@@ -136,21 +136,33 @@ describe('initializeSession', () => {
     expect((init.headers as Headers).get('Authorization')).toBe('Bearer restored')
   })
 
-  it('refreshes the access token one minute before it expires', async () => {
-    const refreshSession = vi.fn()
-      .mockResolvedValueOnce(createSession('first', Date.now() + 900_000))
-      .mockResolvedValueOnce(createSession('second', Date.now() + 1_800_000))
+  it('does not renew the session on a timer while the tab is idle', async () => {
+    const refreshSession = vi.fn().mockResolvedValue(createSession('first', Date.now() + 900_000))
     const { initializeSession, useAuthStore } = await loadModules(() => refreshSession)
 
     initializeSession()
     await vi.waitFor(() => expect(useAuthStore.getState().accessToken).toBe('first'))
-    expect(refreshSession).toHaveBeenCalledTimes(1)
+    // Một giờ để yên: không gia hạn, để Azure SQL được ngủ.
+    await vi.advanceTimersByTimeAsync(60 * 60_000)
 
-    await vi.advanceTimersByTimeAsync(13 * 60_000)
     expect(refreshSession).toHaveBeenCalledTimes(1)
+  })
 
-    await vi.advanceTimersByTimeAsync(2 * 60_000)
+  it('renews the session on the next request when the token is about to expire', async () => {
+    const refreshSession = vi.fn()
+      .mockResolvedValueOnce(createSession('first', Date.now() + 900_000))
+      .mockResolvedValueOnce(createSession('second', Date.now() + 1_800_000))
+    const { initializeSession, apiRequest, useAuthStore } = await loadModules(() => refreshSession)
+    const fetchMock = vi.fn().mockImplementation(() => Promise.resolve(jsonResponse({ ok: true })))
+    vi.stubGlobal('fetch', fetchMock)
+
+    initializeSession()
+    await vi.waitFor(() => expect(useAuthStore.getState().accessToken).toBe('first'))
+    await vi.advanceTimersByTimeAsync(20 * 60_000)
+    await apiRequest('/api/notifications')
+
     expect(refreshSession).toHaveBeenCalledTimes(2)
-    expect(useAuthStore.getState().accessToken).toBe('second')
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit]
+    expect((init.headers as Headers).get('Authorization')).toBe('Bearer second')
   })
 })

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.AspNetCore.Mvc;
 using TechForum.Api.Extensions;
 using TechForum.Api.Services;
@@ -17,6 +18,7 @@ public sealed class SitemapController : ControllerBase
     }
 
     [HttpGet]
+    [OutputCache(PolicyName = PublicCache.PolicyName)]
     public async Task<IActionResult> Get(CancellationToken cancellationToken)
     {
         var result = await service.BuildAsync(cancellationToken);

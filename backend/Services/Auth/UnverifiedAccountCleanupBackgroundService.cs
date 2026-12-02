@@ -1,12 +1,13 @@
 using Microsoft.Extensions.Options;
 using TechForum.Api.Configuration;
+using TechForum.Api.Data;
 using TechForum.Api.Data.Repositories;
 
 namespace TechForum.Api.Services;
 
-// Chạy khi khởi động rồi mỗi ngày: xóa tài khoản không xác minh email sau EmailVerification:UnverifiedAccountDays ngày,
+// Mỗi ngày một lần, lúc database đang thức sẵn: xóa tài khoản không xác minh email sau EmailVerification:UnverifiedAccountDays ngày,
 // để người đã đăng ký trước bằng email của người khác không giữ email đó mãi.
-public sealed class UnverifiedAccountCleanupBackgroundService : BackgroundService
+public sealed class UnverifiedAccountCleanupBackgroundService : DatabaseFriendlyJob
 {
     private const int BatchSize = 100;
 
@@ -19,7 +20,9 @@ public sealed class UnverifiedAccountCleanupBackgroundService : BackgroundServic
         IServiceScopeFactory scopeFactory,
         IOptions<EmailVerificationOptions> options,
         TimeProvider timeProvider,
+        DatabaseActivity activity,
         ILogger<UnverifiedAccountCleanupBackgroundService> logger)
+        : base(activity, timeProvider)
     {
         this.scopeFactory = scopeFactory;
         this.options = options;
@@ -27,15 +30,10 @@ public sealed class UnverifiedAccountCleanupBackgroundService : BackgroundServic
         this.logger = logger;
     }
 
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
-    {
-        using var timer = new PeriodicTimer(TimeSpan.FromDays(1));
-        do
-        {
-            await CleanupAsync(stoppingToken);
-        }
-        while (await timer.WaitForNextTickAsync(stoppingToken));
-    }
+    // Chỉ chạy khi database đang thức sẵn (xem DatabaseFriendlyJob), để việc dọn dẹp không đánh thức Azure SQL.
+    protected override TimeSpan Interval => TimeSpan.FromDays(1);
+
+    protected override Task RunOnceAsync(CancellationToken cancellationToken) => CleanupAsync(cancellationToken);
 
     public async Task<int> CleanupAsync(CancellationToken cancellationToken)
     {

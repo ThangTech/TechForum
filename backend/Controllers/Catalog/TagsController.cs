@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.AspNetCore.Mvc;
 using TechForum.Api.Dtos;
 using TechForum.Api.Services;
@@ -16,12 +17,14 @@ public sealed class TagsController : ControllerBase
     }
 
     [HttpGet]
+    [OutputCache(PolicyName = PublicCache.PolicyName)]
     public async Task<ActionResult<IReadOnlyList<TagDto>>> GetAll(CancellationToken cancellationToken)
     {
         return Ok(await tagService.GetActiveAsync(cancellationToken));
     }
 
     [HttpGet("{id:guid}")]
+    [OutputCache(PolicyName = PublicCache.PolicyName)]
     public async Task<ActionResult<TagDto>> GetById(Guid id, CancellationToken cancellationToken)
     {
         var tag = await tagService.GetActiveByIdAsync(id, cancellationToken);

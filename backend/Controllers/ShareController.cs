@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.AspNetCore.Mvc;
 using TechForum.Api.Services;
 
@@ -16,6 +17,7 @@ public sealed class ShareController : ControllerBase
     }
 
     [HttpGet("topics/{topicId:guid}")]
+    [OutputCache(PolicyName = PublicCache.PolicyName)]
     public async Task<IActionResult> GetTopic(Guid topicId, CancellationToken cancellationToken)
     {
         var card = await service.GetTopicCardAsync(topicId, cancellationToken);

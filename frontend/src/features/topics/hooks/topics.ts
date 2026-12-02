@@ -56,12 +56,10 @@ const updateEngagement = (
     topic ? { ...topic, ...engagement } : topic)
 }
 
+// The server only takes the view (202) and writes views in batches later, so nothing in the cache changes now.
 export const useRecordTopicView = () => {
-  const queryClient = useQueryClient()
-
   return useMutation({
     mutationFn: (topicId: string) => recordTopicView(topicId),
-    onSuccess: (engagement, topicId) => updateEngagement(queryClient, topicId, engagement),
   })
 }
 

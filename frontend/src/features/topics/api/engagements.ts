@@ -10,8 +10,10 @@ const parseEngagement = (data: unknown): TopicEngagement => {
   return data as TopicEngagement
 }
 
-export const recordTopicView = async (topicId: string, signal?: AbortSignal): Promise<TopicEngagement> =>
-  parseEngagement(await apiRequest(`/api/topics/${topicId}/view`, { method: 'POST', signal }))
+// API chỉ nhận lượt xem (202) rồi ghi gộp sau, để khách đọc bài không đánh thức database; số lượt xem cập nhật chậm.
+export const recordTopicView = async (topicId: string, signal?: AbortSignal): Promise<void> => {
+  await apiRequest<void>(`/api/topics/${topicId}/view`, { method: 'POST', signal })
+}
 
 export const recordTopicShare = async (topicId: string): Promise<TopicEngagement> =>
   parseEngagement(await apiRequest(`/api/topics/${topicId}/share`, { method: 'POST' }))

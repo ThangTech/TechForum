@@ -27,6 +27,7 @@ public sealed class AutoMediaReviewer
     private readonly MediaUrlRules rules;
     private readonly IHttpClientFactory httpClientFactory;
     private readonly IOptions<GeminiOptions> options;
+    private readonly IPublicCache publicCache;
     private readonly ILogger<AutoMediaReviewer> logger;
 
     public AutoMediaReviewer(
@@ -37,6 +38,7 @@ public sealed class AutoMediaReviewer
         MediaUrlRules rules,
         IHttpClientFactory httpClientFactory,
         IOptions<GeminiOptions> options,
+        IPublicCache publicCache,
         ILogger<AutoMediaReviewer> logger)
     {
         this.repository = repository;
@@ -46,6 +48,7 @@ public sealed class AutoMediaReviewer
         this.rules = rules;
         this.httpClientFactory = httpClientFactory;
         this.options = options;
+        this.publicCache = publicCache;
         this.logger = logger;
     }
 
@@ -78,12 +81,14 @@ public sealed class AutoMediaReviewer
             media.AutoReviewNote = verdict.Describe();
             await repository.SaveChangesAsync(cancellationToken);
             await reviewService.ApproveAsync(mediaId, administratorId: null, cancellationToken);
+            await publicCache.EvictAsync(cancellationToken);
         }
         else if (verdict.Removes)
         {
             await repository.SaveChangesAsync(cancellationToken);
             var reason = $"hệ thống kiểm duyệt tự động phát hiện nội dung không phù hợp ({verdict.Reason.Trim().TrimEnd('.')})";
             await reviewService.RejectAsync(mediaId, administratorId: null, reason.Length <= 300 ? reason : reason[..300], cancellationToken);
+            await publicCache.EvictAsync(cancellationToken);
         }
         else
         {

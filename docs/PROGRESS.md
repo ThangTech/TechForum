@@ -5,6 +5,13 @@ Cập nhật: 2026-10-21
 Tài liệu này chỉ đánh dấu một mục **đạt** khi đã có bằng chứng build, kiểm thử tự
 động hoặc kiểm thử tích hợp phù hợp. Số phần trăm không được suy ra từ số màn hình.
 
+## Giảm vCore của Azure SQL — 2026-12-02
+
+- [x] Phiên đăng nhập gia hạn khi cần, không theo hẹn giờ 15 phút (tab để mở không giữ database thức).
+- [x] Bộ nhớ đệm 10 phút cho API công khai với khách và bot, xóa ngay khi có thao tác ghi.
+- [x] Lượt xem ghi gộp khi database đang thức; việc dọn dẹp chỉ chạy khi database đang thức sẵn.
+- [x] `robots.txt` chặn bot thu thập dữ liệu huấn luyện AI.
+
 ## Duyệt video và lưu 720p — 2026-11-29
 
 - [x] Bài mới có video chờ duyệt cả bài (như YouTube, Reddit): chỉ tác giả thấy, duyệt video cuối thì bài lên,

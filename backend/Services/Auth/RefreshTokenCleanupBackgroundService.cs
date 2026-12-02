@@ -1,7 +1,9 @@
+using TechForum.Api.Data;
+
 namespace TechForum.Api.Services;
 
-// Chạy khi khởi động rồi mỗi ngày một lần, để bảng RefreshTokens không lớn mãi.
-public sealed class RefreshTokenCleanupBackgroundService : BackgroundService
+// Mỗi ngày một lần, lúc database đang thức sẵn, để bảng RefreshTokens không lớn mãi.
+public sealed class RefreshTokenCleanupBackgroundService : DatabaseFriendlyJob
 {
     private readonly IServiceScopeFactory scopeFactory;
     private readonly IConfiguration configuration;
@@ -10,26 +12,20 @@ public sealed class RefreshTokenCleanupBackgroundService : BackgroundService
     public RefreshTokenCleanupBackgroundService(
         IServiceScopeFactory scopeFactory,
         IConfiguration configuration,
+        DatabaseActivity activity,
+        TimeProvider timeProvider,
         ILogger<RefreshTokenCleanupBackgroundService> logger)
+        : base(activity, timeProvider)
     {
         this.scopeFactory = scopeFactory;
         this.configuration = configuration;
         this.logger = logger;
     }
 
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
-    {
-        var intervalHours = Math.Max(
-            1,
-            configuration.GetValue<int?>("RefreshTokens:CleanupIntervalHours") ?? 24);
+    // Chỉ chạy khi database đang thức sẵn (xem DatabaseFriendlyJob), để việc dọn dẹp không đánh thức Azure SQL.
+    protected override TimeSpan Interval => TimeSpan.FromHours(Math.Max(1, configuration.GetValue<int?>("RefreshTokens:CleanupIntervalHours") ?? 24));
 
-        using var timer = new PeriodicTimer(TimeSpan.FromHours(intervalHours));
-        do
-        {
-            await CleanupAsync(stoppingToken);
-        }
-        while (await timer.WaitForNextTickAsync(stoppingToken));
-    }
+    protected override Task RunOnceAsync(CancellationToken cancellationToken) => CleanupAsync(cancellationToken);
 
     private async Task CleanupAsync(CancellationToken cancellationToken)
     {

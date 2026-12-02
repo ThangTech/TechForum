@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TechForum.Api.Dtos;
@@ -21,6 +22,7 @@ public sealed class TopicsController : ControllerBase
     }
 
     [HttpGet]
+    [OutputCache(PolicyName = PublicCache.PolicyName)]
     public async Task<ActionResult<PagedResultDto<TopicSummaryDto>>> GetAll(
         [FromQuery] TopicQuery query,
         CancellationToken cancellationToken)
@@ -71,6 +73,7 @@ public sealed class TopicsController : ControllerBase
     }
 
     [HttpGet("{id:guid}")]
+    [OutputCache(PolicyName = PublicCache.PolicyName)]
     public async Task<ActionResult<TopicDetailDto>> GetById(
         Guid id,
         CancellationToken cancellationToken)

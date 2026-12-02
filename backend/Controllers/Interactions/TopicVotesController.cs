@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TechForum.Api.Dtos;
@@ -19,6 +20,7 @@ public sealed class TopicVotesController : ControllerBase
     }
 
     [HttpGet]
+    [OutputCache(PolicyName = PublicCache.PolicyName)]
     public async Task<ActionResult<VoteDto>> Get(Guid topicId, CancellationToken cancellationToken)
     {
         var vote = await voteService.GetTopicVoteAsync(topicId, User.GetUserIdOrNull(), cancellationToken);

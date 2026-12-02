@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TechForum.Api.Dtos;
@@ -31,6 +32,7 @@ public sealed class AnswersController : ControllerBase
     }
 
     [HttpGet]
+    [OutputCache(PolicyName = PublicCache.PolicyName)]
     public async Task<ActionResult<PagedResultDto<AnswerDto>>> GetAll(
         Guid topicId,
         [FromQuery] AnswerQuery query,

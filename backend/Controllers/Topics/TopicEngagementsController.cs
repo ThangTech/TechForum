@@ -19,13 +19,14 @@ public sealed class TopicEngagementsController : ControllerBase
         this.engagementService = engagementService;
     }
 
+    // 202: lượt xem được nhận và sẽ được ghi gộp sau (bài không công khai thì bị bỏ khi ghi), nên không chạm database.
     [HttpPost("view")]
-    public async Task<ActionResult<TopicEngagementDto>> RecordView(Guid topicId, CancellationToken cancellationToken)
+    public IActionResult RecordView(Guid topicId)
     {
         var userId = User.GetUserIdOrNull();
         var visitorKey = userId is null ? GetOrCreateVisitorKey() : $"user:{userId}";
-        var result = await engagementService.RecordViewAsync(topicId, visitorKey, cancellationToken);
-        return result is null ? NotFound() : Ok(result);
+        engagementService.RecordView(topicId, visitorKey);
+        return Accepted();
     }
 
     [HttpPost("share")]
