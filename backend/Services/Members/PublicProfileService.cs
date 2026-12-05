@@ -7,11 +7,15 @@ namespace TechForum.Api.Services;
 
 public sealed class PublicProfileService : IPublicProfileService
 {
-    private readonly IPublicProfileRepository profileRepository;
+    private const int ExcerptLength = 180;
 
-    public PublicProfileService(IPublicProfileRepository profileRepository)
+    private readonly IPublicProfileRepository profileRepository;
+    private readonly TimeProvider timeProvider;
+
+    public PublicProfileService(IPublicProfileRepository profileRepository, TimeProvider timeProvider)
     {
         this.profileRepository = profileRepository;
+        this.timeProvider = timeProvider;
     }
 
     public async Task<PublicProfileDto?> GetByUserIdAsync(
@@ -41,7 +45,45 @@ public sealed class PublicProfileService : IPublicProfileService
                 skill.TagId, skill.Name, skill.Slug, skill.TopicCount, skill.IsChosen)).ToList(),
             CreateBadges(profile),
             profile.RecentTopics.Select(MapTopic).ToList(),
-            ReputationRules.ForDisplay(profile.User.Reputation));
+            ReputationRules.ForDisplay(profile.User.Reputation),
+            profile.ArticleCount,
+            profile.QuestionCount,
+            profile.TotalViewCount);
+    }
+
+    public async Task<PagedResultDto<MemberAnswerDto>?> GetAnswersAsync(
+        string userId,
+        MemberAnswerQuery query,
+        CancellationToken cancellationToken)
+    {
+        var page = await profileRepository.GetPublicAnswersPageAsync(
+            userId, query.Page, query.PageSize, query.Sort == "top", cancellationToken);
+        if (page is null)
+        {
+            return null;
+        }
+
+        var now = timeProvider.GetUtcNow();
+        var (items, totalItems) = page.Value;
+        return new PagedResultDto<MemberAnswerDto>(
+            items.Select(answer =>
+            {
+                var hidden = ReputationRules.IsScoreHidden(answer.CreatedAtUtc, now);
+                return new MemberAnswerDto(
+                    answer.Id,
+                    answer.TopicId,
+                    answer.TopicTitle,
+                    HtmlExcerpt.Create(answer.BodyHtml, ExcerptLength),
+                    answer.CreatedAtUtc,
+                    ReputationRules.ShownScore(answer.Score, hidden),
+                    hidden,
+                    answer.IsAccepted,
+                    answer.IsReply);
+            }).ToList(),
+            query.Page,
+            query.PageSize,
+            totalItems,
+            totalItems == 0 ? 0 : (int)Math.Ceiling(totalItems / (double)query.PageSize));
     }
 
     private static IReadOnlyList<ProfileBadgeDto> CreateBadges(PublicProfileData profile)

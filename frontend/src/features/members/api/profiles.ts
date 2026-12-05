@@ -2,7 +2,7 @@ import { ApiError, apiRequest } from '../../../shared/api/client'
 import { isTopicSummary } from '../../topics/api/topics'
 
 import { hasPaging, isRecord } from '../../../shared/api/guards'
-import type { FollowMemberPage, FollowStatus, PublicProfile, SkillTag } from '../types/profiles'
+import type { FollowMemberPage, FollowStatus, MemberAnswer, MemberAnswerPage, PublicProfile, SkillTag } from '../types/profiles'
 export const getPublicProfile = async (
   userId: string,
   signal?: AbortSignal,
@@ -22,6 +22,9 @@ export const getPublicProfile = async (
     typeof data.followingCount !== 'number' ||
     typeof data.isFollowedByViewer !== 'boolean' ||
     typeof data.reputation !== 'number' ||
+    typeof data.articleCount !== 'number' ||
+    typeof data.questionCount !== 'number' ||
+    typeof data.totalViewCount !== 'number' ||
     !Array.isArray(data.skills) || !data.skills.every((skill) => isRecord(skill) &&
       typeof skill.tagId === 'string' && typeof skill.name === 'string' &&
       typeof skill.slug === 'string' && typeof skill.topicCount === 'number' && typeof skill.isChosen === 'boolean') ||
@@ -34,6 +37,32 @@ export const getPublicProfile = async (
   }
 
   return data as unknown as PublicProfile
+}
+
+const isMemberAnswer = (value: unknown): value is MemberAnswer =>
+  isRecord(value) &&
+  typeof value.id === 'string' &&
+  typeof value.topicId === 'string' &&
+  typeof value.topicTitle === 'string' &&
+  typeof value.excerpt === 'string' &&
+  typeof value.createdAtUtc === 'string' &&
+  typeof value.score === 'number' &&
+  typeof value.scoreHidden === 'boolean' &&
+  typeof value.isAccepted === 'boolean' &&
+  typeof value.isReply === 'boolean'
+
+// Tab "Câu trả lời" của trang cá nhân: mới nhất hoặc điểm cao nhất trước.
+export const getMemberAnswers = async (
+  userId: string,
+  options: { page: number; pageSize: number; sort: 'latest' | 'top' },
+  signal?: AbortSignal,
+): Promise<MemberAnswerPage> => {
+  const params = new URLSearchParams({ page: String(options.page), pageSize: String(options.pageSize), sort: options.sort })
+  const data: unknown = await apiRequest(`/api/profiles/${encodeURIComponent(userId)}/answers?${params.toString()}`, { signal })
+  if (!isRecord(data) || !Array.isArray(data.items) || !data.items.every(isMemberAnswer) || !hasPaging(data)) {
+    throw new ApiError(500, 'Danh sách câu trả lời từ API không đúng định dạng.')
+  }
+  return data as unknown as MemberAnswerPage
 }
 
 const isSkillTag = (value: unknown): value is SkillTag =>

@@ -63,6 +63,17 @@ public sealed class QueryValidationTests
 
     [Theory]
     [InlineData(null, true)]
+    [InlineData("latest", true)]
+    [InlineData("top", true)]
+    [InlineData("hot", false)]
+    public void MemberAnswerQuery_ChecksTheSort(string? sort, bool valid)
+    {
+        Assert.Equal(valid, IsValid(new MemberAnswerQuery { Sort = sort }));
+        Assert.Equal(10, new MemberAnswerQuery().PageSize);
+    }
+
+    [Theory]
+    [InlineData(null, true)]
     [InlineData("draft", true)]
     [InlineData("published", true)]
     [InlineData("pending", true)]

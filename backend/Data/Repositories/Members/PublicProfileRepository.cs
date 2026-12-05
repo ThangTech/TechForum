@@ -1,16 +1,19 @@
 using Microsoft.EntityFrameworkCore;
 using TechForum.Api.Enums;
 using TechForum.Api.Models;
+using TechForum.Api.Services;
 
 namespace TechForum.Api.Data.Repositories;
 
 public sealed class PublicProfileRepository : IPublicProfileRepository
 {
     private readonly TechForumDbContext dbContext;
+    private readonly TimeProvider timeProvider;
 
-    public PublicProfileRepository(TechForumDbContext dbContext)
+    public PublicProfileRepository(TechForumDbContext dbContext, TimeProvider timeProvider)
     {
         this.dbContext = dbContext;
+        this.timeProvider = timeProvider;
     }
 
     public async Task<PublicProfileData?> GetByUserIdAsync(
@@ -32,7 +35,12 @@ public sealed class PublicProfileRepository : IPublicProfileRepository
             .Where(topic => topic.AuthorId == userId)
             .Where(TopicVisibility.IsPublic);
 
-        var publishedTopicCount = await topics.CountAsync(cancellationToken);
+        // Một truy vấn cho số bài theo loại và tổng lượt đọc.
+        var byType = await topics
+            .GroupBy(topic => topic.Type)
+            .Select(group => new { Type = group.Key, Count = group.Count(), Views = group.Sum(topic => (long)topic.ViewCount) })
+            .ToListAsync(cancellationToken);
+        var publishedTopicCount = byType.Sum(item => item.Count);
         var answers = dbContext.Answers.AsNoTracking()
             .Where(AnswerVisibility.IsPublic)
             .WhereTopicIsPublic(answer => answer.Topic)
@@ -72,7 +80,51 @@ public sealed class PublicProfileRepository : IPublicProfileRepository
             followingCount,
             isFollowedByViewer,
             skills,
-            recentTopics);
+            recentTopics,
+            byType.Where(item => item.Type == TopicType.Article).Sum(item => item.Count),
+            byType.Where(item => item.Type == TopicType.Question).Sum(item => item.Count),
+            byType.Sum(item => item.Views));
+    }
+
+    public async Task<(IReadOnlyList<MemberAnswerData> Items, int TotalItems)?> GetPublicAnswersPageAsync(
+        string userId,
+        int page,
+        int pageSize,
+        bool byScore,
+        CancellationToken cancellationToken)
+    {
+        if (!await dbContext.Users.AsNoTracking().AnyAsync(user => user.Id == userId, cancellationToken))
+        {
+            return null;
+        }
+
+        var answers = dbContext.Answers.AsNoTracking()
+            .Where(AnswerVisibility.IsPublic)
+            .WhereTopicIsPublic(answer => answer.Topic)
+            .Where(answer => answer.AuthorId == userId);
+        var totalItems = await answers.CountAsync(cancellationToken);
+
+        // Điểm của câu trả lời còn mới bị ẩn, nên khi xếp theo điểm nó tính là 0 (thứ tự không làm lộ điểm).
+        var hiddenSince = timeProvider.GetUtcNow().AddHours(-ReputationRules.ScoreHiddenHours);
+        var ordered = byScore
+            ? answers.OrderByDescending(answer => answer.CreatedAtUtc <= hiddenSince ? answer.Score : 0)
+                .ThenByDescending(answer => answer.CreatedAtUtc)
+            : answers.OrderByDescending(answer => answer.CreatedAtUtc);
+        var items = await ordered
+            .ThenByDescending(answer => answer.Id)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(answer => new MemberAnswerData(
+                answer.Id,
+                answer.TopicId,
+                answer.Topic.Title,
+                answer.BodyHtml,
+                answer.CreatedAtUtc,
+                answer.Score,
+                answer.Topic.Type == TopicType.Question && answer.Topic.AcceptedAnswerId == answer.Id,
+                answer.ParentAnswerId != null))
+            .ToListAsync(cancellationToken);
+        return (items, totalItems);
     }
 
     private const int MaxSkills = 12;

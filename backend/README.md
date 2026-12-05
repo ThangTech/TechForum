@@ -206,7 +206,8 @@ DTO công khai không lộ cờ nội bộ này. Luồng xử lý là
 ## Nội dung công khai P2
 
 - `GET /api/topics`: danh sách phân trang; hỗ trợ `page`, `pageSize` (tối đa 50),
-  `keyword`, `type` (`Article`/`Question`), `categoryId` và `tagId`.
+  `keyword`, `type` (`Article`/`Question`), `categoryId`, `tagId` và `authorId`
+  (chỉ bài công khai của một thành viên, dùng cho các tab trên trang cá nhân).
 - `GET /api/topics/{id}`: chi tiết nội dung công khai hoặc Problem Details 404.
 
 Endpoint công khai chỉ đọc nội dung `Published`, có thời điểm xuất bản, chưa xóa
@@ -457,6 +458,15 @@ khóa chính `UserId + TagId`, tối đa 12 kỹ năng mỗi người):
 Hồ sơ công khai (`GET /api/profiles/{userId}`) trả kỹ năng đã chọn trước (`isChosen: true`,
 xếp theo tên), rồi mới tới các thẻ xuất hiện nhiều nhất trong nội dung công khai
 của thành viên (`isChosen: false`) cho đủ 12 chỗ, nên người chưa chọn gì vẫn có kỹ năng như trước.
+
+Hồ sơ công khai còn trả `articleCount`, `questionCount` (số bài viết / câu hỏi còn công khai) và
+`totalViewCount` (tổng lượt xem của các bài đó, kiểu `long`), tính trong một truy vấn nhóm theo loại.
+
+- `GET /api/profiles/{userId}/answers?page=1&pageSize=10&sort=latest|top`: câu trả lời còn công khai
+  của thành viên, chỉ trong bài còn công khai. Mỗi mục có tiêu đề bài, đoạn trích văn bản thuần tối đa
+  180 ký tự (câu chỉ có ảnh hiện `[Ảnh]`), điểm, `scoreHidden`, `isAccepted` và `isReply`
+  (là phản hồi cho một câu trả lời khác). `sort=top` xếp theo điểm, điểm đang ẩn tính là 0.
+  Trả `404` khi không có thành viên, `400` khi `sort` khác hai giá trị trên. Có output cache công khai.
 
 ## Duyệt video
 

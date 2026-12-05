@@ -64,6 +64,24 @@ public sealed class ProfilesController : ControllerBase
         return Ok(profile);
     }
 
+    [HttpGet("{userId}/answers")]
+    [OutputCache(PolicyName = PublicCache.PolicyName)]
+    public async Task<ActionResult<PagedResultDto<MemberAnswerDto>>> GetAnswers(
+        string userId,
+        [FromQuery] MemberAnswerQuery query,
+        CancellationToken cancellationToken)
+    {
+        var answers = await profileService.GetAnswersAsync(userId, query, cancellationToken);
+        return answers is null
+            ? NotFound(new ProblemDetails
+            {
+                Status = StatusCodes.Status404NotFound,
+                Title = "Không tìm thấy hồ sơ",
+                Detail = "Tài khoản này không tồn tại."
+            })
+            : Ok(answers);
+    }
+
     [HttpGet("{userId}/followers")]
     [OutputCache(PolicyName = PublicCache.PolicyName)]
     public async Task<ActionResult<PagedResultDto<FollowMemberDto>>> GetFollowers(string userId, [FromQuery] PageQuery query, CancellationToken cancellationToken)

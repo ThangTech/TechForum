@@ -78,6 +78,8 @@ export interface TopicFilters {
   questionStatus?: QuestionStatus
   // Chỉ dùng cho danh sách bài của tôi.
   status?: OwnTopicStatus
+  // Bài công khai của một thành viên (trang cá nhân).
+  authorId?: string
 }
 
 export interface CreateTopicInput {

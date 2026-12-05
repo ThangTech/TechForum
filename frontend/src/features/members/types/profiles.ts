@@ -18,6 +18,31 @@ export interface PublicProfile {
   recentTopics: TopicSummary[]
   // The reputation points of the member (votes for their posts and answers, chosen answers).
   reputation: number
+  articleCount: number
+  questionCount: number
+  // Tổng lượt đọc các bài công khai của thành viên.
+  totalViewCount: number
+}
+
+// Một câu trả lời công khai trên trang cá nhân. excerpt là chữ thuần đã cắt ngắn ("[Ảnh]" khi chỉ có ảnh).
+export interface MemberAnswer {
+  id: string
+  topicId: string
+  topicTitle: string
+  excerpt: string
+  createdAtUtc: string
+  score: number
+  scoreHidden: boolean
+  isAccepted: boolean
+  isReply: boolean
+}
+
+export interface MemberAnswerPage {
+  items: MemberAnswer[]
+  page: number
+  pageSize: number
+  totalItems: number
+  totalPages: number
 }
 
 // isChosen: the member picked this skill; otherwise it was found from the tags of their public content.

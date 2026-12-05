@@ -19,6 +19,10 @@ public sealed class TopicQuery : PageQuery, IValidatableObject
     public Guid? CategoryId { get; init; }
     public Guid? TagId { get; init; }
 
+    // Bài công khai của một thành viên (các tab trên trang cá nhân).
+    [StringLength(450, ErrorMessage = "Mã thành viên không hợp lệ.")]
+    public string? AuthorId { get; init; }
+
     [RegularExpression("(?i)^(discussion|weekly|hot|top)$", ErrorMessage = "Kiểu sắp xếp chỉ hỗ trợ 'discussion', 'weekly', 'hot' hoặc 'top'.")]
     public string? Sort { get; init; }
 

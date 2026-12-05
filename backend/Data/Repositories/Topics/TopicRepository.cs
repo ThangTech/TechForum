@@ -63,6 +63,11 @@ public sealed class TopicRepository : ITopicRepository
                 follow.FollowerId == followerId && follow.FollowingId == topic.AuthorId));
         }
 
+        if (!string.IsNullOrWhiteSpace(query.AuthorId))
+        {
+            topics = topics.Where(topic => topic.AuthorId == query.AuthorId);
+        }
+
         topics = MatchKeyword(topics, keyword);
 
         if (query.Type.HasValue)

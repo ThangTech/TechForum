@@ -195,6 +195,13 @@ tại `/account`, ô **Kỹ năng**, chọn từ thẻ có sẵn, tối đa 12) 
 nhất trong nội dung công khai. Thành viên có thể theo dõi/bỏ theo dõi người khác;
 khách dùng modal đăng nhập chung.
 
+Trang cá nhân `/members/{id}` chia hai cột từ 900px: bên trái là phần đầu (avatar, tên, giới thiệu,
+nút) và các tab **Bài viết / Câu hỏi / Câu trả lời** kèm số lượng; bên phải là **Thành tích** (bình chọn
+tốt nhận được, lượt đọc bài, điểm danh tiếng), ô Đang theo dõi / Người theo dõi, danh hiệu, kỹ năng và
+ngày tham gia. Trên mobile cột phải nằm giữa phần đầu và các tab. Mỗi tab có **Mới nhất / Nổi bật**
+và nút **Xem thêm** (10 mục mỗi lần); tab và cách xếp nằm trên URL (`?tab=answers&sort=top`). Mặc định
+mở tab đầu tiên có nội dung. Trang của chính mình có nút Viết bài / Đặt câu hỏi khi tab còn trống.
+
 Trang quản trị `/admin/banned-words` (mục **Từ cấm**) cho quản trị viên xem, tìm, thêm
 và xóa từ cấm (xóa có hộp xác nhận). Danh sách được API dùng để thay từ cấm bằng `***`
 trong bài viết và câu trả lời mới; thêm/xóa có hiệu lực ngay.

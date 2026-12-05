@@ -276,6 +276,10 @@ kiểm chứng cũ bên dưới được giữ để tra cứu lịch sử.
   kỹ năng theo thẻ và danh hiệu suy ra từ nội dung/câu trả lời/Sao thật.
 - [x] Hồ sơ liên kết tới danh sách người theo dõi/đang theo dõi phân trang; DTO
   thành viên không trả email hoặc dữ liệu riêng tư.
+- [x] Trang cá nhân hai cột: cột phải có Thành tích (bình chọn tốt, tổng lượt đọc
+  tính ở backend, điểm danh tiếng), theo dõi, danh hiệu, kỹ năng; các tab Bài viết /
+  Câu hỏi / Câu trả lời có Mới nhất / Nổi bật và Xem thêm. Đã kiểm tra trên Docker
+  (desktop, mobile 375px, sáng/tối, không cuộn ngang) ngày 2026-12-06.
 - [x] Trang kỹ năng hiển thị tổng nội dung công khai, số thành viên và danh sách
   người dùng thẻ theo đóng góp giảm dần.
 - [ ] Kiểm thử tổng hợp Khách, Thành viên A/B và Quản trị viên trên SQL Server
