@@ -3,7 +3,7 @@ import type { BlockFormat, useRichTextEditor } from '../hooks/useRichTextEditor'
 import { getMediaAccept, type EditorMediaKind } from '../utils/editorMedia'
 import {
   BoldIcon, BulletListIcon, CodeIcon, ImageIcon, ItalicIcon, LinkIcon, OrderedListIcon, QuoteIcon, RuleIcon,
-  StrikeIcon, UnderlineIcon, VideoIcon,
+  StrikeIcon, TableIcon, UnderlineIcon, VideoIcon,
 } from './EditorIcons'
 
 type RichTextEditor = ReturnType<typeof useRichTextEditor>
@@ -76,6 +76,7 @@ export const TopicEditorToolbar = ({ editor }: { editor: RichTextEditor }) => {
       <ToolButton active={state.isLink} disabled={locked} label="Chèn link" onClick={commands.editLink}><LinkIcon /></ToolButton>
       <ToolButton disabled={locked} label="Chèn ảnh" onClick={() => imageInput.current?.click()}><ImageIcon /></ToolButton>
       <ToolButton disabled={locked} label="Chèn video" onClick={() => videoInput.current?.click()}><VideoIcon /></ToolButton>
+      <ToolButton disabled={locked || state.isTable || state.isCodeBlock} label="Chèn bảng" onClick={commands.table.insert}><TableIcon /></ToolButton>
       <ToolButton disabled={locked} label="Đường kẻ ngang" onClick={commands.insertRule}><RuleIcon /></ToolButton>
       <ToolButton active={html.isOpen} label="Sửa mã HTML" onClick={html.toggle}><CodeIcon /></ToolButton>
       <input accept={getMediaAccept('image')} hidden onChange={pickFile('image')} ref={imageInput} type="file" />

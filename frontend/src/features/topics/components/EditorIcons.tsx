@@ -20,3 +20,4 @@ export const VideoIcon = () => <Icon><rect height="12" rx="2" width="13" x="3" y
 export const RuleIcon = () => <Icon><path d="M4 12h16" /></Icon>
 export const InlineCodeIcon = () => <Icon><path d="M9 7 5 12l4 5M15 7l4 5-4 5M13 6l-2 12" /></Icon>
 export const CodeIcon = () => <Icon><path d="m8 7-5 5 5 5M16 7l5 5-5 5" /></Icon>
+export const TableIcon = () => <Icon><rect height="16" rx="2" width="18" x="3" y="4" /><path d="M3 10h18M3 15h18M9 4v16M15 4v16" /></Icon>

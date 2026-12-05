@@ -209,6 +209,31 @@
 
 .reading-content table {
   display: block;
+  margin-block: 16px;
+  border-collapse: collapse;
+}
+
+/* Ô bảng: có viền, hàng tiêu đề đậm và có nền. Bảng rộng hơn màn hình thì cuộn ngang (ở trên). */
+.reading-content :is(th, td) {
+  min-width: 80px;
+  padding: 6px 12px;
+  border: 1px solid var(--color-border-strong);
+  text-align: left;
+  vertical-align: top;
+}
+
+.reading-content th {
+  font-weight: 700;
+  background: var(--color-subtle);
+}
+
+.reading-content :is(th, td) > p {
+  margin: 0;
+}
+
+/* Ô trống vẫn cao bằng một dòng chữ, để hàng chưa điền không bị dẹt. */
+.reading-content :is(th, td) > p:empty::after {
+  content: '\00a0';
 }
 
 .reading-content pre {

@@ -1,4 +1,5 @@
 import Image from '@tiptap/extension-image'
+import { Table, TableCell, TableHeader, TableRow } from '@tiptap/extension-table'
 import { CharacterCount, Placeholder } from '@tiptap/extensions'
 import { useEditor, useEditorState, type Editor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
@@ -55,6 +56,7 @@ const emptyState = {
   isLink: false,
   isCode: false,
   isCodeBlock: false,
+  isTable: false,
   characters: 0,
   words: 0,
 }
@@ -76,6 +78,7 @@ const readEditorState = (current: Editor | null) => {
     isLink: current.isActive('link'),
     isCode: current.isActive('code'),
     isCodeBlock: current.isActive('codeBlock'),
+    isTable: current.isActive('table'),
     characters: counter ? counter.characters() : current.state.doc.textContent.length,
     words: counter ? counter.words() : 0,
   }
@@ -126,6 +129,11 @@ export const useRichTextEditor = ({
         heading: { levels: [2, 3, 4] },
         link: { openOnClick: false, autolink: true, defaultProtocol: 'https' },
       }),
+      // Bảng không kéo đổi độ rộng cột: độ rộng nằm trong style, mà backend bỏ hết style khỏi bài.
+      Table.configure({ resizable: false }),
+      TableRow,
+      TableHeader,
+      TableCell,
       ...(allowMedia ? [Image, Video, UploadPlaceholder] : []),
       CharacterCount.configure({ limit: characterLimit }),
       Placeholder.configure({ placeholder }),
@@ -252,6 +260,16 @@ export const useRichTextEditor = ({
       insertRule: () => editor.chain().focus().setHorizontalRule().run(),
       toggleCode: () => editor.chain().focus().toggleCode().run(),
       toggleCodeBlock: () => editor.chain().focus().toggleCodeBlock().run(),
+      // Bảng mới có 3 hàng, 3 cột, hàng đầu là tiêu đề.
+      table: {
+        insert: () => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(),
+        addRow: () => editor.chain().focus().addRowAfter().run(),
+        addColumn: () => editor.chain().focus().addColumnAfter().run(),
+        deleteRow: () => editor.chain().focus().deleteRow().run(),
+        deleteColumn: () => editor.chain().focus().deleteColumn().run(),
+        toggleHeaderRow: () => editor.chain().focus().toggleHeaderRow().run(),
+        remove: () => editor.chain().focus().deleteTable().run(),
+      },
       // Gửi xong thì làm trống ô để viết câu tiếp theo.
       clear: () => editor.commands.clearContent(true),
       setBlockFormat,

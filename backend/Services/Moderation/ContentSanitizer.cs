@@ -17,11 +17,14 @@ public sealed class ContentSanitizer : IContentSanitizer
         [
             "p", "br", "hr", "h2", "h3", "h4", "strong", "em", "u", "s",
             "ul", "ol", "li", "blockquote", "pre", "code", "a", "span",
-            "img", "video", "source"
+            "img", "video", "source",
+            // Bảng: chỉ cấu trúc và gộp ô. Không nhận style, nên độ rộng cột hay màu ô do trang quyết định.
+            "table", "colgroup", "col", "thead", "tbody", "tr", "th", "td"
         ]);
         AddAll(options.AllowedAttributes,
         [
-            "href", "title", "class", "src", "alt", "controls", "preload", "playsinline"
+            "href", "title", "class", "src", "alt", "controls", "preload", "playsinline",
+            "colspan", "rowspan"
         ]);
         AddAll(options.UriAttributes, ["href", "src"]);
         AddAll(options.AllowedSchemes, ["http", "https"]);

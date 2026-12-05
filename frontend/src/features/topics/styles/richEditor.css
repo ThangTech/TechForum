@@ -129,6 +129,42 @@
   font-size: 0.8125rem;
 }
 
+/* Hàng nút sửa bảng, hiện dưới thanh công cụ khi con trỏ nằm trong bảng. */
+.rich-editor__table-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-subtle);
+}
+
+.rich-editor__table-tool {
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 6px;
+  color: var(--color-text);
+  background: var(--color-surface);
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.rich-editor__table-tool:hover {
+  background: var(--color-hover);
+}
+
+.rich-editor__table-tool:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+/* Ô đang được chọn khi kéo chọn nhiều ô trong bảng. */
+.rich-editor__content .selectedCell {
+  background: var(--color-primary-soft);
+}
+
 /* Ô xem trước khi ảnh/video đang tải lên: tệp trên máy hiện mờ, vòng xoay cho biết còn đang chờ. */
 .rich-editor__uploading {
   position: relative;

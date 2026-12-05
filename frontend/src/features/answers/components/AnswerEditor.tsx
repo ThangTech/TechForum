@@ -1,16 +1,26 @@
 import { EditorContent } from '@tiptap/react'
 import type { ReactNode } from 'react'
 import '../../topics/styles/richEditor.css'
-import { BoldIcon, BulletListIcon, CodeIcon, InlineCodeIcon, ItalicIcon, LinkIcon, OrderedListIcon, QuoteIcon } from '../../topics/components/EditorIcons'
+import { BoldIcon, BulletListIcon, CodeIcon, InlineCodeIcon, ItalicIcon, LinkIcon, OrderedListIcon, QuoteIcon, TableIcon } from '../../topics/components/EditorIcons'
+import { TableTools } from '../../topics/components/TableTools'
 import type { useRichTextEditor } from '../../topics/hooks/useRichTextEditor'
 
 type AnswerRichEditor = ReturnType<typeof useRichTextEditor>
 
-const Tool = ({ label, active, onClick, children }: { label: string; active: boolean; onClick: () => void; children: ReactNode }) => (
+interface ToolProps {
+  label: string
+  active?: boolean
+  disabled?: boolean
+  onClick: () => void
+  children: ReactNode
+}
+
+const Tool = ({ label, active, disabled, onClick, children }: ToolProps) => (
   <button
     aria-label={label}
     aria-pressed={active}
     className="rich-editor__tool"
+    disabled={disabled}
     onClick={onClick}
     onMouseDown={(event) => event.preventDefault()}
     title={label}
@@ -20,7 +30,7 @@ const Tool = ({ label, active, onClick, children }: { label: string; active: boo
   </button>
 )
 
-// Ô soạn câu trả lời gọn: chữ đậm, nghiêng, code, khối code, link, danh sách, trích dẫn.
+// Ô soạn câu trả lời gọn: chữ đậm, nghiêng, code, khối code, link, danh sách, trích dẫn, bảng.
 // Gõ kiểu markdown (```, **, -, >) cũng tự thành định dạng.
 export const AnswerEditor = ({ editor }: { editor: AnswerRichEditor }) => {
   const { commands, state } = editor
@@ -36,7 +46,9 @@ export const AnswerEditor = ({ editor }: { editor: AnswerRichEditor }) => {
         <Tool active={state.isBulletList} label="Danh sách chấm" onClick={commands.toggleBulletList}><BulletListIcon /></Tool>
         <Tool active={state.isOrderedList} label="Danh sách đánh số" onClick={commands.toggleOrderedList}><OrderedListIcon /></Tool>
         <Tool active={state.isQuote} label="Trích dẫn" onClick={commands.toggleQuote}><QuoteIcon /></Tool>
+        <Tool disabled={state.isTable || state.isCodeBlock} label="Chèn bảng" onClick={commands.table.insert}><TableIcon /></Tool>
       </div>
+      <TableTools editor={editor} />
       <EditorContent editor={editor.editor} />
       <div className="rich-editor__footer">
         <span>Mẹo: gõ ``` để chèn khối code, `code` cho code trong dòng.</span>

@@ -65,4 +65,24 @@ public sealed class ContentSanitizerTests
         Assert.Contains(video, result);
         Assert.DoesNotContain("other-cloud", result);
     }
+
+    [Fact]
+    public void Sanitize_KeepsTablesFromTheEditorButDropsTheirStyles()
+    {
+        // Mã HTML TipTap sinh ra cho một bảng, kèm vài thứ không được phép.
+        const string html = """
+            <table style="min-width: 75px" onclick="alert('xss')"><colgroup><col style="min-width: 25px"></colgroup>
+            <tbody><tr><th colspan="1" rowspan="1"><p>Máy</p></th><th colspan="2" rowspan="1"><p>Kết quả</p></th></tr>
+            <tr><td colspan="1" rowspan="1" style="background: url(javascript:alert(1))"><p>Laptop</p></td></tr></tbody></table>
+            """;
+
+        var result = sanitizer.Sanitize(html);
+
+        Assert.Contains("<table>", result);
+        Assert.Contains("<th colspan=\"2\" rowspan=\"1\"><p>Kết quả</p></th>", result);
+        Assert.Contains("<td colspan=\"1\" rowspan=\"1\"><p>Laptop</p></td>", result);
+        Assert.DoesNotContain("style", result, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("onclick", result, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("javascript:", result, StringComparison.OrdinalIgnoreCase);
+    }
 }

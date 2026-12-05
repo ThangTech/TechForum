@@ -114,6 +114,9 @@ tài khoản): `features/topics/hooks/useRichTextEditor.ts` cấu hình editor, 
 `utils/editorVideo.ts` thêm khối `<video>`. Trước khi tải lên, `utils/editorMedia.ts` kiểm tra loại tệp, dung
 lượng (ảnh 5 MB, video 20 MB) và thời lượng video (tối đa 2 phút, đọc từ phần đầu tệp); API vẫn kiểm tra lại, và
 các giới hạn theo ngày (tài khoản mới chặt hơn) chỉ có ở API, câu báo lỗi của API được hiện nguyên văn.
+Bài viết và câu trả lời chèn được bảng (`@tiptap/extension-table`, bảng mới 3x3 có hàng tiêu đề). Khi con trỏ nằm
+trong bảng, `components/TableTools.tsx` hiện hàng nút thêm/xóa hàng, cột, bật tắt hàng tiêu đề và xóa bảng. Bảng
+không kéo đổi độ rộng cột vì backend bỏ mọi `style`; bảng rộng hơn màn hình thì cuộn ngang trong `.reading-content`.
 Nội dung lưu dưới dạng HTML và được
 backend làm sạch như trước; bài viết cũ của Froala vẫn hiển thị trong
 `.reading-content`.

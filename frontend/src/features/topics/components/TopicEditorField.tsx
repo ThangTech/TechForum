@@ -5,6 +5,7 @@ import type { UploadedMedia } from '../../../shared/types/media'
 import { useRichTextEditor } from '../hooks/useRichTextEditor'
 import { MAX_CONTENT_CHARACTERS } from '../utils/editorMedia'
 import '../styles/richEditor.css'
+import { TableTools } from './TableTools'
 import { TopicEditorToolbar } from './TopicEditorToolbar'
 
 interface TopicEditorFieldProps {
@@ -24,6 +25,7 @@ export const TopicEditorField = ({ error, initialMedia = [], ...options }: Topic
       <Typography component="span" sx={{ color: 'text.primary', fontSize: '0.875rem', fontWeight: 700 }}>Nội dung</Typography>
       <div className="rich-editor">
         <TopicEditorToolbar editor={editor} />
+        <TableTools editor={editor} />
         {/* Ở chế độ HTML, trình soạn thảo chỉ bị ẩn để giữ lịch sử hoàn tác. */}
         <div hidden={editor.html.isOpen}>
           <EditorContent editor={editor.editor} />
