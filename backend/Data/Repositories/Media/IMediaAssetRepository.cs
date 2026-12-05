@@ -22,6 +22,15 @@ public interface IMediaAssetRepository
         Guid topicId,
         CancellationToken cancellationToken);
 
+    // Ảnh đã duyệt của thành viên, tìm theo địa chỉ, chưa gắn vào đâu hoặc đã thuộc chính câu trả lời này.
+    Task<IReadOnlyList<MediaAsset>> GetOwnedImagesForAnswerAsync(
+        IReadOnlyCollection<string> urls,
+        string uploaderId,
+        Guid? answerId,
+        CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<MediaAsset>> GetAttachedToAnswerAsync(Guid answerId, CancellationToken cancellationToken);
+
     Task<IReadOnlyList<MediaAsset>> GetOrphansOlderThanAsync(
         DateTimeOffset threshold,
         int take,

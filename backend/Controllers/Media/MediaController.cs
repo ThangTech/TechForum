@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TechForum.Api.Dtos;
+using TechForum.Api.Enums;
 using TechForum.Api.Extensions;
 using TechForum.Api.Filters;
 using TechForum.Api.Services;
@@ -21,9 +22,12 @@ public sealed class MediaController : ControllerBase
 
     [HttpPost("images")]
     [RequireVerifiedEmail]
-    public async Task<ActionResult<MediaUploadDto>> UploadImage(IFormFile file, CancellationToken cancellationToken)
+    public async Task<ActionResult<MediaUploadDto>> UploadImage(
+        IFormFile file,
+        CancellationToken cancellationToken,
+        [FromQuery] ImageUsage usage = ImageUsage.Topic)
     {
-        var result = await mediaStorageService.StoreImageAsync(User.GetRequiredUserId(), file, cancellationToken);
+        var result = await mediaStorageService.StoreImageAsync(User.GetRequiredUserId(), file, usage, cancellationToken);
         return ToUploadResponse(result);
     }
 

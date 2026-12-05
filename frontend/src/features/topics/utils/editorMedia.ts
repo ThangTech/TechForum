@@ -1,4 +1,6 @@
 export type EditorMediaKind = 'image' | 'video'
+// Bài viết có ảnh và video; câu trả lời chỉ có ảnh.
+export type EditorMediaUsage = 'topic' | 'answer'
 
 // Giống giới hạn của API (/api/media/images và /api/media/videos), kiểm tra trước để khỏi tải tệp sai lên.
 const mediaRules = {

@@ -54,13 +54,23 @@ public sealed class ContentLimitService : IContentLimitService
             : null;
     }
 
-    public async Task<string?> CheckMediaPerTopicAsync(string userId, int mediaCount, CancellationToken cancellationToken)
+    public Task<string?> CheckMediaPerTopicAsync(string userId, int mediaCount, CancellationToken cancellationToken)
+    {
+        return CheckMediaCountAsync(userId, mediaCount, "ảnh hoặc video trong một bài", cancellationToken);
+    }
+
+    public Task<string?> CheckMediaPerAnswerAsync(string userId, int imageCount, CancellationToken cancellationToken)
+    {
+        return CheckMediaCountAsync(userId, imageCount, "ảnh trong một câu trả lời", cancellationToken);
+    }
+
+    private async Task<string?> CheckMediaCountAsync(string userId, int count, string what, CancellationToken cancellationToken)
     {
         var limits = options.Value;
         // Ít hơn giới hạn thì không cần hỏi DB.
-        if (mediaCount <= limits.NewMemberMediaPerTopic || !await IsNewMemberAsync(userId, cancellationToken)) return null;
+        if (count <= limits.NewMemberMediaPerTopic || !await IsNewMemberAsync(userId, cancellationToken)) return null;
 
-        return $"Tài khoản mới được chèn tối đa {limits.NewMemberMediaPerTopic} ảnh hoặc video trong một bài. {LiftHint(limits)}";
+        return $"Tài khoản mới được chèn tối đa {limits.NewMemberMediaPerTopic} {what}. {LiftHint(limits)}";
     }
 
     private async Task<bool> IsNewMemberAsync(string userId, CancellationToken cancellationToken)

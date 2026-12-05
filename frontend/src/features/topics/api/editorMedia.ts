@@ -1,13 +1,15 @@
 import { apiRequest } from '../../../shared/api/client'
 import { parseUploadedMedia } from '../../../shared/api/media'
 import type { UploadedMedia } from '../../../shared/types/media'
-import type { EditorMediaKind } from '../utils/editorMedia'
+import type { EditorMediaKind, EditorMediaUsage } from '../utils/editorMedia'
 
-// Tải ảnh hoặc video của bài viết lên (API chuyển sang Cloudinary). apiRequest tự gắn token và làm mới token khi hết hạn.
-export const uploadEditorMedia = async (kind: EditorMediaKind, file: File): Promise<UploadedMedia> => {
+// Tải ảnh hoặc video lên (API chuyển sang Cloudinary). apiRequest tự gắn token và làm mới token khi hết hạn.
+// Ảnh cho câu trả lời (usage = 'answer') phải quét xong mới nhận, không có ảnh chờ duyệt.
+export const uploadEditorMedia = async (kind: EditorMediaKind, file: File, usage: EditorMediaUsage = 'topic'): Promise<UploadedMedia> => {
   const body = new FormData()
   body.append('file', file)
-  const response = await apiRequest<unknown>(kind === 'image' ? '/api/media/images' : '/api/media/videos', {
+  const path = kind === 'image' ? `/api/media/images${usage === 'answer' ? '?usage=answer' : ''}` : '/api/media/videos'
+  const response = await apiRequest<unknown>(path, {
     method: 'POST',
     body,
   })

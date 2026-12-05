@@ -15,6 +15,7 @@ public sealed partial class AnswerService : IAnswerService
     private readonly IContentSanitizer contentSanitizer;
     private readonly TimeProvider timeProvider;
     private readonly IPostingRateLimiter postingRateLimiter;
+    private readonly IAnswerImageService answerImages;
 
     public AnswerService(
         IAnswerRepository answerRepository,
@@ -22,7 +23,8 @@ public sealed partial class AnswerService : IAnswerService
         INotificationService notificationService,
         IContentSanitizer contentSanitizer,
         TimeProvider timeProvider,
-        IPostingRateLimiter postingRateLimiter)
+        IPostingRateLimiter postingRateLimiter,
+        IAnswerImageService answerImages)
     {
         this.answerRepository = answerRepository;
         this.topicRepository = topicRepository;
@@ -30,6 +32,7 @@ public sealed partial class AnswerService : IAnswerService
         this.contentSanitizer = contentSanitizer;
         this.timeProvider = timeProvider;
         this.postingRateLimiter = postingRateLimiter;
+        this.answerImages = answerImages;
     }
 
     public async Task<PagedResultDto<AnswerDto>?> GetPublicPageAsync(
@@ -97,10 +100,15 @@ public sealed partial class AnswerService : IAnswerService
         }
 
         var sanitizedBody = contentSanitizer.Sanitize(request.BodyHtml).Trim();
-        if (!HasMeaningfulContent(sanitizedBody))
+        var images = await answerImages.FindAsync(authorId, sanitizedBody, null, cancellationToken);
+        if (!images.Succeeded)
         {
-            return Result<AnswerDto>.Fail(ErrorType.Validation, "Câu trả lời gửi lên chưa hợp lệ", "Câu trả lời phải có nội dung văn bản hợp lệ.",
-                "bodyHtml");
+            return Result<AnswerDto>.From(images);
+        }
+
+        if (!HasMeaningfulContent(sanitizedBody, images.Value!.Count > 0))
+        {
+            return Result<AnswerDto>.Fail(ErrorType.Validation, "Câu trả lời gửi lên chưa hợp lệ", EmptyBodyMessage, "bodyHtml");
         }
 
         Answer? parentAnswer = null;
@@ -131,6 +139,8 @@ public sealed partial class AnswerService : IAnswerService
 
         var answer = new Answer
         {
+            // Đặt id trước để gắn ảnh vào câu trả lời trong cùng một lần lưu.
+            Id = Guid.NewGuid(),
             TopicId = topicId,
             ParentAnswerId = parentAnswer?.Id,
             AuthorId = authorId,
@@ -138,6 +148,7 @@ public sealed partial class AnswerService : IAnswerService
             CreatedAtUtc = timeProvider.GetUtcNow()
         };
 
+        await answerImages.AttachAsync(answer, images.Value!, isNew: true, cancellationToken);
         await answerRepository.AddAsync(answer, cancellationToken);
         var notificationRecipientId = parentAnswer?.AuthorId ?? topic.AuthorId;
         if (notificationRecipientId != authorId)
@@ -227,11 +238,18 @@ public sealed partial class AnswerService : IAnswerService
             return Result<AnswerDto>.Fail(ErrorType.Validation, null, "Câu trả lời không được để trống hoặc vượt quá 20.000 ký tự.", "bodyHtml");
         }
         var sanitizedBody = contentSanitizer.Sanitize(request.BodyHtml).Trim();
-        if (!HasMeaningfulContent(sanitizedBody))
+        var images = await answerImages.FindAsync(authorId, sanitizedBody, answer.Id, cancellationToken);
+        if (!images.Succeeded)
         {
-            return Result<AnswerDto>.Fail(ErrorType.Validation, null, "Câu trả lời phải có nội dung văn bản hợp lệ.", "bodyHtml");
+            return Result<AnswerDto>.From(images);
         }
 
+        if (!HasMeaningfulContent(sanitizedBody, images.Value!.Count > 0))
+        {
+            return Result<AnswerDto>.Fail(ErrorType.Validation, null, EmptyBodyMessage, "bodyHtml");
+        }
+
+        await answerImages.AttachAsync(answer, images.Value!, isNew: false, cancellationToken);
         answer.BodyHtml = sanitizedBody;
         answer.UpdatedAtUtc = timeProvider.GetUtcNow();
         await answerRepository.SaveChangesAsync(cancellationToken);
@@ -333,16 +351,18 @@ public sealed partial class AnswerService : IAnswerService
     // Giới hạn 20.000 ký tự tính trên chữ người dùng gõ; thẻ HTML của định dạng (đậm, code, danh sách) được thêm chỗ.
     private const int MaxTextLength = 20_000;
     private const int MaxBodyHtmlLength = 50_000;
+    private const string EmptyBodyMessage = "Câu trả lời phải có chữ hoặc ảnh.";
 
     private static int TextLength(string html)
     {
         return WebUtility.HtmlDecode(HtmlTag().Replace(html, string.Empty)).Length;
     }
 
-    private static bool HasMeaningfulContent(string html)
+    // Có chữ, hoặc chỉ có ảnh hợp lệ (ví dụ ảnh chụp màn hình kết quả).
+    private static bool HasMeaningfulContent(string html, bool hasImages)
     {
         var text = HtmlTag().Replace(html, " ");
-        return !string.IsNullOrWhiteSpace(WebUtility.HtmlDecode(text));
+        return hasImages || !string.IsNullOrWhiteSpace(WebUtility.HtmlDecode(text));
     }
 
     [GeneratedRegex("<[^>]+>", RegexOptions.CultureInvariant)]

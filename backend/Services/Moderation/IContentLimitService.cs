@@ -10,6 +10,9 @@ public interface IContentLimitService
 
     // Null khi số ảnh, video trong một bài được phép. Chỉ tài khoản mới bị giới hạn.
     Task<string?> CheckMediaPerTopicAsync(string userId, int mediaCount, CancellationToken cancellationToken);
+
+    // Như trên, cho số ảnh trong một câu trả lời (dùng cùng giới hạn với bài).
+    Task<string?> CheckMediaPerAnswerAsync(string userId, int imageCount, CancellationToken cancellationToken);
 }
 
 // Bị từ chối vì hết lượt: câu báo cho thành viên và số giây tới khi có lại lượt (header Retry-After).

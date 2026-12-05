@@ -169,6 +169,12 @@ public sealed class TechForumDbContext : IdentityDbContext<ApplicationUser>, IDa
             .WithMany(item => item.MediaAssets)
             .HasForeignKey(item => item.TopicId)
             .OnDelete(DeleteBehavior.Restrict);
+        // Câu trả lời chỉ bị xóa mềm, nên ảnh của nó không bao giờ mất chủ.
+        mediaAsset.HasIndex(item => item.AnswerId);
+        mediaAsset.HasOne(item => item.Answer)
+            .WithMany()
+            .HasForeignKey(item => item.AnswerId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         var answer = modelBuilder.Entity<Answer>();
         answer.ToTable("Answers");

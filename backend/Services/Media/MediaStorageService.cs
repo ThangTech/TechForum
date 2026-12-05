@@ -65,9 +65,11 @@ public sealed class MediaStorageService : IMediaStorageService
     public Task<Result<MediaUploadDto>> StoreImageAsync(
         string uploaderId,
         IFormFile file,
+        ImageUsage usage,
         CancellationToken cancellationToken)
     {
-        return StoreAsync(uploaderId, file, "images", CloudResourceType.Image, options.MaxImageBytes, DetectImage, cancellationToken);
+        return StoreAsync(uploaderId, file, "images", CloudResourceType.Image, options.MaxImageBytes, DetectImage,
+            canWaitForReview: usage == ImageUsage.Topic, cancellationToken);
     }
 
     public Task<Result<MediaUploadDto>> StoreVideoAsync(
@@ -75,7 +77,8 @@ public sealed class MediaStorageService : IMediaStorageService
         IFormFile file,
         CancellationToken cancellationToken)
     {
-        return StoreAsync(uploaderId, file, "videos", CloudResourceType.Video, options.MaxVideoBytes, DetectVideo, cancellationToken);
+        return StoreAsync(uploaderId, file, "videos", CloudResourceType.Video, options.MaxVideoBytes, DetectVideo,
+            canWaitForReview: true, cancellationToken);
     }
 
     public async Task<Result> DeleteUnusedAsync(
@@ -88,7 +91,7 @@ public sealed class MediaStorageService : IMediaStorageService
         {
             return Result.Fail(ErrorType.NotFound, "Không tìm thấy media");
         }
-        if (mediaAsset.TopicId.HasValue)
+        if (mediaAsset.TopicId.HasValue || mediaAsset.AnswerId.HasValue)
         {
             return Result.Fail(ErrorType.Conflict, "Media đang được sử dụng", "Không thể xóa media đã gắn với nội dung.");
         }
@@ -146,6 +149,7 @@ public sealed class MediaStorageService : IMediaStorageService
         CloudResourceType resourceType,
         long maxBytes,
         Func<byte[], DetectedMedia?> detect,
+        bool canWaitForReview,
         CancellationToken cancellationToken)
     {
         if (file.Length <= 0 || file.Length > maxBytes)
@@ -192,7 +196,7 @@ public sealed class MediaStorageService : IMediaStorageService
             url = upload.Url;
             if (resourceType == CloudResourceType.Image)
             {
-                var check = await imageCheck.CheckAsync(upload, file, media.ContentTypes[0], canWaitForReview: true, cancellationToken);
+                var check = await imageCheck.CheckAsync(upload, file, media.ContentTypes[0], canWaitForReview, cancellationToken);
                 if (check.Outcome == ImageCheckOutcome.Refused)
                 {
                     await TryDeleteFromCloudAsync(url, cancellationToken);

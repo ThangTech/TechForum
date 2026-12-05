@@ -31,7 +31,7 @@ export const AnswerEditDialog = ({ answer, onClose, onUpdated }: {
   const editor = useRichTextEditor({
     value: answer.bodyHtml,
     onChange: setContent,
-    allowMedia: false,
+    mediaUsage: 'answer',
     characterLimit: 20_000,
     label: 'Nội dung câu trả lời',
   })
@@ -40,6 +40,7 @@ export const AnswerEditDialog = ({ answer, onClose, onUpdated }: {
     if (!isSaving) requestClose()
   }
   const save = async () => {
+    if (editor.isUploading) { setError('Ảnh đang tải lên, chờ xong rồi lưu nhé.'); return }
     if (!isDirty) { onClose(); return }
     if (!content?.trim() || editor.editor.isEmpty) { setError('Câu trả lời không được để trống.'); return }
     setIsSaving(true); setError(null)
@@ -58,7 +59,7 @@ export const AnswerEditDialog = ({ answer, onClose, onUpdated }: {
       </DialogContent>
       <DialogActions sx={{ p: 3, gap: 1.5 }}>
         <Button disabled={isSaving} onClick={closeIfIdle} variant="outlined">Hủy</Button>
-        <Button disabled={isSaving} loading={isSaving} onClick={() => void save()} variant="contained">{isSaving ? 'Đang lưu…' : 'Lưu thay đổi'}</Button>
+        <Button disabled={isSaving || editor.isUploading} loading={isSaving} onClick={() => void save()} variant="contained">{isSaving ? 'Đang lưu…' : 'Lưu thay đổi'}</Button>
       </DialogActions>
     </Dialog>
     {discardDialog}

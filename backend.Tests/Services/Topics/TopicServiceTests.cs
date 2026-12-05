@@ -1071,6 +1071,13 @@ public sealed class TopicServiceTests
                 item.UploaderId == uploaderId &&
                 (item.TopicId == null || item.TopicId == topicId)).ToList());
 
+        public Task<IReadOnlyList<MediaAsset>> GetOwnedImagesForAnswerAsync(
+            IReadOnlyCollection<string> urls, string uploaderId, Guid? answerId, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<MediaAsset>>([]);
+
+        public Task<IReadOnlyList<MediaAsset>> GetAttachedToAnswerAsync(Guid answerId, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<MediaAsset>>([]);
+
         public Task<IReadOnlyList<MediaAsset>> GetOrphansOlderThanAsync(
             DateTimeOffset threshold,
             int take,

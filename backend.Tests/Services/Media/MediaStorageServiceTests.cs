@@ -1,3 +1,4 @@
+using TechForum.Api.Enums;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.FileProviders;
@@ -31,7 +32,7 @@ public sealed class MediaStorageServiceTests : IDisposable
     [Fact]
     public async Task StoreImageAsync_WithValidPng_SendsItToCloudinaryUnderAGeneratedId()
     {
-        var result = await CreateService().StoreImageAsync(UserId, CreateFile(Png, "../../unsafe.exe", "image/png"), default);
+        var result = await CreateService().StoreImageAsync(UserId, CreateFile(Png, "../../unsafe.exe", "image/png"), ImageUsage.Topic, default);
 
         Assert.True(result.Succeeded);
         var upload = Assert.Single(cloud.Uploads);
@@ -47,7 +48,7 @@ public sealed class MediaStorageServiceTests : IDisposable
     [Fact]
     public async Task StoreImageAsync_KeepsOnlyTheAddressAndTheIdInTheDatabase()
     {
-        var result = await CreateService().StoreImageAsync(UserId, CreateFile(Png, "a.png", "image/png"), default);
+        var result = await CreateService().StoreImageAsync(UserId, CreateFile(Png, "a.png", "image/png"), ImageUsage.Topic, default);
 
         var asset = Assert.Single(repository.Items);
         Assert.Equal(result.Value!.Id, asset.Id);
@@ -77,7 +78,7 @@ public sealed class MediaStorageServiceTests : IDisposable
     {
         imageCheck.Result = new ImageCheckResult(ImageCheckOutcome.Refused, "Ảnh không phù hợp.", unavailable);
 
-        var result = await CreateService().StoreImageAsync(UserId, CreateFile(Png, "a.png", "image/png"), default);
+        var result = await CreateService().StoreImageAsync(UserId, CreateFile(Png, "a.png", "image/png"), ImageUsage.Topic, default);
 
         Assert.Equal(expected, result.Error);
         Assert.Equal("Ảnh không phù hợp.", result.Message);
@@ -90,7 +91,7 @@ public sealed class MediaStorageServiceTests : IDisposable
     {
         imageCheck.Result = ImageCheckResult.NeedsReview;
 
-        var result = await CreateService().StoreImageAsync(UserId, CreateFile(Png, "a.png", "image/png"), default);
+        var result = await CreateService().StoreImageAsync(UserId, CreateFile(Png, "a.png", "image/png"), ImageUsage.Topic, default);
 
         Assert.True(result.Succeeded);
         Assert.True(result.Value!.PendingReview);
@@ -112,7 +113,7 @@ public sealed class MediaStorageServiceTests : IDisposable
     {
         var service = CreateService();
 
-        await service.StoreImageAsync(UserId, CreateFile(Png, "a.png", "image/png"), default);
+        await service.StoreImageAsync(UserId, CreateFile(Png, "a.png", "image/png"), ImageUsage.Topic, default);
         await service.StoreVideoAsync(UserId, CreateFile(Mp4, "clip.mp4", "video/mp4"), default);
 
         Assert.Equal(TechForum.Api.Enums.MediaReviewStatus.Approved, repository.Items[0].ReviewStatus);
@@ -163,7 +164,7 @@ public sealed class MediaStorageServiceTests : IDisposable
     {
         var file = CreateFile("<script>alert(1)</script>"u8.ToArray(), "fake.png", contentType);
 
-        var result = await CreateService().StoreImageAsync(UserId, file, default);
+        var result = await CreateService().StoreImageAsync(UserId, file, ImageUsage.Topic, default);
 
         Assert.False(result.Succeeded);
         Assert.False((result.Error == ErrorType.Unavailable));
@@ -176,8 +177,8 @@ public sealed class MediaStorageServiceTests : IDisposable
     {
         var service = CreateService();
 
-        var tooBig = await service.StoreImageAsync(UserId, CreateFile([.. Png, .. new byte[2000]], "a.png", "image/png"), default);
-        var empty = await service.StoreImageAsync(UserId, CreateFile([], "a.png", "image/png"), default);
+        var tooBig = await service.StoreImageAsync(UserId, CreateFile([.. Png, .. new byte[2000]], "a.png", "image/png"), ImageUsage.Topic, default);
+        var empty = await service.StoreImageAsync(UserId, CreateFile([], "a.png", "image/png"), ImageUsage.Topic, default);
 
         Assert.False(tooBig.Succeeded);
         Assert.False(empty.Succeeded);
@@ -189,7 +190,7 @@ public sealed class MediaStorageServiceTests : IDisposable
     {
         cloud.IsConfigured = false;
 
-        var result = await CreateService().StoreImageAsync(UserId, CreateFile(Png, "a.png", "image/png"), default);
+        var result = await CreateService().StoreImageAsync(UserId, CreateFile(Png, "a.png", "image/png"), ImageUsage.Topic, default);
 
         Assert.True((result.Error == ErrorType.Unavailable));
         Assert.DoesNotContain("cloudinary", result.Message, StringComparison.OrdinalIgnoreCase);
@@ -201,7 +202,7 @@ public sealed class MediaStorageServiceTests : IDisposable
     {
         cloud.Fails = true;
 
-        var result = await CreateService().StoreImageAsync(UserId, CreateFile(Png, "a.png", "image/png"), default);
+        var result = await CreateService().StoreImageAsync(UserId, CreateFile(Png, "a.png", "image/png"), ImageUsage.Topic, default);
 
         Assert.True((result.Error == ErrorType.Unavailable));
         Assert.Empty(repository.Items);
@@ -212,7 +213,7 @@ public sealed class MediaStorageServiceTests : IDisposable
     {
         cloud.RejectWith = "File size too large. Got 10847345. Maximum is 10485760.";
 
-        var result = await CreateService().StoreImageAsync(UserId, CreateFile(Png, "a.png", "image/png"), default);
+        var result = await CreateService().StoreImageAsync(UserId, CreateFile(Png, "a.png", "image/png"), ImageUsage.Topic, default);
 
         Assert.False(result.Succeeded);
         // Tệp bị từ chối là lỗi 400 để thành viên sửa, không phải 503 để thử lại sau.
@@ -237,7 +238,7 @@ public sealed class MediaStorageServiceTests : IDisposable
     {
         cloud.AddressToReturn = "https://res.cloudinary.com/other-cloud/image/upload/v1/x/y.png";
 
-        var result = await CreateService().StoreImageAsync(UserId, CreateFile(Png, "a.png", "image/png"), default);
+        var result = await CreateService().StoreImageAsync(UserId, CreateFile(Png, "a.png", "image/png"), ImageUsage.Topic, default);
 
         Assert.True((result.Error == ErrorType.Unavailable));
         Assert.Empty(repository.Items);
@@ -249,7 +250,7 @@ public sealed class MediaStorageServiceTests : IDisposable
         repository.FailToAdd = true;
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            CreateService().StoreImageAsync(UserId, CreateFile(Png, "a.png", "image/png"), default));
+            CreateService().StoreImageAsync(UserId, CreateFile(Png, "a.png", "image/png"), ImageUsage.Topic, default));
 
         var deleted = Assert.Single(cloud.Deleted);
         Assert.Equal(cloud.Uploads[0].PublicId, deleted.PublicId);
@@ -261,7 +262,7 @@ public sealed class MediaStorageServiceTests : IDisposable
     public async Task DeleteUnusedAsync_WithOwnedOrphan_RemovesTheFileFromCloudinaryAndTheRecord()
     {
         var service = CreateService();
-        var upload = await service.StoreImageAsync(UserId, CreateFile(Png, "a.png", "image/png"), default);
+        var upload = await service.StoreImageAsync(UserId, CreateFile(Png, "a.png", "image/png"), ImageUsage.Topic, default);
 
         var result = await service.DeleteUnusedAsync(UserId, upload.Value!.Id, default);
 
@@ -274,7 +275,7 @@ public sealed class MediaStorageServiceTests : IDisposable
     public async Task DeleteUnusedAsync_WithADifferentOwner_DoesNotRevealOrDeleteMedia()
     {
         var service = CreateService();
-        var upload = await service.StoreImageAsync(UserId, CreateFile(Png, "a.png", "image/png"), default);
+        var upload = await service.StoreImageAsync(UserId, CreateFile(Png, "a.png", "image/png"), ImageUsage.Topic, default);
 
         var result = await service.DeleteUnusedAsync("member-b", upload.Value!.Id, default);
 
@@ -284,10 +285,38 @@ public sealed class MediaStorageServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task StoreImageAsync_ForAnAnswer_RefusesWhenTheMachineCannotCheckIt()
+    {
+        // Câu trả lời hiện ngay cho mọi người, nên ảnh không được chờ duyệt: máy quét lỗi thì báo thử lại sau.
+        imageCheck.Result = new ImageCheckResult(ImageCheckOutcome.Refused, "Chưa kiểm tra được ảnh lúc này.", IsUnavailable: true);
+
+        var result = await CreateService().StoreImageAsync(UserId, CreateFile(Png, "a.png", "image/png"), ImageUsage.Answer, default);
+
+        Assert.Equal(ErrorType.Unavailable, result.Error);
+        Assert.False(imageCheck.LastCanWaitForReview);
+        Assert.Empty(repository.Items);
+        Assert.Single(cloud.Deleted);
+    }
+
+    [Fact]
+    public async Task DeleteUnusedAsync_WithAnImageOfAnAnswer_RejectsDeletion()
+    {
+        var service = CreateService();
+        var upload = await service.StoreImageAsync(UserId, CreateFile(Png, "a.png", "image/png"), ImageUsage.Answer, default);
+        repository.Items[0].AnswerId = TestIds.Id(20);
+
+        var result = await service.DeleteUnusedAsync(UserId, upload.Value!.Id, default);
+
+        Assert.Equal(ErrorType.Conflict, result.Error);
+        Assert.Single(repository.Items);
+        Assert.Empty(cloud.Deleted);
+    }
+
+    [Fact]
     public async Task DeleteUnusedAsync_WithAttachedMedia_RejectsDeletion()
     {
         var service = CreateService();
-        var upload = await service.StoreImageAsync(UserId, CreateFile(Png, "a.png", "image/png"), default);
+        var upload = await service.StoreImageAsync(UserId, CreateFile(Png, "a.png", "image/png"), ImageUsage.Topic, default);
         repository.Items[0].TopicId = TestIds.Id(10);
 
         var result = await service.DeleteUnusedAsync(UserId, upload.Value!.Id, default);
@@ -301,7 +330,7 @@ public sealed class MediaStorageServiceTests : IDisposable
     public async Task DeleteUnusedAsync_WhenCloudinaryFails_KeepsTheRecordSoItCanBeTriedAgain()
     {
         var service = CreateService();
-        var upload = await service.StoreImageAsync(UserId, CreateFile(Png, "a.png", "image/png"), default);
+        var upload = await service.StoreImageAsync(UserId, CreateFile(Png, "a.png", "image/png"), ImageUsage.Topic, default);
         cloud.Fails = true;
 
         var result = await service.DeleteUnusedAsync(UserId, upload.Value!.Id, default);
@@ -338,9 +367,9 @@ public sealed class MediaStorageServiceTests : IDisposable
     public async Task CleanupOrphansAsync_DeletesOldOrphansOfBothKindsAndKeepsTheRestOfTheBatchWhenOneFails()
     {
         var service = CreateService();
-        var first = await service.StoreImageAsync(UserId, CreateFile(Png, "a.png", "image/png"), default);
+        var first = await service.StoreImageAsync(UserId, CreateFile(Png, "a.png", "image/png"), ImageUsage.Topic, default);
         var second = await service.StoreVideoAsync(UserId, CreateFile(Mp4, "b.mp4", "video/mp4"), default);
-        var third = await service.StoreImageAsync(UserId, CreateFile(Png, "c.png", "image/png"), default);
+        var third = await service.StoreImageAsync(UserId, CreateFile(Png, "c.png", "image/png"), ImageUsage.Topic, default);
         foreach (var item in repository.Items)
         {
             item.CreatedAtUtc = DateTimeOffset.UtcNow.AddHours(-48);
@@ -362,7 +391,7 @@ public sealed class MediaStorageServiceTests : IDisposable
     public async Task CleanupOrphansAsync_LeavesFilesThatAreNotOldEnough()
     {
         var service = CreateService();
-        await service.StoreImageAsync(UserId, CreateFile(Png, "a.png", "image/png"), default);
+        await service.StoreImageAsync(UserId, CreateFile(Png, "a.png", "image/png"), ImageUsage.Topic, default);
 
         var count = await service.CleanupOrphansAsync(default);
 
@@ -468,12 +497,19 @@ public sealed class MediaStorageServiceTests : IDisposable
                 item.UploaderId == uploaderId &&
                 (item.TopicId == null || item.TopicId == topicId)).ToList());
 
+        public Task<IReadOnlyList<MediaAsset>> GetOwnedImagesForAnswerAsync(
+            IReadOnlyCollection<string> urls, string uploaderId, Guid? answerId, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<MediaAsset>>([]);
+
+        public Task<IReadOnlyList<MediaAsset>> GetAttachedToAnswerAsync(Guid answerId, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<MediaAsset>>([]);
+
         public Task<IReadOnlyList<MediaAsset>> GetOrphansOlderThanAsync(
             DateTimeOffset threshold,
             int take,
             CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<MediaAsset>>(Items
-                .Where(item => item.TopicId == null && item.CreatedAtUtc < threshold)
+                .Where(item => item.TopicId == null && item.AnswerId == null && item.CreatedAtUtc < threshold)
                 .Take(take)
                 .ToList());
 

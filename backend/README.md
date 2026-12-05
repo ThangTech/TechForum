@@ -273,7 +273,9 @@ nguyên tệp vì còn khôi phục được.
 
 ### Endpoint
 
-- `POST /api/media/images`: multipart field `file`, hỗ trợ PNG/JPEG/GIF/WebP, tối đa 5 MB.
+- `POST /api/media/images`: multipart field `file`, hỗ trợ PNG/JPEG/GIF/WebP, tối đa 5 MB. Query `usage=answer`
+  khi ảnh dùng cho câu trả lời: máy quét không trả lời được thì ảnh bị từ chối (503, "thử lại sau") thay vì chờ
+  duyệt, vì câu trả lời hiện ngay cho mọi người. Mặc định `usage=topic`; giá trị khác trả 400.
 - `POST /api/media/videos`: multipart field `file`, hỗ trợ MP4/WebM, tối đa 20 MB và 2 phút
   (`Media:MaxVideoBytes`, `Media:MaxVideoSeconds`). Thời lượng do Cloudinary đọc sau khi tải lên; video dài hơn bị
   xóa ngay và trả 400.
@@ -285,6 +287,11 @@ có bản ghi chủ sở hữu trong `MediaAssets`. Contract trả về:
 Với tệp cũ lưu trên đĩa (`/media/...`) `link` là địa chỉ tuyệt đối của API còn `path` là
 đường dẫn nội bộ. Địa chỉ phải được gửi nguyên trong `bodyHtml` khi tạo nội dung.
 
+- Ảnh trong câu trả lời: API tìm địa chỉ ảnh trong `bodyHtml` (không cần gửi id). Mỗi ảnh phải là ảnh của chính người
+  viết, đã quét xong (`Approved`), chưa thuộc bài hay câu trả lời khác; khi sửa thì được giữ ảnh của chính câu trả lời
+  đó. Tối đa 20 ảnh một câu trả lời, tài khoản mới tối đa 5 (như bài viết); không có video. Ảnh được gắn qua cột
+  `MediaAssets.AnswerId`; ảnh bị xóa khỏi câu trả lời khi sửa thì tách ra và được dọn như tệp mồ côi. Câu trả lời chỉ
+  có ảnh, không có chữ, vẫn hợp lệ.
 - `DELETE /api/media/{id}`: chỉ chủ sở hữu được xóa media chưa gắn vào nội dung; xóa cả tệp
   trên Cloudinary. 404 nếu không tồn tại/không thuộc tài khoản, 409 nếu đã được sử dụng, 503
   nếu Cloudinary không xóa được lúc này (bản ghi được giữ để thử lại).

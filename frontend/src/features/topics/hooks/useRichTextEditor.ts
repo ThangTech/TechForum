@@ -11,7 +11,7 @@ import type { UploadedMedia } from '../../../shared/types/media'
 import { uploadEditorMedia } from '../api/editorMedia'
 import {
   checkMediaFile, describeTooLongVideo, getMediaKind, MAX_CONTENT_CHARACTERS, MAX_VIDEO_SECONDS, normalizeLinkUrl, readVideoSeconds,
-  type EditorMediaKind,
+  type EditorMediaKind, type EditorMediaUsage,
 } from '../utils/editorMedia'
 import { Video } from '../utils/editorVideo'
 import { addPlaceholderMeta, findPlaceholder, UploadPlaceholder } from '../utils/uploadPlaceholder'
@@ -21,8 +21,8 @@ export type BlockFormat = 'paragraph' | 'h2' | 'h3' | 'h4' | 'codeBlock'
 interface RichTextEditorOptions {
   value: string
   onChange: (value: string) => void
-  // Bài viết có ảnh/video; câu trả lời thì không (allowMedia = false).
-  allowMedia?: boolean
+  // Bài viết chèn được ảnh và video; câu trả lời chỉ chèn ảnh.
+  mediaUsage?: EditorMediaUsage
   initialMedia?: UploadedMedia[]
   onMediaChange?: (media: UploadedMedia[]) => void
   onUploadStateChange?: (isUploading: boolean) => void
@@ -115,7 +115,7 @@ const readEditorState = (current: Editor | null) => {
 export const useRichTextEditor = ({
   value,
   onChange,
-  allowMedia = true,
+  mediaUsage = 'topic',
   initialMedia = noMedia,
   onMediaChange,
   onUploadStateChange,
@@ -131,6 +131,7 @@ export const useRichTextEditor = ({
   const [htmlDraft, setHtmlDraft] = useState<string | null>(null)
   // Link đang chèn/sửa trong hộp thoại; null là hộp thoại đóng.
   const [linkDraft, setLinkDraft] = useState<LinkDraft | null>(null)
+  const allowVideo = mediaUsage === 'topic'
 
   useEffect(() => {
     onUploadStateChange?.(pendingUploadCount > 0)
@@ -171,7 +172,9 @@ export const useRichTextEditor = ({
         // Nhãn cho trình đọc màn hình: chỉ lấy chữ của chính mục này, không lấy các mục con.
         a11y: { checkboxLabel: (node, checked) => `${checked ? 'Đã xong' : 'Chưa xong'}: ${node.firstChild?.textContent || 'mục trống'}` },
       }),
-      ...(allowMedia ? [Image, Video, UploadPlaceholder] : []),
+      Image,
+      ...(allowVideo ? [Video] : []),
+      UploadPlaceholder,
       CharacterCount.configure({ limit: characterLimit }),
       Placeholder.configure({ placeholder }),
     ],
@@ -184,8 +187,8 @@ export const useRichTextEditor = ({
         'aria-multiline': 'true',
       },
       // Kéo thả hoặc dán ảnh/video vào bài thì tải lên luôn, như bấm nút chèn.
-      handleDrop: (_view, event) => allowMedia && uploadDroppedFiles(event.dataTransfer?.files, uploadFileRef.current),
-      handlePaste: (_view, event) => allowMedia && uploadDroppedFiles(event.clipboardData?.files, uploadFileRef.current),
+      handleDrop: (_view, event) => uploadDroppedFiles(event.dataTransfer?.files, uploadFileRef.current),
+      handlePaste: (_view, event) => uploadDroppedFiles(event.clipboardData?.files, uploadFileRef.current),
     },
     onUpdate: ({ editor: current }) => reportChangeRef.current(current.isEmpty ? '' : current.getHTML()),
   })
@@ -218,7 +221,7 @@ export const useRichTextEditor = ({
     const previewUrl = URL.createObjectURL(file)
     editor.view.dispatch(editor.state.tr.setMeta(...addPlaceholderMeta({ add: { id, pos: editor.state.selection.to, previewUrl, kind } })))
     try {
-      const media = await uploadEditorMedia(kind, file)
+      const media = await uploadEditorMedia(kind, file, mediaUsage)
       uploadedMedia.set(media.link, media)
       const pos = findPlaceholder(editor.state, id) ?? editor.state.selection.to
       const node = kind === 'image' ? { type: 'image', attrs: { src: media.link, alt: '' } } : { type: 'video', attrs: { src: media.link } }
@@ -235,14 +238,15 @@ export const useRichTextEditor = ({
       URL.revokeObjectURL(previewUrl)
       setPendingUploadCount((current) => Math.max(0, current - 1))
     }
-  }, [editor, uploadedMedia])
+  }, [editor, mediaUsage, uploadedMedia])
 
   useEffect(() => {
     uploadFileRef.current = (file) => {
       const kind = getMediaKind(file)
-      if (kind) void uploadFile(kind, file)
+      if (kind === 'video' && !allowVideo) setUploadError('Câu trả lời chỉ chèn được ảnh. Video hãy đăng trong bài viết.')
+      else if (kind) void uploadFile(kind, file)
     }
-  }, [uploadFile])
+  }, [allowVideo, uploadFile])
 
   const setBlockFormat = (format: BlockFormat) => {
     const chain = editor.chain().focus()

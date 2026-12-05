@@ -1,3 +1,4 @@
+using TechForum.Api.Enums;
 using TechForum.Api.Dtos;
 namespace TechForum.Api.Services;
 
@@ -6,6 +7,7 @@ public interface IMediaStorageService
     Task<Result<MediaUploadDto>> StoreImageAsync(
         string uploaderId,
         IFormFile file,
+        ImageUsage usage,
         CancellationToken cancellationToken);
 
     Task<Result<MediaUploadDto>> StoreVideoAsync(

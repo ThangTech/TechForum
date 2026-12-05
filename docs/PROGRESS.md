@@ -210,6 +210,9 @@ kiểm chứng cũ bên dưới được giữ để tra cứu lịch sử.
   Khối code đổi màu theo giao diện sáng/tối; `RichHtml` giữ nguyên object HTML để màu code không bị mất khi vẽ lại.
 - [x] Trang đọc bài có cột phải: thẻ tác giả, mục lục, bài liên quan (API trả thêm lượt xem và điểm, 5 bài).
   Cuối bài là danh sách gọn "Có thể bạn quan tâm" có nút Xem thêm. Bỏ dòng mẹo khó hiểu ở ô trả lời.
+- [x] Câu trả lời chèn được ảnh (nút, dán, kéo thả), không có video. Ảnh phải quét xong mới chèn (không chờ duyệt),
+  gắn với câu trả lời qua `MediaAssets.AnswerId` (migration `AddAnswerImages`). Tài khoản mới tối đa 5 ảnh, mọi tài
+  khoản tối đa 20 ảnh một câu trả lời; giới hạn 100 tệp mỗi ngày dùng chung với bài viết.
 - [x] Thành viên có thể tạo bản nháp hoặc xuất bản bài viết/câu hỏi qua API;
   backend tự lấy tác giả từ phiên, kiểm tra chuyên mục/thẻ và làm sạch HTML.
 - [x] Sanitizer chỉ cho phép media từ URL nội bộ `/media/images` và

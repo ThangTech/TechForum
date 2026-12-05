@@ -613,6 +613,9 @@ namespace TechForum.Api.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<Guid?>("AnswerId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<int>("AutoReviewAttempts")
                         .HasColumnType("int");
 
@@ -660,6 +663,8 @@ namespace TechForum.Api.Data.Migrations
                         .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AnswerId");
 
                     b.HasIndex("PublicUrl")
                         .IsUnique();
@@ -1175,6 +1180,11 @@ namespace TechForum.Api.Data.Migrations
 
             modelBuilder.Entity("TechForum.Api.Models.MediaAsset", b =>
                 {
+                    b.HasOne("TechForum.Api.Models.Answer", "Answer")
+                        .WithMany()
+                        .HasForeignKey("AnswerId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("TechForum.Api.Models.Topic", "Topic")
                         .WithMany("MediaAssets")
                         .HasForeignKey("TopicId")
@@ -1185,6 +1195,8 @@ namespace TechForum.Api.Data.Migrations
                         .HasForeignKey("UploaderId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Answer");
 
                     b.Navigation("Topic");
 

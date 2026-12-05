@@ -32,7 +32,7 @@ export const AnswerForm = ({ parentAnswer, topicId, onCreated, onCancel }: Answe
   const editor = useRichTextEditor({
     value: '',
     onChange: setContent,
-    allowMedia: false,
+    mediaUsage: 'answer',
     characterLimit: 20_000,
     label,
     placeholder: parentAnswer ? 'Viết phản hồi rõ ràng và tôn trọng cộng đồng…' : 'Chia sẻ câu trả lời rõ ràng và tôn trọng cộng đồng…',
@@ -41,6 +41,10 @@ export const AnswerForm = ({ parentAnswer, topicId, onCreated, onCancel }: Answe
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (isSubmitting) return
+    if (editor.isUploading) {
+      setError('Ảnh đang tải lên, chờ xong rồi gửi nhé.')
+      return
+    }
 
     if (!content.trim() || editor.editor.isEmpty) {
       setError('Bạn chưa nhập nội dung trả lời.')
@@ -76,7 +80,7 @@ export const AnswerForm = ({ parentAnswer, topicId, onCreated, onCancel }: Answe
       <Stack direction="row" sx={{ mt: 1.5, justifyContent: 'flex-end' }}>
         <Stack direction="row" spacing={1}>
           {onCancel && <Button disabled={isSubmitting} onClick={onCancel} type="button" variant="text">Hủy</Button>}
-          <Button disabled={isSubmitting} loading={isSubmitting} type="submit" variant="contained">{parentAnswer ? 'Gửi phản hồi' : 'Gửi câu trả lời'}</Button>
+          <Button disabled={isSubmitting || editor.isUploading} loading={isSubmitting} type="submit" variant="contained">{parentAnswer ? 'Gửi phản hồi' : 'Gửi câu trả lời'}</Button>
         </Stack>
       </Stack>
       <ProfanityNotice labels={answerLabels} result={contentCheck.result} />

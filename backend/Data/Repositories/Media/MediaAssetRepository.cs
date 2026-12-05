@@ -38,7 +38,8 @@ public sealed class MediaAssetRepository : IMediaAssetRepository
             .Where(item =>
                 ids.Contains(item.Id) &&
                 item.UploaderId == uploaderId &&
-                item.TopicId == null)
+                item.TopicId == null &&
+                item.AnswerId == null)
             .ToListAsync(cancellationToken);
     }
 
@@ -52,7 +53,32 @@ public sealed class MediaAssetRepository : IMediaAssetRepository
             .Where(item =>
                 ids.Contains(item.Id) &&
                 item.UploaderId == uploaderId &&
+                item.AnswerId == null &&
                 (item.TopicId == null || item.TopicId == topicId))
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<MediaAsset>> GetOwnedImagesForAnswerAsync(
+        IReadOnlyCollection<string> urls,
+        string uploaderId,
+        Guid? answerId,
+        CancellationToken cancellationToken)
+    {
+        return await dbContext.MediaAssets
+            .Where(item =>
+                urls.Contains(item.PublicUrl) &&
+                item.UploaderId == uploaderId &&
+                item.TopicId == null &&
+                (item.AnswerId == null || item.AnswerId == answerId) &&
+                item.ContentType.StartsWith("image/") &&
+                item.ReviewStatus == MediaReviewStatus.Approved)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<MediaAsset>> GetAttachedToAnswerAsync(Guid answerId, CancellationToken cancellationToken)
+    {
+        return await dbContext.MediaAssets
+            .Where(item => item.AnswerId == answerId)
             .ToListAsync(cancellationToken);
     }
 
@@ -71,7 +97,7 @@ public sealed class MediaAssetRepository : IMediaAssetRepository
     {
         return await dbContext.MediaAssets
             // Ảnh bản nháp còn dùng thì không phải tệp mồ côi: thành viên có thể quay lại bản nháp.
-            .Where(item => item.TopicId == null && item.CreatedAtUtc < threshold &&
+            .Where(item => item.TopicId == null && item.AnswerId == null && item.CreatedAtUtc < threshold &&
                 !dbContext.Drafts.Any(draft => draft.MediaIds.Contains(item.Id)))
             .OrderBy(item => item.CreatedAtUtc)
             .Take(take)

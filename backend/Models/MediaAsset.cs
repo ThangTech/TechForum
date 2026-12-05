@@ -14,6 +14,9 @@ public sealed class MediaAsset
     public DateTimeOffset CreatedAtUtc { get; set; }
     public Guid? TopicId { get; set; }
     public Topic? Topic { get; set; }
+    // Ảnh chèn trong câu trả lời. Một tệp chỉ thuộc một nơi: hoặc bài (TopicId) hoặc câu trả lời (AnswerId).
+    public Guid? AnswerId { get; set; }
+    public Answer? Answer { get; set; }
 
     // Video mới chờ duyệt: người khác chỉ thấy khung "đang được kiểm duyệt" cho tới khi được duyệt.
     public MediaReviewStatus ReviewStatus { get; set; }
