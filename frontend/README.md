@@ -210,6 +210,10 @@ này, Mọi thời đại; `?range=`, mặc định Tuần này). Thẻ bài ở
 đầu**: nút ▲▼, thẻ bài và câu trả lời hiện dấu `•` thay cho số (rê chuột để đọc lý do); phiếu của chính bạn vẫn hiện.
 Trang `/starred` cũ chuyển thẳng sang `/saved` ("Đã lưu").
 
+Menu **Viết** ở header có Viết bài, Đặt câu hỏi và **Bản nháp**. Bản nháp mở `/my-topics?status=draft`: trang
+"Nội dung của tôi" có tab Tất cả / Đã đăng / Chờ duyệt / Bản nháp, tab nằm trong địa chỉ (`?status=`) và giữ nguyên
+ô tìm kiếm, loại bài đang lọc.
+
 Bài mới có video chờ duyệt (`status: 'pending'`) chưa hiện cho ai ngoài tác giả: "Nội dung của tôi" ghi "Chờ duyệt
 video", trang bài có dòng báo và ẩn thanh hành động, phần thảo luận, "Có thể bạn quan tâm". Video thêm vào bài đã đăng thì người
 khác chưa thấy cho tới khi được duyệt (API đã bỏ khỏi nội dung), tác giả vẫn thấy kèm dòng báo. Vì tác giả nhận nội

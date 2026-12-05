@@ -221,6 +221,12 @@ public sealed class TopicRepository : ITopicRepository
             topics = topics.Where(topic => topic.Type == query.Type.Value);
         }
 
+        var status = TopicStatusNames.FromApi(query.Status);
+        if (status.HasValue)
+        {
+            topics = topics.Where(topic => topic.Status == status.Value);
+        }
+
         if (query.CategoryId.HasValue)
         {
             topics = topics.Where(topic => topic.CategoryId == query.CategoryId.Value);

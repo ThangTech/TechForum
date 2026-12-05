@@ -327,6 +327,8 @@ gắn không còn được xóa bằng endpoint media riêng.
 
 ### Quản lý nội dung của thành viên
 
+- `GET /api/topics/mine`: danh sách nội dung của chính tài khoản, lọc theo `keyword`, `type` và `status`
+  (`draft`, `published`, `pending`; giá trị khác trả 400). Không có `status` là lấy tất cả.
 - `GET /api/topics/mine/{id}`: lấy nội dung chưa xóa của chính tài khoản để sửa.
 - `PUT /api/topics/{id}`: cập nhật metadata, HTML, thẻ, media và trạng thái
   nháp/xuất bản; slug giữ ổn định.

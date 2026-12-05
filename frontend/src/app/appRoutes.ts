@@ -8,6 +8,7 @@ export const appRoutes = {
   discussions: '/discussions',
   write: '/write',
   myTopics: '/my-topics',
+  myDrafts: '/my-topics?status=draft',
   saved: '/saved',
   account: '/account',
   notifications: '/notifications',

@@ -14,16 +14,19 @@ const PenIcon = () => (
 export const WriteMenu = () => {
   const navigate = useNavigate()
   const { user } = useAuth()
-  const write = (type: 'article' | 'question') => {
+  // Khách được mời đăng nhập trước, rồi mới tới trang viết hoặc bản nháp.
+  const open = (path: string) => {
     if (!user) {
       openAuthDialog()
       return
     }
-    navigate(`${appRoutes.write}?type=${type}`)
+    navigate(path)
   }
   const items: ActionMenuItem[] = [
-    { id: 'article', label: 'Viết bài', onClick: () => write('article') },
-    { id: 'question', label: 'Đặt câu hỏi', onClick: () => write('question') },
+    { id: 'article', label: 'Viết bài', onClick: () => open(`${appRoutes.write}?type=article`) },
+    { id: 'question', label: 'Đặt câu hỏi', onClick: () => open(`${appRoutes.write}?type=question`) },
+    { type: 'divider' },
+    { id: 'drafts', label: 'Bản nháp', onClick: () => open(appRoutes.myDrafts) },
   ]
 
   return (

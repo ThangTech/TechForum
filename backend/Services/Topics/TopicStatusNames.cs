@@ -11,4 +11,13 @@ public static class TopicStatusNames
         TopicStatus.AwaitingReview => "pending",
         _ => "draft"
     };
+
+    // Ngược lại của ToApi; null khi không lọc theo trạng thái.
+    public static TopicStatus? FromApi(string? status) => status switch
+    {
+        "published" => TopicStatus.Published,
+        "pending" => TopicStatus.AwaitingReview,
+        "draft" => TopicStatus.Draft,
+        _ => null
+    };
 }

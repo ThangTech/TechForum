@@ -213,6 +213,8 @@ kiểm chứng cũ bên dưới được giữ để tra cứu lịch sử.
 - [x] Câu trả lời chèn được ảnh (nút, dán, kéo thả), không có video. Ảnh phải quét xong mới chèn (không chờ duyệt),
   gắn với câu trả lời qua `MediaAssets.AnswerId` (migration `AddAnswerImages`). Tài khoản mới tối đa 5 ảnh, mọi tài
   khoản tối đa 20 ảnh một câu trả lời; giới hạn 100 tệp mỗi ngày dùng chung với bài viết.
+- [x] Menu Viết có thêm mục Bản nháp. "Nội dung của tôi" có tab Tất cả / Đã đăng / Chờ duyệt / Bản nháp
+  (`GET /api/topics/mine?status=draft|published|pending`).
 - [x] Thành viên có thể tạo bản nháp hoặc xuất bản bài viết/câu hỏi qua API;
   backend tự lấy tác giả từ phiên, kiểm tra chuyên mục/thẻ và làm sạch HTML.
 - [x] Sanitizer chỉ cho phép media từ URL nội bộ `/media/images` và

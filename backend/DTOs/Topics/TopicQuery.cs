@@ -29,6 +29,10 @@ public sealed class TopicQuery : PageQuery, IValidatableObject
     [RegularExpression("^(unanswered|unsolved|solved)$", ErrorMessage = "Trạng thái câu hỏi không hợp lệ.")]
     public string? QuestionStatus { get; init; }
 
+    // Chỉ dùng ở danh sách bài của tôi (tab Bản nháp, Đã đăng, Chờ duyệt); danh sách công khai chỉ có bài đã đăng.
+    [RegularExpression("^(draft|published|pending)$", ErrorMessage = "Trạng thái bài chỉ hỗ trợ 'draft', 'published' hoặc 'pending'.")]
+    public string? Status { get; init; }
+
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         if (CategoryId == Guid.Empty)

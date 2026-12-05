@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createTopic, getMyTopic } from '../../../../features/topics/api/topics'
+import { createTopic, getMyTopic, getMyTopics } from '../../../../features/topics/api/topics'
 
 const jsonResponse = (value: unknown, status = 200) => new Response(JSON.stringify(value), {
   status,
@@ -38,5 +38,15 @@ describe('own topic', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(ownTopic('archived'))))
 
     await expect(getMyTopic('00000000-0000-0000-0000-000000000010')).rejects.toMatchObject({ status: 500 })
+  })
+
+  // Tab "Bản nháp" của trang Nội dung của tôi gửi trạng thái cho API.
+  it('asks only for drafts when the drafts tab is open', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ items: [], page: 1, pageSize: 10, totalItems: 0, totalPages: 0 }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await getMyTopics({ page: 1, pageSize: 10, status: 'draft' })
+
+    expect(String(fetchMock.mock.calls[0][0])).toContain('/api/topics/mine?page=1&pageSize=10&status=draft')
   })
 })

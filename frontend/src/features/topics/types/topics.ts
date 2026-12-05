@@ -62,6 +62,9 @@ export interface TopicPage {
   totalPages: number
 }
 
+// Trạng thái bài của chính mình: bản nháp, đã đăng, hoặc chờ ảnh/video được duyệt.
+export type OwnTopicStatus = 'draft' | 'published' | 'pending'
+
 export interface TopicFilters {
   page?: number
   pageSize?: number
@@ -73,6 +76,8 @@ export interface TopicFilters {
   // For sort=top.
   range?: TopicRange
   questionStatus?: QuestionStatus
+  // Chỉ dùng cho danh sách bài của tôi.
+  status?: OwnTopicStatus
 }
 
 export interface CreateTopicInput {
@@ -94,7 +99,7 @@ export interface OwnTopic {
   bodyHtml: string
   type: TopicType
   // pending: đã bấm đăng, chờ ảnh hoặc video được duyệt rồi mới hiện cho mọi người.
-  status: 'draft' | 'published' | 'pending'
+  status: OwnTopicStatus
   category: TopicCategory
   tags: TopicTag[]
   media: TopicMedia[]
@@ -108,7 +113,7 @@ export interface OwnTopicSummary {
   summary: string
   type: TopicType
   // pending: đã bấm đăng, chờ ảnh hoặc video được duyệt rồi mới hiện cho mọi người.
-  status: 'draft' | 'published' | 'pending'
+  status: OwnTopicStatus
   category: TopicCategory
   tags: TopicTag[]
   createdAtUtc: string

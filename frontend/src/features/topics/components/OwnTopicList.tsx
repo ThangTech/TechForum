@@ -13,6 +13,7 @@ import { TopicTypeBadge } from './TopicTypeBadge'
 
 interface OwnTopicListProps {
   data: OwnTopicPage
+  emptyText?: string
   onDelete: (id: string) => void
   onPageChange: (page: number) => void
 }
@@ -23,11 +24,11 @@ const formatDate = (value: string) => new Intl.DateTimeFormat('vi-VN', {
 
 const titleSx = { display: 'block', mt: 1.5, color: 'var(--color-heading)', fontSize: '1.125rem', fontWeight: 700 } as const
 
-export const OwnTopicList = ({ data, onDelete, onPageChange }: OwnTopicListProps) => {
+export const OwnTopicList = ({ data, emptyText = 'Bạn chưa có nội dung phù hợp với bộ lọc.', onDelete, onPageChange }: OwnTopicListProps) => {
   if (data.items.length === 0) {
     return (
       <Panel sx={{ p: 5, textAlign: 'center' }}>
-        <Typography color="text.secondary" variant="body2">Bạn chưa có nội dung phù hợp với bộ lọc.</Typography>
+        <Typography color="text.secondary" variant="body2">{emptyText}</Typography>
         <Button component={Link} sx={{ mt: 2 }} to={appRoutes.write} variant="contained">Viết nội dung đầu tiên</Button>
       </Panel>
     )

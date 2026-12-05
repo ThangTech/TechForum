@@ -61,6 +61,29 @@ public sealed class QueryValidationTests
         Assert.Equal(valid, IsValid(new MyReportQuery { Status = status }));
     }
 
+    [Theory]
+    [InlineData(null, true)]
+    [InlineData("draft", true)]
+    [InlineData("published", true)]
+    [InlineData("pending", true)]
+    [InlineData("deleted", false)]
+    [InlineData("Draft", false)]
+    public void TopicQuery_ChecksTheStatusOfOwnPosts(string? status, bool valid)
+    {
+        Assert.Equal(valid, IsValid(new TopicQuery { Status = status }));
+    }
+
+    [Theory]
+    [InlineData("draft", TechForum.Api.Enums.TopicStatus.Draft)]
+    [InlineData("published", TechForum.Api.Enums.TopicStatus.Published)]
+    [InlineData("pending", TechForum.Api.Enums.TopicStatus.AwaitingReview)]
+    public void TopicStatusNames_ReadsBackWhatTheApiWrites(string name, TechForum.Api.Enums.TopicStatus status)
+    {
+        Assert.Equal(status, TechForum.Api.Services.TopicStatusNames.FromApi(name));
+        Assert.Equal(name, TechForum.Api.Services.TopicStatusNames.ToApi(status));
+        Assert.Null(TechForum.Api.Services.TopicStatusNames.FromApi(null));
+    }
+
     [Fact]
     public void QuestionHighlightQuery_ChecksThePeriodAndTheLimit()
     {

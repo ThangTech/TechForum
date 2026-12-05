@@ -3,20 +3,24 @@ import { useListParams } from '../../../shared/hooks/useListParams'
 import { getErrorMessage } from '../../../shared/query/errorMessage'
 import { isInitialLoading } from '../../../shared/query/status'
 import { readChoice } from '../../../shared/utils/searchParams'
+import type { OwnTopicStatus } from '../types/topics'
 import { useDeleteTopic, useMyTopics } from './topics'
 
 const PAGE_SIZE = 10
 
-// The page "my content": the own posts with a search and a type filter, and deleting one after a confirmation.
+// The page "my content": the own posts with tabs by status, a search and a type filter, and deleting one after a
+// confirmation. The status is in the address (?status=draft), so the "Bản nháp" item of the write menu opens that tab.
 export const useMyTopicsPage = () => {
   const list = useListParams()
   const keyword = list.read('keyword')
   const type = readChoice(list.params.get('type'), ['article', 'question'] as const) || undefined
+  const status = readChoice<OwnTopicStatus>(list.params.get('status'), ['draft', 'published', 'pending']) || undefined
   const topicsQuery = useMyTopics({
     page: list.page,
     pageSize: PAGE_SIZE,
     keyword: keyword || undefined,
     type: type === 'article' ? 'Article' : type === 'question' ? 'Question' : undefined,
+    status,
   })
   const deleteMutation = useDeleteTopic()
   const [deleteError, setDeleteError] = useState<string | null>(null)
@@ -38,8 +42,9 @@ export const useMyTopicsPage = () => {
   }
 
   return {
-    filters: { keyword, type },
+    filters: { keyword, type, status },
     applyFilters,
+    changeStatus: (next: OwnTopicStatus | undefined) => list.change({ status: next ?? '' }),
     changePage: list.changePage,
     data: topicsQuery.data ?? null,
     isLoading: isInitialLoading(topicsQuery),
