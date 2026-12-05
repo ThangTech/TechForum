@@ -59,7 +59,9 @@ public sealed class RelatedTopicRepository : IRelatedTopicRepository
                 item.Topic.Author.DisplayName,
                 item.Topic.PublishedAtUtc!.Value,
                 item.SharedTagCount,
-                item.IsSameCategory))
+                item.IsSameCategory,
+                item.Topic.ViewCount,
+                item.Topic.Score))
             .ToListAsync(cancellationToken);
     }
 

@@ -208,6 +208,8 @@ kiểm chứng cũ bên dưới được giữ để tra cứu lịch sử.
 - [x] Trình soạn thảo có tô sáng, danh sách có ô tích, thụt lề, hoàn tác/làm lại, chọn ngôn ngữ khối code và hộp
   thoại chèn link. Sanitizer nhận thêm `mark`, `div`, `data-type`, `data-checked` nhưng không nhận `input`/`label`.
   Khối code đổi màu theo giao diện sáng/tối; `RichHtml` giữ nguyên object HTML để màu code không bị mất khi vẽ lại.
+- [x] Trang đọc bài có cột phải: thẻ tác giả, mục lục, bài liên quan (API trả thêm lượt xem và điểm, 5 bài).
+  Cuối bài là danh sách gọn "Có thể bạn quan tâm" có nút Xem thêm. Bỏ dòng mẹo khó hiểu ở ô trả lời.
 - [x] Thành viên có thể tạo bản nháp hoặc xuất bản bài viết/câu hỏi qua API;
   backend tự lấy tác giả từ phiên, kiểm tra chuyên mục/thẻ và làm sạch HTML.
 - [x] Sanitizer chỉ cho phép media từ URL nội bộ `/media/images` và

@@ -14,4 +14,6 @@ public sealed record RelatedTopicData(
     string AuthorDisplayName,
     DateTimeOffset PublishedAtUtc,
     int SharedTagCount,
-    bool IsSameCategory);
+    bool IsSameCategory,
+    int ViewCount,
+    int Score);

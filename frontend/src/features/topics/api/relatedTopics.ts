@@ -18,11 +18,14 @@ const isRelatedTopic = (value: unknown): value is RelatedTopic =>
   typeof value.author.displayName === 'string' &&
   typeof value.publishedAtUtc === 'string' &&
   Number.isInteger(value.sharedTagCount) && Number(value.sharedTagCount) >= 0 &&
-  typeof value.isSameCategory === 'boolean'
+  typeof value.isSameCategory === 'boolean' &&
+  Number.isInteger(value.viewCount) && Number(value.viewCount) >= 0 &&
+  Number.isInteger(value.score) &&
+  typeof value.scoreHidden === 'boolean'
 
 export const getRelatedTopics = async (topicId: string, signal?: AbortSignal): Promise<RelatedTopic[]> => {
   const data: unknown = await apiRequest(`/api/topics/${topicId}/related`, { signal })
-  if (!Array.isArray(data) || data.length > 4 || !data.every(isRelatedTopic)) {
+  if (!Array.isArray(data) || data.length > 5 || !data.every(isRelatedTopic)) {
     throw new ApiError(500, 'Danh sách nội dung liên quan từ API không đúng định dạng.')
   }
 

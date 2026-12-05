@@ -9,4 +9,8 @@ public sealed record RelatedTopicDto(
     TopicAuthorDto Author,
     DateTimeOffset PublishedAtUtc,
     int SharedTagCount,
-    bool IsSameCategory);
+    bool IsSameCategory,
+    int ViewCount,
+    // Điểm bình chọn; 0 và ScoreHidden = true trong vài giờ đầu sau khi đăng, như ở danh sách bài.
+    int Score,
+    bool ScoreHidden);

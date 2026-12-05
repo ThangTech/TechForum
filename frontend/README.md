@@ -9,11 +9,14 @@ Giao diện React + TypeScript + Vite cho TechForum.
   Theo dõi tác giả từ hồ sơ công khai để nhận bài trong bảng tin cá nhân.
   Khách được dẫn đăng nhập và quay lại đúng bảng tin; tài khoản chưa theo dõi
   ai có hướng dẫn riêng. Trang `/discussions` giữ thứ tự trao đổi gần nhất.
-- Trang đọc tự tạo mục lục từ H2/H3: sidebar trên desktop, danh sách thu gọn
+- Trang đọc có cột phải trên màn rộng (từ 1100px): thẻ tác giả (`AuthorCard`, số bài, lượt thích, người theo
+  dõi, nút theo dõi), rồi mục lục và **Bài liên quan** (5 bài, lượt xem và điểm) bám theo khi cuộn. Màn hẹp thì
+  ẩn cột phải. Mục lục tự tạo từ H2/H3: trong cột phải trên desktop (thu gọn được), danh sách gập ở đầu bài
   trên mobile; đề mục trùng tên vẫn có ID riêng. Liên kết đề mục hoạt động khi
   tải trang trực tiếp, không ảnh hưởng liên kết `#answer-{id}`.
   Hiện thời gian đọc ước tính (220 từ/phút, thêm 12 giây/ảnh) và ngày cập nhật.
-- Cuối trang có **Đọc tiếp** từ API công khai; có trạng thái tải/rỗng/lỗi/thử lại.
+- Cuối trang có **Có thể bạn quan tâm** (`RecommendedTopics`): danh sách gọn các bài nổi bật, mỗi bài hai dòng
+  (tiêu đề; tác giả, thời gian tương đối, lượt xem, điểm, phản hồi, thẻ), nút **Xem thêm** tải thêm 10 bài.
   Khung vuông/bo nhẹ, tiêu đề và danh sách trong bài có định dạng đọc rõ ràng.
 - Câu trả lời có bình chọn ▲▼, nhãn đã chỉnh sửa và lựa chọn **Cũ nhất trước /
   Điểm cao nhất**. Không tự bình chọn; khách dùng hộp thoại đăng nhập chung.
@@ -205,7 +208,7 @@ này, Mọi thời đại; `?range=`, mặc định Tuần này). Thẻ bài ở
 Trang `/starred` cũ chuyển thẳng sang `/saved` ("Đã lưu").
 
 Bài mới có video chờ duyệt (`status: 'pending'`) chưa hiện cho ai ngoài tác giả: "Nội dung của tôi" ghi "Chờ duyệt
-video", trang bài có dòng báo và ẩn thanh hành động, phần thảo luận, "Đọc tiếp". Video thêm vào bài đã đăng thì người
+video", trang bài có dòng báo và ẩn thanh hành động, phần thảo luận, "Có thể bạn quan tâm". Video thêm vào bài đã đăng thì người
 khác chưa thấy cho tới khi được duyệt (API đã bỏ khỏi nội dung), tác giả vẫn thấy kèm dòng báo. Vì tác giả nhận nội
 dung riêng, chi tiết bài bị xóa khỏi bộ nhớ đệm khi đổi người dùng. Quản trị viên duyệt hoặc gỡ ở `/admin/media`
 ("Duyệt media"); gỡ phải nhập lý do.

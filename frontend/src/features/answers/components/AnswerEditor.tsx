@@ -59,7 +59,6 @@ export const AnswerEditor = ({ editor }: { editor: AnswerRichEditor }) => {
       <TableTools editor={editor} />
       <EditorContent editor={editor.editor} />
       <div className="rich-editor__footer">
-        <span>Mẹo: gõ ``` để chèn khối code, `code` cho code trong dòng.</span>
         <span>{editor.state.characters.toLocaleString('vi-VN')}/{editor.characterLimit.toLocaleString('vi-VN')} ký tự</span>
       </div>
       <LinkDialog link={editor.link} />

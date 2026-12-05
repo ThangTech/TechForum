@@ -17,6 +17,8 @@ import { DiscussionSection } from '../../answers/components/DiscussionSection'
 import { TopicActionRail } from '../../interactions/components/TopicActionRail'
 import { ReadingTableOfContents } from '../components/ReadingTableOfContents'
 import { RelatedTopics } from '../components/RelatedTopics'
+import { AuthorCard } from '../components/AuthorCard'
+import { RecommendedTopics } from '../components/RecommendedTopics'
 import { usePageMeta } from '../../../shared/hooks/usePageMeta'
 import { useTopicDetailPage } from '../hooks/useTopicDetailPage'
 import { useState } from 'react'
@@ -47,7 +49,7 @@ export const TopicDetailPage = () => {
 
   return (
     <main className="main-area" id="main-content">
-      <div className={`topic-reading-page${readingContent?.headings.length ? '' : ' topic-reading-page--without-toc'}`}>
+      <div className="topic-reading-page">
         <PageBreadcrumbs items={breadcrumbs} />
 
         <Box sx={{ mt: 3 }}>
@@ -61,9 +63,9 @@ export const TopicDetailPage = () => {
         </Box>
 
         {isTopicReady && topic && readingContent && (
-          <div className={`topic-reading-layout${readingContent.headings.length > 0 ? ' topic-reading-layout--with-toc' : ''}`}>
-            <ReadingTableOfContents headings={readingContent.headings} />
+          <div className="topic-reading-layout">
             <div className="topic-reading-column">
+              <ReadingTableOfContents headings={readingContent.headings} variant="mobile" />
               <article className="topic-reading-article">
                 <Box component="header" sx={{ p: { xs: 3, sm: 4 }, borderBottom: 1, borderColor: 'divider' }}>
                   <Stack direction="row" sx={{ flexWrap: 'wrap', alignItems: 'center', gap: 1, fontSize: '0.75rem' }}>
@@ -178,9 +180,17 @@ export const TopicDetailPage = () => {
                 topicId={topic.id}
                 topicType={topic.type}
               />
-              <RelatedTopics key={`related-${topic.id}`} topicId={topic.id} />
+              <RecommendedTopics key={`recommended-${topic.id}`} topicId={topic.id} />
               </>}
             </div>
+            {/* Cột phải trên màn rộng: tác giả, rồi mục lục và bài liên quan bám theo khi cuộn. Màn hẹp thì ẩn. */}
+            <aside aria-label="Tác giả và bài liên quan" className="topic-reading-sidebar">
+              <AuthorCard authorId={topic.author.id} authorName={topic.author.displayName} key={`author-${topic.id}`} />
+              <div className="topic-reading-sidebar__sticky">
+                <ReadingTableOfContents headings={readingContent.headings} key={`toc-${topic.id}`} variant="desktop" />
+                <RelatedTopics key={`related-${topic.id}`} topicId={topic.id} />
+              </div>
+            </aside>
           </div>
         )}
       </div>

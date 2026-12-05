@@ -1,53 +1,47 @@
 import { Link } from 'react-router-dom'
-import Button from '@mui/material/Button'
 import { appRoutes } from '../../../app/appRoutes'
 import { getErrorMessage } from '../../../shared/query/errorMessage'
-import { useRelatedTopics } from '../hooks/relatedTopics'
 import { isInitialLoading } from '../../../shared/query/status'
-import { TopicTypeBadge } from './TopicTypeBadge'
+import { formatCompactCount } from '../../../shared/utils/formatCounts'
+import { useRelatedTopics } from '../hooks/relatedTopics'
 
 interface Props {
   topicId: string
 }
 
+// Bài liên quan ở cột phải: cùng thẻ hoặc cùng chuyên mục, mỗi bài một tiêu đề và một dòng số liệu.
 export const RelatedTopics = ({ topicId }: Props) => {
   const relatedQuery = useRelatedTopics(topicId)
   const items = relatedQuery.data ?? []
   const isLoading = isInitialLoading(relatedQuery)
-  const error = getErrorMessage(relatedQuery.error, 'Không thể tải nội dung liên quan.')
+  const error = getErrorMessage(relatedQuery.error, 'Không thể tải bài liên quan.')
+
+  // Không có gì để gợi ý thì bỏ cả khung, cột phải gọn hơn.
+  if (!isLoading && !error && items.length === 0) return null
 
   return (
-    <section aria-labelledby="related-topics-title" className="related-topics">
-      <h2 id="related-topics-title">Đọc tiếp</h2>
-      <p className="related-topics__description">Khám phá thêm nội dung có chung thẻ hoặc chuyên mục.</p>
-      {isLoading && <p className="related-topics__state" role="status">Đang tìm nội dung liên quan…</p>}
+    <section aria-labelledby="related-topics-title" className="side-panel related-topics">
+      <h2 className="side-panel__title" id="related-topics-title">Bài liên quan</h2>
+      {isLoading && <p className="side-panel__state" role="status">Đang tải…</p>}
       {!isLoading && error && (
-        <div className="related-topics__state">
-          <p role="alert">{error}</p>
-          <Button onClick={() => void relatedQuery.refetch()} variant="outlined">Thử lại</Button>
-        </div>
+        <p className="side-panel__state">
+          {error}{' '}
+          <button className="side-panel__retry" onClick={() => void relatedQuery.refetch()} type="button">Thử lại</button>
+        </p>
       )}
-      {!isLoading && !error && items.length === 0 && (
-        <p className="related-topics__state">Chưa có nội dung liên quan. Bạn có thể khám phá thêm trong <Link to={appRoutes.articles}>danh sách bài viết</Link>.</p>
-      )}
-      {!isLoading && !error && items.length > 0 && (
-        <div className="related-topics__grid">
+      {!isLoading && !error && (
+        <ol className="related-topics__list">
           {items.map((topic) => (
-            <article className="related-topics__item" key={topic.id}>
-              <div className="related-topics__meta">
-                <TopicTypeBadge type={topic.type} />
-                <span>{topic.sharedTagCount > 0 ? `${topic.sharedTagCount} thẻ chung` : 'Cùng chuyên mục'}</span>
-              </div>
-              <h3><Link to={appRoutes.topic(topic.id)}>{topic.title}</Link></h3>
-              <p className="related-topics__summary">{topic.summary}</p>
-              <p className="related-topics__byline">
-                <Link to={appRoutes.member(topic.author.id)}>{topic.author.displayName}</Link>
+            <li key={topic.id}>
+              <Link className="related-topics__title" to={appRoutes.topic(topic.id)}>{topic.title}</Link>
+              <p className="related-topics__stats">
+                {formatCompactCount(topic.viewCount)} lượt xem
                 <span aria-hidden="true"> · </span>
-                <span>{topic.category.name}</span>
+                {topic.scoreHidden ? 'điểm đang ẩn' : `${formatCompactCount(topic.score)} điểm`}
               </p>
-            </article>
+            </li>
           ))}
-        </div>
+        </ol>
       )}
     </section>
   )
