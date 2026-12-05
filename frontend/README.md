@@ -117,6 +117,11 @@ các giới hạn theo ngày (tài khoản mới chặt hơn) chỉ có ở API,
 Bài viết và câu trả lời chèn được bảng (`@tiptap/extension-table`, bảng mới 3x3 có hàng tiêu đề). Khi con trỏ nằm
 trong bảng, `components/TableTools.tsx` hiện hàng nút thêm/xóa hàng, cột, bật tắt hàng tiêu đề và xóa bảng. Bảng
 không kéo đổi độ rộng cột vì backend bỏ mọi `style`; bảng rộng hơn màn hình thì cuộn ngang trong `.reading-content`.
+Thanh công cụ còn có tô sáng (`<mark>`, một màu), danh sách có ô tích (`@tiptap/extension-list`; bài đã lưu không còn
+ô `input`, CSS vẽ ô theo `data-checked`), thụt lề và bỏ thụt lề mục danh sách, hoàn tác và làm lại, và ô chọn ngôn ngữ
+khi con trỏ nằm trong khối code (`CodeLanguageSelect.tsx`, ghi `class="language-..."` để tô màu đúng). Link được
+chèn qua hộp thoại `LinkDialog.tsx` thay cho hộp hỏi của trình duyệt. Khối code dùng nền của trang và bảng màu GitHub
+sáng hoặc tối theo giao diện (biến `--code-*` trong `App.css`).
 Nội dung lưu dưới dạng HTML và được
 backend làm sạch như trước; bài viết cũ của Froala vẫn hiển thị trong
 `.reading-content`.

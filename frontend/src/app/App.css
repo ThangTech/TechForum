@@ -240,8 +240,9 @@
   margin-block: 16px;
   padding: 16px;
   border-radius: 8px;
-  color: #f1f5f9;
-  background: #0f172a;
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  background: var(--color-subtle);
   white-space: pre;
   overflow-wrap: normal;
 }
@@ -256,19 +257,40 @@
   background: var(--color-subtle);
 }
 
-/* Colours of the code blocks (class names of highlight.js, colours of the GitHub dark theme). The block has a dark
-   background in the light and in the dark mode, so one palette is enough. */
+/* Màu tô cú pháp của khối code (class của highlight.js). Khối code dùng nền của trang, nên giao diện sáng dùng bảng
+   màu GitHub sáng, giao diện tối dùng bảng màu GitHub tối. */
+:root {
+  --code-keyword: #cf222e;
+  --code-title: #8250df;
+  --code-number: #0550ae;
+  --code-string: #0a3069;
+  --code-variable: #953800;
+  --code-tag: #116329;
+  --code-comment: #6e7781;
+  --mark-background: #fde68a;
+}
+
+:root[data-theme='dark'] {
+  --code-keyword: #ff7b72;
+  --code-title: #d2a8ff;
+  --code-number: #79c0ff;
+  --code-string: #a5d6ff;
+  --code-variable: #ffa657;
+  --code-tag: #7ee787;
+  --code-comment: #8b949e;
+  --mark-background: rgba(250, 204, 21, 0.35);
+}
 .reading-content pre .hljs-keyword,
 .reading-content pre .hljs-doctag,
 .reading-content pre .hljs-template-tag,
 .reading-content pre .hljs-type {
-  color: #ff7b72;
+  color: var(--code-keyword);
 }
 
 .reading-content pre .hljs-title,
 .reading-content pre .hljs-title.function_,
 .reading-content pre .hljs-title.class_ {
-  color: #d2a8ff;
+  color: var(--code-title);
 }
 
 .reading-content pre .hljs-attr,
@@ -279,13 +301,13 @@
 .reading-content pre .hljs-selector-class,
 .reading-content pre .hljs-selector-id,
 .reading-content pre .hljs-variable.constant_ {
-  color: #79c0ff;
+  color: var(--code-number);
 }
 
 .reading-content pre .hljs-string,
 .reading-content pre .hljs-regexp,
 .reading-content pre .hljs-meta .hljs-string {
-  color: #a5d6ff;
+  color: var(--code-string);
 }
 
 .reading-content pre .hljs-built_in,
@@ -294,19 +316,19 @@
 .reading-content pre .hljs-params,
 .reading-content pre .hljs-variable,
 .reading-content pre .hljs-template-variable {
-  color: #ffa657;
+  color: var(--code-variable);
 }
 
 .reading-content pre .hljs-name,
 .reading-content pre .hljs-tag,
 .reading-content pre .hljs-selector-tag {
-  color: #7ee787;
+  color: var(--code-tag);
 }
 
 .reading-content pre .hljs-comment,
 .reading-content pre .hljs-quote,
 .reading-content pre .hljs-meta {
-  color: #8b949e;
+  color: var(--code-comment);
 }
 
 .reading-content pre .hljs-comment,
@@ -376,6 +398,67 @@
 
 .reading-content li + li {
   margin-top: 4px;
+}
+
+/* Chữ tô sáng (<mark>): giữ màu chữ, nền vàng nhạt ở giao diện sáng và vàng mờ ở giao diện tối. */
+.reading-content mark {
+  padding: 0 2px;
+  border-radius: 3px;
+  color: inherit;
+  background: var(--mark-background);
+}
+
+/* Danh sách có ô tích. Trong trình soạn thảo, TipTap vẽ ô tích thật (label > input). Bài đã lưu không có ô tích
+   (backend bỏ input), nên ô được vẽ bằng CSS theo data-checked và không bấm được. */
+.reading-content ul[data-type='taskList'],
+.topic-reading-article .reading-content ul[data-type='taskList'] {
+  padding-left: 4px;
+  list-style: none;
+}
+
+.reading-content ul[data-type='taskList'] > li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.reading-content ul[data-type='taskList'] > li > label {
+  flex: none;
+  margin-top: 0.2em;
+}
+
+.reading-content ul[data-type='taskList'] > li > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.reading-content ul[data-type='taskList'] > li > div > p {
+  margin: 0;
+}
+
+.reading-content ul[data-type='taskList'] > li:not(:has(> label))::before {
+  content: '';
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1em;
+  height: 1em;
+  margin-top: 0.35em;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: 3px;
+  color: #fff;
+  font-size: 0.85em;
+  line-height: 1;
+}
+
+.reading-content ul[data-type='taskList'] > li[data-checked='true']:not(:has(> label))::before {
+  content: '\2713';
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+}
+
+.reading-content ul[data-type='taskList'] > li[data-checked='true'] > div {
+  color: var(--color-muted);
 }
 
 .reading-content blockquote {

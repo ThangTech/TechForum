@@ -21,3 +21,9 @@ export const RuleIcon = () => <Icon><path d="M4 12h16" /></Icon>
 export const InlineCodeIcon = () => <Icon><path d="M9 7 5 12l4 5M15 7l4 5-4 5M13 6l-2 12" /></Icon>
 export const CodeIcon = () => <Icon><path d="m8 7-5 5 5 5M16 7l5 5-5 5" /></Icon>
 export const TableIcon = () => <Icon><rect height="16" rx="2" width="18" x="3" y="4" /><path d="M3 10h18M3 15h18M9 4v16M15 4v16" /></Icon>
+export const UndoIcon = () => <Icon><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" /></Icon>
+export const RedoIcon = () => <Icon><path d="m15 14 5-5-5-5" /><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13" /></Icon>
+export const IndentIcon = () => <Icon><path d="M10 6h10M10 12h10M10 18h10M3 9l3 3-3 3" /></Icon>
+export const OutdentIcon = () => <Icon><path d="M10 6h10M10 12h10M10 18h10M7 9l-3 3 3 3" /></Icon>
+export const HighlightIcon = () => <Icon><path d="m9 11-6 6v3h9l3-3" /><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4" /></Icon>
+export const TaskListIcon = () => <Icon><rect height="5" rx="1" width="5" x="3" y="4" /><path d="m3.5 17 2 2 3-4M11 6.5h10M11 17h10" /></Icon>

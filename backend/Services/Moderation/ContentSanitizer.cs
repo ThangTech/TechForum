@@ -19,12 +19,15 @@ public sealed class ContentSanitizer : IContentSanitizer
             "ul", "ol", "li", "blockquote", "pre", "code", "a", "span",
             "img", "video", "source",
             // Bảng: chỉ cấu trúc và gộp ô. Không nhận style, nên độ rộng cột hay màu ô do trang quyết định.
-            "table", "colgroup", "col", "thead", "tbody", "tr", "th", "td"
+            "table", "colgroup", "col", "thead", "tbody", "tr", "th", "td",
+            // Chữ tô sáng, và nội dung của mục trong danh sách có ô tích (<li data-type="taskItem"><div>...</div></li>).
+            // Ô tích thật (label, input) không được nhận: trang vẽ ô theo data-checked, nên bài không có ô nhập liệu nào.
+            "mark", "div"
         ]);
         AddAll(options.AllowedAttributes,
         [
             "href", "title", "class", "src", "alt", "controls", "preload", "playsinline",
-            "colspan", "rowspan"
+            "colspan", "rowspan", "data-type", "data-checked"
         ]);
         AddAll(options.UriAttributes, ["href", "src"]);
         AddAll(options.AllowedSchemes, ["http", "https"]);

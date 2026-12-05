@@ -85,4 +85,32 @@ public sealed class ContentSanitizerTests
         Assert.DoesNotContain("onclick", result, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("javascript:", result, StringComparison.OrdinalIgnoreCase);
     }
+
+    [Fact]
+    public void Sanitize_KeepsHighlightsAndTaskListsButNotTheirCheckboxes()
+    {
+        // Mã HTML TipTap sinh ra cho chữ tô sáng và danh sách có ô tích.
+        const string html = """
+            <p>Lỗi nằm ở <mark>dòng 12</mark>.</p>
+            <ul data-type="taskList"><li data-checked="true" data-type="taskItem"><label><input type="checkbox" checked="checked"><span></span></label><div><p>Đã cài lại driver</p></div></li></ul>
+            <div onclick="alert(1)" style="position: fixed">Che trang</div>
+            """;
+
+        var result = sanitizer.Sanitize(html);
+
+        Assert.Contains("<mark>dòng 12</mark>", result);
+        Assert.Contains("<li data-checked=\"true\" data-type=\"taskItem\"><div><p>Đã cài lại driver</p></div></li>", result);
+        Assert.DoesNotContain("<input", result);
+        Assert.DoesNotContain("<label", result);
+        Assert.DoesNotContain("onclick", result);
+        Assert.DoesNotContain("style", result);
+    }
+
+    [Fact]
+    public void Sanitize_KeepsTheLanguageOfACodeBlock()
+    {
+        var result = sanitizer.Sanitize("<pre><code class=\"language-csharp\">var x = 1;</code></pre>");
+
+        Assert.Contains("<code class=\"language-csharp\">", result);
+    }
 }

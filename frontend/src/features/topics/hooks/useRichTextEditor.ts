@@ -1,4 +1,6 @@
+import Highlight from '@tiptap/extension-highlight'
 import Image from '@tiptap/extension-image'
+import { TaskItem, TaskList } from '@tiptap/extension-list'
 import { Table, TableCell, TableHeader, TableRow } from '@tiptap/extension-table'
 import { CharacterCount, Placeholder } from '@tiptap/extensions'
 import { useEditor, useEditorState, type Editor } from '@tiptap/react'
@@ -31,6 +33,14 @@ interface RichTextEditorOptions {
 
 const noMedia: UploadedMedia[] = []
 
+interface LinkDraft {
+  href: string
+  // Đang sửa một link có sẵn (hiện nút "Bỏ link").
+  isEditing: boolean
+  // Chưa chọn chữ nào: link được chèn kèm chữ hiển thị.
+  needsText: boolean
+}
+
 const uploadFallback = {
   image: 'Không thể tải ảnh lên. Hãy kiểm tra định dạng và dung lượng tệp.',
   video: 'Không thể tải video lên. Hãy kiểm tra định dạng và dung lượng tệp.',
@@ -57,9 +67,19 @@ const emptyState = {
   isCode: false,
   isCodeBlock: false,
   isTable: false,
+  isHighlight: false,
+  isTaskList: false,
+  codeLanguage: '',
+  canUndo: false,
+  canRedo: false,
+  canIndent: false,
+  canOutdent: false,
   characters: 0,
   words: 0,
 }
+
+// Mục của danh sách có ô tích là taskItem, của danh sách thường là listItem: thụt lề phải gọi đúng loại.
+const listItemType = (editor: Editor) => (editor.isActive('taskItem') ? 'taskItem' : 'listItem')
 
 // Trạng thái cho thanh công cụ và bộ đếm. Hộp thoại MUI có thể dựng nội dung hai lần, nên editor đầu tiên bị huỷ
 // (chưa có schema) mà vẫn được đọc: khi đó trả trạng thái rỗng thay vì làm sập trang.
@@ -79,6 +99,13 @@ const readEditorState = (current: Editor | null) => {
     isCode: current.isActive('code'),
     isCodeBlock: current.isActive('codeBlock'),
     isTable: current.isActive('table'),
+    isHighlight: current.isActive('highlight'),
+    isTaskList: current.isActive('taskList'),
+    codeLanguage: current.isActive('codeBlock') ? String(current.getAttributes('codeBlock').language ?? '') : '',
+    canUndo: current.can().undo(),
+    canRedo: current.can().redo(),
+    canIndent: current.can().sinkListItem(listItemType(current)),
+    canOutdent: current.can().liftListItem(listItemType(current)),
     characters: counter ? counter.characters() : current.state.doc.textContent.length,
     words: counter ? counter.words() : 0,
   }
@@ -102,6 +129,8 @@ export const useRichTextEditor = ({
   const [uploadNotice, setUploadNotice] = useState<string | null>(null)
   const [pendingUploadCount, setPendingUploadCount] = useState(0)
   const [htmlDraft, setHtmlDraft] = useState<string | null>(null)
+  // Link đang chèn/sửa trong hộp thoại; null là hộp thoại đóng.
+  const [linkDraft, setLinkDraft] = useState<LinkDraft | null>(null)
 
   useEffect(() => {
     onUploadStateChange?.(pendingUploadCount > 0)
@@ -134,6 +163,14 @@ export const useRichTextEditor = ({
       TableRow,
       TableHeader,
       TableCell,
+      // Tô sáng chỉ một màu (thẻ <mark>, không có style), vì backend bỏ hết style.
+      Highlight,
+      TaskList,
+      TaskItem.configure({
+        nested: true,
+        // Nhãn cho trình đọc màn hình: chỉ lấy chữ của chính mục này, không lấy các mục con.
+        a11y: { checkboxLabel: (node, checked) => `${checked ? 'Đã xong' : 'Chưa xong'}: ${node.firstChild?.textContent || 'mục trống'}` },
+      }),
       ...(allowMedia ? [Image, Video, UploadPlaceholder] : []),
       CharacterCount.configure({ limit: characterLimit }),
       Placeholder.configure({ placeholder }),
@@ -214,26 +251,42 @@ export const useRichTextEditor = ({
     else chain.setHeading({ level: Number(format.slice(1)) as 2 | 3 | 4 }).run()
   }
 
-  // Link: hỏi địa chỉ, để trống thì bỏ link đang chọn.
+  // Link: mở hộp thoại. Chưa chọn chữ nào thì hỏi thêm chữ hiển thị.
   const editLink = () => {
     const current = editor.getAttributes('link').href as string | undefined
-    const input = window.prompt('Địa chỉ link (để trống để bỏ link):', current ?? 'https://')
-    if (input === null) return
-    if (input.trim() === '' || input.trim() === 'https://') {
-      editor.chain().focus().extendMarkRange('link').unsetLink().run()
-      return
+    setLinkDraft({
+      href: current ?? '',
+      isEditing: Boolean(current),
+      needsText: editor.state.selection.empty && !editor.isActive('link'),
+    })
+  }
+
+  const removeLink = () => {
+    setLinkDraft(null)
+    editor.chain().focus().extendMarkRange('link').unsetLink().run()
+  }
+
+  // Trả câu báo lỗi để hộp thoại hiện, hoặc null khi đã chèn xong. Địa chỉ trống là bỏ link.
+  const applyLink = (input: string, text: string): string | null => {
+    if (input.trim() === '') {
+      removeLink()
+      return null
     }
     const href = normalizeLinkUrl(input)
-    if (!href) {
-      setUploadError('Link phải bắt đầu bằng http:// hoặc https://.')
-      return
-    }
-    setUploadError(null)
-    if (editor.state.selection.empty && !editor.isActive('link')) {
-      editor.chain().focus().insertContent({ type: 'text', text: href, marks: [{ type: 'link', attrs: { href } }] }).run()
-      return
+    if (!href) return 'Link phải bắt đầu bằng http:// hoặc https://.'
+    const needsText = linkDraft?.needsText ?? false
+    setLinkDraft(null)
+    if (needsText) {
+      editor.chain().focus().insertContent({ type: 'text', text: text.trim() || href, marks: [{ type: 'link', attrs: { href } }] }).run()
+      return null
     }
     editor.chain().focus().extendMarkRange('link').setLink({ href }).run()
+    return null
+  }
+
+  const cancelLink = () => {
+    setLinkDraft(null)
+    editor.commands.focus()
   }
 
   // Chế độ HTML: sửa thẳng mã HTML, thoát ra thì nạp lại vào trình soạn thảo.
@@ -260,6 +313,15 @@ export const useRichTextEditor = ({
       insertRule: () => editor.chain().focus().setHorizontalRule().run(),
       toggleCode: () => editor.chain().focus().toggleCode().run(),
       toggleCodeBlock: () => editor.chain().focus().toggleCodeBlock().run(),
+      toggleHighlight: () => editor.chain().focus().toggleHighlight().run(),
+      toggleTaskList: () => editor.chain().focus().toggleTaskList().run(),
+      undo: () => editor.chain().focus().undo().run(),
+      redo: () => editor.chain().focus().redo().run(),
+      indent: () => editor.chain().focus().sinkListItem(listItemType(editor)).run(),
+      outdent: () => editor.chain().focus().liftListItem(listItemType(editor)).run(),
+      // Ngôn ngữ của khối code đang chọn; chuỗi rỗng là để trang tự nhận diện.
+      setCodeLanguage: (language: string) =>
+        editor.chain().focus().updateAttributes('codeBlock', { language: language || null }).run(),
       // Bảng mới có 3 hàng, 3 cột, hàng đầu là tiêu đề.
       table: {
         insert: () => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(),
@@ -277,6 +339,7 @@ export const useRichTextEditor = ({
       uploadFile: (kind: EditorMediaKind, file: File) => void uploadFile(kind, file),
     },
     html: { isOpen: htmlDraft !== null, draft: htmlDraft ?? '', setDraft: setHtmlDraft, toggle: toggleHtmlMode },
+    link: { draft: linkDraft, apply: applyLink, remove: removeLink, cancel: cancelLink },
     characterLimit,
     isUploading: pendingUploadCount > 0,
     uploadError,
