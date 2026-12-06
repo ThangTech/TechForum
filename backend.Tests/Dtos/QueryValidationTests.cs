@@ -85,6 +85,17 @@ public sealed class QueryValidationTests
         Assert.Equal(valid, IsValid(new TopicRankingQuery { Period = period, Limit = limit }));
     }
 
+    [Theory]
+    [InlineData(1, true)]
+    [InlineData(20, true)]
+    [InlineData(0, false)]
+    [InlineData(21, false)]
+    public void AuthorSuggestionQuery_ChecksTheLimit(int limit, bool valid)
+    {
+        Assert.Equal(valid, IsValid(new AuthorSuggestionQuery { Limit = limit }));
+        Assert.Equal(12, new AuthorSuggestionQuery().Limit);
+    }
+
     [Fact]
     public void TopicRankingQuery_RefusesAnEmptyCategoryId()
     {

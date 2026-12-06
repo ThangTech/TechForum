@@ -1,5 +1,3 @@
-using System.Security.Cryptography;
-using System.Text;
 using TechForum.Api.Data.Repositories;
 using TechForum.Api.Dtos;
 
@@ -20,7 +18,7 @@ public sealed class TopicEngagementService : ITopicEngagementService
 
     public void RecordView(Guid topicId, string visitorKey)
     {
-        var hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(visitorKey)));
+        var hash = VisitorKeys.Hash(visitorKey);
         var now = timeProvider.GetUtcNow();
         viewBuffer.Add(new PendingTopicView(topicId, hash, DateOnly.FromDateTime(now.UtcDateTime), now));
     }

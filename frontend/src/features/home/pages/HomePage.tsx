@@ -19,6 +19,7 @@ import { TechNewsSection } from '../components/TechNewsSection'
 import { HomeTour } from '../components/HomeTour'
 import { QuestionHighlightsPanel } from '../../topics/components/QuestionHighlightsPanel'
 import { RankingPreviewPanel } from '../../rankings/components/RankingPreviewPanel'
+import { AuthorSuggestionsPanel } from '../../members/components/AuthorSuggestionsPanel'
 import { describeFeed, feedTabs, parseRange, topRanges } from '../utils/feedLogic'
 
 interface HomePageProps {
@@ -230,6 +231,7 @@ export const HomePage = ({
 
           <aside className="browse-questions" aria-label="Nổi bật trong cộng đồng">
             <RankingPreviewPanel />
+            <AuthorSuggestionsPanel />
             <QuestionHighlightsPanel
               data={highlights.data}
               error={highlights.error}

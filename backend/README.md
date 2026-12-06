@@ -632,6 +632,19 @@ từ 10 trở lên thì có danh hiệu "Nội dung hữu ích".
 Repository chỉ đếm hoạt động; service cộng điểm và xếp hạng. `limit` từ 1 đến 50; `period` hoặc `categoryId` sai trả
 `400`. Kết quả có output cache công khai và trả `generatedAtUtc` (lúc tính bảng).
 
+## Gợi ý tác giả nên theo dõi
+
+- `GET /api/author-suggestions?limit=12`: danh sách tác giả nên theo dõi (`limit` từ 1 đến 20, sai trả `400`). Mỗi mục
+  có id, tên, avatar, giới thiệu, danh tiếng, số người theo dõi và `reason` (lý do hiện dưới tên).
+
+Với thành viên, service (`Services/Members/AuthorSuggestionService.cs`) tính trọng số thẻ quan tâm: kỹ năng tự chọn
+× 3 + bài đã lưu hoặc bình chọn tốt × 2 + bài đã đọc trong 90 ngày × 1 (đọc lấy từ `TopicViews` theo mã khách
+`user:{id}`, xem `Services/Topics/VisitorKeys.cs`), giữ 10 thẻ mạnh nhất. Điểm tác giả = tổng (trọng số thẻ × số bài
+công khai của tác giả có thẻ đó) + 3 × số bài của họ bạn đã đọc. Lý do là "Bạn đã đọc N bài của họ" khi đã đọc từ 2
+bài, nếu không là "Viết về #A, #B" (hai thẻ hợp nhất). Không gợi ý chính mình, người đã theo dõi và tài khoản đang
+bị khóa. Thiếu chỗ (thành viên mới, khách) thì lấy thêm từ bảng xếp hạng tác giả tháng này ("Nổi bật trong tháng")
+rồi mọi thời đại ("Tác giả nổi bật"). Output cache công khai chỉ áp dụng cho khách; thành viên luôn nhận kết quả riêng.
+
 ## Câu trả lời được chấp nhận
 
 Tác giả của một Câu hỏi chọn (hoặc đổi) câu trả lời đúng bằng `PUT /api/topics/{id}/answers/{answerId}/accepted`

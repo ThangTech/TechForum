@@ -284,6 +284,11 @@ kiểm chứng cũ bên dưới được giữ để tra cứu lịch sử.
   tháng / mọi lúc; khối Nổi bật tuần này ở trang chủ. API đã chạy với SQL Server trên
   Docker cho cả bốn khoảng thời gian; tham số sai trả 400. Kiểm tra trình duyệt
   1024px, 1366px, mobile 375px, sáng/tối ngày 2026-12-06.
+- [x] Gợi ý tác giả nên theo dõi ở cột phải trang chủ: chấm điểm theo kỹ năng, bài đã
+  lưu / bình chọn và bài đã đọc 90 ngày; khách và thành viên mới nhận tác giả nổi bật;
+  nút Theo dõi và Đổi. Đã chạy API trên Docker với một tài khoản QA (khách, thành viên
+  mới, sau khi có sở thích, sau khi theo dõi) và kiểm tra trình duyệt 1366px, mobile
+  375px tối ngày 2026-12-06; tài khoản QA đã xóa.
 - [x] Trang kỹ năng hiển thị tổng nội dung công khai, số thành viên và danh sách
   người dùng thẻ theo đóng góp giảm dần.
 - [ ] Kiểm thử tổng hợp Khách, Thành viên A/B và Quản trị viên trên SQL Server

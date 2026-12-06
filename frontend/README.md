@@ -201,6 +201,11 @@ kèm thẻ **Cách tính độ hot** và giờ cập nhật. Ba hạng đầu c�
 (5 bài) dẫn tới bảng đầy đủ; khối Khám phá có mục **Bảng xếp hạng**. Trên header, mục **Xếp hạng** chỉ hiện khi menu đủ
 chỗ (ẩn ở 981–1100px và dưới 760px).
 
+Dưới khối đó là **Tác giả nên theo dõi** (`features/members/components/AuthorSuggestionsPanel.tsx`): 3 tác giả
+mỗi lần kèm lý do gợi ý (thẻ hợp sở thích, đã đọc bài của họ, hoặc nổi bật trong tháng) và nút **Theo dõi / Đã theo
+dõi**. Nút **Đổi** chỉ hiện khi có hơn 3 gợi ý và xoay vòng qua các nhóm 3 người (lấy tối đa 12). Khách bấm Theo dõi
+thì mở modal đăng nhập. Không có ai để gợi ý thì khối không hiện.
+
 Trang cá nhân `/members/{id}` chia hai cột từ 900px: bên trái là phần đầu (avatar, tên, giới thiệu,
 nút) và các tab **Bài viết / Câu hỏi / Câu trả lời** kèm số lượng; bên phải là **Thành tích** (bình chọn
 tốt nhận được, lượt đọc bài, điểm danh tiếng), ô Đang theo dõi / Người theo dõi, danh hiệu, kỹ năng và

@@ -24,7 +24,7 @@ public sealed class TopicEngagementsController : ControllerBase
     public IActionResult RecordView(Guid topicId)
     {
         var userId = User.GetUserIdOrNull();
-        var visitorKey = userId is null ? GetOrCreateVisitorKey() : $"user:{userId}";
+        var visitorKey = userId is null ? GetOrCreateVisitorKey() : VisitorKeys.ForUser(userId);
         engagementService.RecordView(topicId, visitorKey);
         return Accepted();
     }
@@ -41,7 +41,7 @@ public sealed class TopicEngagementsController : ControllerBase
     {
         if (Request.Cookies.TryGetValue(VisitorCookie, out var existing) && Guid.TryParse(existing, out _))
         {
-            return $"guest:{existing}";
+            return VisitorKeys.ForGuest(existing);
         }
         var value = Guid.NewGuid().ToString("N");
         Response.Cookies.Append(VisitorCookie, value, new CookieOptions
@@ -52,6 +52,6 @@ public sealed class TopicEngagementsController : ControllerBase
             Secure = Request.IsHttps,
             MaxAge = TimeSpan.FromDays(365)
         });
-        return $"guest:{value}";
+        return VisitorKeys.ForGuest(value);
     }
 }
