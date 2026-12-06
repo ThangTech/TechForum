@@ -14,6 +14,10 @@ Giao diện React + TypeScript + Vite cho TechForum.
   ẩn cột phải. Mục lục tự tạo từ H2/H3: trong cột phải trên desktop (thu gọn được), danh sách gập ở đầu bài
   trên mobile; đề mục trùng tên vẫn có ID riêng. Liên kết đề mục hoạt động khi
   tải trang trực tiếp, không ảnh hưởng liên kết `#answer-{id}`.
+  Mục lục **tô sáng phần đang đọc** (`useActiveHeading`): đề mục cuối cùng đã lên tới cách mép trên màn hình
+  80px là phần đang đọc, dòng đó có vạch trái và chữ màu chính, mang `aria-current="location"`. Hook nghe sự kiện
+  cuộn nhưng mỗi khung hình chỉ tính một lần; mục lục dài hơn khung thì chỉ cuộn riêng danh sách để dòng đang
+  đọc luôn hiện, không đụng vị trí cuộn của trang. Chưa tới đề mục đầu tiên thì chưa tô dòng nào.
   Hiện thời gian đọc ước tính (220 từ/phút, thêm 12 giây/ảnh) và ngày cập nhật.
 - Cuối trang có **Có thể bạn quan tâm** (`RecommendedTopics`): danh sách gọn các bài nổi bật, mỗi bài hai dòng
   (tiêu đề; tác giả, thời gian tương đối, lượt xem, điểm, phản hồi, thẻ), nút **Xem thêm** tải thêm 10 bài.

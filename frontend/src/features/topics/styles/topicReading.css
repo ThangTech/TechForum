@@ -276,6 +276,13 @@
   color: var(--color-primary-dark);
 }
 
+/* Dòng của phần đang đọc: vạch trái và chữ màu chính, chữ đậm hơn. */
+.reading-toc__links a[aria-current='location'] {
+  border-left-color: var(--color-primary);
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
 .reading-toc__links .reading-toc__child a {
   padding-left: 20px;
   font-size: 12px;

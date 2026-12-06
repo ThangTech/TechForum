@@ -296,6 +296,11 @@ kiểm chứng cũ bên dưới được giữ để tra cứu lịch sử.
   trình duyệt 1366px sáng (đổi số liệu, đổi kỳ, sắp xếp, chú thích khi rê chuột, bảng
   số liệu từng ngày) và mobile 375px tối (thẻ 2 cột, bảng cuộn ngang trong khung, trang
   không cuộn ngang) cùng ngày; tài khoản QA đã xóa.
+- [x] Mục lục trang đọc bài tô sáng phần đang đọc và tự cuộn danh sách mục lục để dòng
+  đó luôn hiện. Kiểm tra trên Docker ngày 2026-12-07 với một bài QA 16 đề mục: đầu bài
+  chưa tô, tới từng đề mục tô đúng dòng, giữa hai đề mục giữ dòng trước, bấm mục lục thì
+  tô đúng đề mục vừa nhảy tới; 1366px sáng/tối (chữ đạt 5,55:1 và 6,04:1) và mobile
+  375px tối; tài khoản QA đã xóa.
 - [x] Trang kỹ năng hiển thị tổng nội dung công khai, số thành viên và danh sách
   người dùng thẻ theo đóng góp giảm dần.
 - [ ] Kiểm thử tổng hợp Khách, Thành viên A/B và Quản trị viên trên SQL Server

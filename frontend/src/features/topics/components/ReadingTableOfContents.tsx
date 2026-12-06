@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useActiveHeading } from '../hooks/useActiveHeading'
 import type { ReadingHeading } from '../utils/readingContent'
 
 interface Props {
@@ -7,17 +8,22 @@ interface Props {
   variant: 'desktop' | 'mobile'
 }
 
-const HeadingLinks = ({ headings }: { headings: ReadingHeading[] }) => (
-  <nav aria-label="Mục lục nội dung">
-    <ol className="reading-toc__links">
-      {headings.map((heading) => (
-        <li className={heading.level === 3 ? 'reading-toc__child' : undefined} key={heading.id}>
-          <a href={`#${heading.id}`}>{heading.title}</a>
-        </li>
-      ))}
-    </ol>
-  </nav>
-)
+// Dòng của phần đang đọc mang aria-current="location", nên trình đọc màn hình cũng biết đang ở đâu.
+const HeadingLinks = ({ headings }: { headings: ReadingHeading[] }) => {
+  const { activeId, listRef } = useActiveHeading(headings.map((heading) => heading.id))
+
+  return (
+    <nav aria-label="Mục lục nội dung">
+      <ol className="reading-toc__links" ref={listRef}>
+        {headings.map((heading) => (
+          <li className={heading.level === 3 ? 'reading-toc__child' : undefined} data-heading-id={heading.id} key={heading.id}>
+            <a aria-current={heading.id === activeId ? 'location' : undefined} href={`#${heading.id}`}>{heading.title}</a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  )
+}
 
 export const ReadingTableOfContents = ({ headings, variant }: Props) => {
   const [isCollapsed, setIsCollapsed] = useState(false)
