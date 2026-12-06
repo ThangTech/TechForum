@@ -1,0 +1,242 @@
+/* Bảng xếp hạng: danh sách bài bên trái, tác giả và cách tính điểm bên phải (màn hẹp thì xếp chồng). */
+.rankings-layout {
+  display: grid;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.rankings-side {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+
+@media (min-width: 900px) {
+  .rankings-layout {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    align-items: start;
+  }
+}
+
+.ranking-card {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.ranking-card__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 16px 20px 12px;
+}
+
+.ranking-card h2 {
+  margin: 0;
+  color: var(--color-heading);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.ranking-card__updated {
+  color: var(--color-quiet);
+  font-size: 0.75rem;
+}
+
+.ranking-card__state {
+  margin: 0;
+  padding: 28px 20px;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.ranking-card__state p {
+  margin: 0 0 12px;
+}
+
+.ranking-card__body--updating {
+  opacity: 0.55;
+  transition: opacity 0.15s;
+}
+
+.ranking-card__more {
+  display: block;
+  padding: 12px 20px;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ranking-card__more:hover,
+.ranking-card__more:focus-visible {
+  background: var(--color-hover);
+}
+
+/* Nút chọn khoảng thời gian và chuyên mục. */
+.ranking-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ranking-pills--scroll {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding: 0 20px 12px;
+  scrollbar-width: thin;
+}
+
+.ranking-pill {
+  flex-shrink: 0;
+  height: 30px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  color: var(--color-muted);
+  background: var(--color-hover);
+  font: inherit;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ranking-pill:hover {
+  color: var(--color-text);
+}
+
+.ranking-pill[aria-pressed='true'] {
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+  font-weight: 600;
+}
+
+.ranking-pill:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+/* Một dòng xếp hạng: hạng, nội dung, độ hot. */
+.ranking-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ranking-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--color-border);
+}
+
+.ranking-row__rank {
+  flex-shrink: 0;
+  width: 24px;
+  color: var(--color-quiet);
+  font-size: 1rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.ranking-row__rank--top1 { color: var(--color-danger); }
+.ranking-row__rank--top2 { color: var(--color-question); }
+.ranking-row__rank--top3 { color: var(--color-primary); }
+
+.ranking-row__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.ranking-row__title {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--color-heading);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.ranking-row__title:hover,
+.ranking-row__title:focus-visible {
+  color: var(--color-primary);
+}
+
+.ranking-row__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin: 4px 0 0;
+  color: var(--color-quiet);
+  font-size: 0.75rem;
+}
+
+.ranking-row__meta a {
+  color: var(--color-muted);
+  text-decoration: none;
+}
+
+.ranking-row__meta a:hover {
+  color: var(--color-primary);
+}
+
+.ranking-row__heat {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-danger);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+/* Bản gọn ở cột phải trang chủ. */
+.ranking-list--compact .ranking-row {
+  padding: 10px 16px;
+  gap: 10px;
+}
+
+.ranking-list--compact .ranking-row__title {
+  font-size: 0.875rem;
+}
+
+/* Cách tính độ hot. */
+.ranking-rules {
+  padding: 16px 20px;
+  font-size: 0.8125rem;
+}
+
+.ranking-rules ul {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-text);
+}
+
+.ranking-rules li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ranking-rules strong {
+  color: var(--color-danger);
+  font-weight: 600;
+}
+
+.ranking-rules p {
+  margin: 0;
+  color: var(--color-muted);
+  line-height: 1.5;
+}

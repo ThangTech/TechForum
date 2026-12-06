@@ -9,6 +9,7 @@ import {
   DiscussionIcon,
   MyTopicsIcon,
   QuestionIcon,
+  RankingIcon,
   StarNavIcon,
 } from '../../../shared/components/NavIcons'
 
@@ -25,6 +26,7 @@ const exploreLinks: ExploreLink[] = [
   { to: appRoutes.questions, label: 'Hỏi đáp', icon: <QuestionIcon /> },
   { to: appRoutes.discussions, label: 'Thảo luận', icon: <DiscussionIcon /> },
   { to: appRoutes.communities, label: 'Cộng đồng', icon: <CommunityIcon /> },
+  { to: appRoutes.rankings, label: 'Bảng xếp hạng', icon: <RankingIcon /> },
 ]
 
 const memberLinks: ExploreLink[] = [

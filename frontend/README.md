@@ -195,6 +195,12 @@ tại `/account`, ô **Kỹ năng**, chọn từ thẻ có sẵn, tối đa 12) 
 nhất trong nội dung công khai. Thành viên có thể theo dõi/bỏ theo dõi người khác;
 khách dùng modal đăng nhập chung.
 
+Trang `/rankings` (**Bảng xếp hạng**) có bảng **Bài viết nổi bật** lọc theo chuyên mục (Tổng hợp và từng chuyên mục)
+và bảng **Tác giả nổi bật**, chọn khoảng **Hôm nay / Tuần này / Tháng này / Mọi thời đại** (`?period=&categoryId=`),
+kèm thẻ **Cách tính độ hot** và giờ cập nhật. Ba hạng đầu có màu riêng. Cột phải trang chủ có khối **Nổi bật tuần này**
+(5 bài) dẫn tới bảng đầy đủ; khối Khám phá có mục **Bảng xếp hạng**. Trên header, mục **Xếp hạng** chỉ hiện khi menu đủ
+chỗ (ẩn ở 981–1100px và dưới 760px).
+
 Trang cá nhân `/members/{id}` chia hai cột từ 900px: bên trái là phần đầu (avatar, tên, giới thiệu,
 nút) và các tab **Bài viết / Câu hỏi / Câu trả lời** kèm số lượng; bên phải là **Thành tích** (bình chọn
 tốt nhận được, lượt đọc bài, điểm danh tiếng), ô Đang theo dõi / Người theo dõi, danh hiệu, kỹ năng và

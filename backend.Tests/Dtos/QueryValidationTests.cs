@@ -73,6 +73,26 @@ public sealed class QueryValidationTests
     }
 
     [Theory]
+    [InlineData(null, 20, true)]
+    [InlineData("week", 1, true)]
+    [InlineData("ALL", 50, true)]
+    [InlineData("year", 20, false)]
+    [InlineData("day", 0, false)]
+    [InlineData("day", 51, false)]
+    public void RankingQuery_ChecksThePeriodAndTheLimit(string? period, int limit, bool valid)
+    {
+        Assert.Equal(valid, IsValid(new RankingQuery { Period = period, Limit = limit }));
+        Assert.Equal(valid, IsValid(new TopicRankingQuery { Period = period, Limit = limit }));
+    }
+
+    [Fact]
+    public void TopicRankingQuery_RefusesAnEmptyCategoryId()
+    {
+        Assert.False(IsValid(new TopicRankingQuery { CategoryId = Guid.Empty }));
+        Assert.True(IsValid(new TopicRankingQuery { CategoryId = Guid.NewGuid() }));
+    }
+
+    [Theory]
     [InlineData(null, true)]
     [InlineData("draft", true)]
     [InlineData("published", true)]

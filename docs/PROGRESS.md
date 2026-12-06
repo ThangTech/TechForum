@@ -280,6 +280,10 @@ kiểm chứng cũ bên dưới được giữ để tra cứu lịch sử.
   tính ở backend, điểm danh tiếng), theo dõi, danh hiệu, kỹ năng; các tab Bài viết /
   Câu hỏi / Câu trả lời có Mới nhất / Nổi bật và Xem thêm. Đã kiểm tra trên Docker
   (desktop, mobile 375px, sáng/tối, không cuộn ngang) ngày 2026-12-06.
+- [x] Bảng xếp hạng bài viết (lọc chuyên mục) và tác giả theo độ hot trong ngày / tuần /
+  tháng / mọi lúc; khối Nổi bật tuần này ở trang chủ. API đã chạy với SQL Server trên
+  Docker cho cả bốn khoảng thời gian; tham số sai trả 400. Kiểm tra trình duyệt
+  1024px, 1366px, mobile 375px, sáng/tối ngày 2026-12-06.
 - [x] Trang kỹ năng hiển thị tổng nội dung công khai, số thành viên và danh sách
   người dùng thẻ theo đóng góp giảm dần.
 - [ ] Kiểm thử tổng hợp Khách, Thành viên A/B và Quản trị viên trên SQL Server

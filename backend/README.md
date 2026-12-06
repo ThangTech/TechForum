@@ -617,6 +617,21 @@ Hai kiểu xếp hạng cho bảng tin `GET /api/topics` (và `/following`):
 Hồ sơ công khai trả `receivedUpvoteCount`: số bình chọn tốt nhận được trên bài và câu trả lời còn công khai;
 từ 10 trở lên thì có danh hiệu "Nội dung hữu ích".
 
+## Bảng xếp hạng
+
+- `GET /api/rankings/topics?period=day|week|month|all&categoryId=&limit=20`: bài công khai có độ hot cao nhất
+  trong khoảng thời gian (mặc định `week`; `day` là 24 giờ qua, `month` là 30 ngày). Mỗi mục có hạng, tiêu đề,
+  loại, chuyên mục, tác giả, `heat` và số lượt đọc / câu trả lời trong khoảng đó.
+- `GET /api/rankings/authors?period=...&limit=20`: tác giả có độ ảnh hưởng cao nhất, kèm danh tiếng và số người
+  theo dõi. Tài khoản đang bị khóa hoặc đã xóa không lên bảng.
+
+Độ hot của bài = lượt đọc × 1 + câu trả lời của người khác × 5 + bình chọn tốt × 10 + lượt lưu của người khác × 10
+(`Services/Rankings/RankingRules.cs`). Chỉ tính hoạt động trong khoảng thời gian: lượt đọc lấy từ bảng `TopicViews`
+(mỗi người một lượt mỗi ngày), "mọi lúc" dùng `ViewCount` của bài. Phiếu trên bài hoặc câu trả lời còn trong 2 giờ ẩn
+điểm không được tính. Độ ảnh hưởng của tác giả = tổng độ hot các bài của họ + bình chọn tốt trên câu trả lời × 10.
+Repository chỉ đếm hoạt động; service cộng điểm và xếp hạng. `limit` từ 1 đến 50; `period` hoặc `categoryId` sai trả
+`400`. Kết quả có output cache công khai và trả `generatedAtUtc` (lúc tính bảng).
+
 ## Câu trả lời được chấp nhận
 
 Tác giả của một Câu hỏi chọn (hoặc đổi) câu trả lời đúng bằng `PUT /api/topics/{id}/answers/{answerId}/accepted`

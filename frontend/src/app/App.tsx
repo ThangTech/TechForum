@@ -17,6 +17,7 @@ import { NotificationsPage } from '../features/notifications/pages/Notifications
 import { ActivityPage } from '../features/members/pages/ActivityPage'
 import { SkillCommunityPage } from '../features/members/pages/SkillCommunityPage'
 import { CommunitiesPage } from '../features/members/pages/CommunitiesPage'
+import { RankingsPage } from '../features/rankings/pages/RankingsPage'
 import { FollowMembersPage } from '../features/members/pages/FollowMembersPage'
 import { MyReportsPage } from '../features/reports/pages/MyReportsPage'
 import { ForgotPasswordPage } from '../features/auth/pages/ForgotPasswordPage'
@@ -118,6 +119,7 @@ const App = () => {
           <Route path="activity" element={<ProtectedRoute><ActivityPage /></ProtectedRoute>} />
           <Route path="reports" element={<ProtectedRoute><MyReportsPage /></ProtectedRoute>} />
           <Route path="communities" element={<CommunitiesPage />} />
+          <Route path="rankings" element={<RankingsPage />} />
           <Route path="privacy" element={<LegalPage kind="privacy" />} />
           <Route path="terms" element={<LegalPage kind="terms" />} />
           <Route path="skills/:tagId" element={<SkillCommunityPage />} />

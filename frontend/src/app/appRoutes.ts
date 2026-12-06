@@ -14,6 +14,7 @@ export const appRoutes = {
   notifications: '/notifications',
   activity: '/activity',
   communities: '/communities',
+  rankings: '/rankings',
   skill: (tagId: string | string) => `/skills/${encodeURIComponent(String(tagId))}`,
   adminReports: '/admin/reports',
   adminCategories: '/admin/categories',

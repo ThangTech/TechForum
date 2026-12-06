@@ -79,3 +79,7 @@ export const ShieldIcon = () => (
 export const StarNavIcon = () => (
   <svg {...iconProps}><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.2 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z" /></svg>
 )
+
+export const RankingIcon = () => (
+  <svg {...iconProps}><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z" /><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3" /></svg>
+)

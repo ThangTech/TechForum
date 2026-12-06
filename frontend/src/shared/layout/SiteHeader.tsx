@@ -33,6 +33,7 @@ export const SiteHeader = () => {
           <NavLink to={appRoutes.questions}>Hỏi đáp</NavLink>
           <NavLink to={appRoutes.discussions}>Thảo luận</NavLink>
           <NavLink to={appRoutes.communities}>Cộng đồng</NavLink>
+          <NavLink className="primary-nav__extra" to={appRoutes.rankings}>Xếp hạng</NavLink>
         </nav>
 
         <HeaderSearch />

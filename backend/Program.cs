@@ -137,6 +137,8 @@ builder.Services.AddScoped<IActivityRepository, ActivityRepository>();
 builder.Services.AddScoped<IActivityService, ActivityService>();
 builder.Services.AddScoped<IQuestionHighlightRepository, QuestionHighlightRepository>();
 builder.Services.AddScoped<IQuestionHighlightService, QuestionHighlightService>();
+builder.Services.AddScoped<IRankingRepository, RankingRepository>();
+builder.Services.AddScoped<IRankingService, RankingService>();
 builder.Services.AddScoped<IPublicStatisticsRepository, PublicStatisticsRepository>();
 builder.Services.AddScoped<IPublicStatisticsService, PublicStatisticsService>();
 builder.Services.AddScoped<IAdminAccountRepository, AdminAccountRepository>();

@@ -189,6 +189,13 @@
   text-underline-offset: 8px;
 }
 
+/* "Xếp hạng" chỉ hiện khi menu đủ chỗ; màn khác vào từ khối Khám phá hoặc cột phải trang chủ. */
+@media (min-width: 981px) and (max-width: 1100px), (max-width: 760px) {
+  .primary-nav__extra {
+    display: none;
+  }
+}
+
 .main-area {
   flex: 1;
   min-width: 0;
@@ -521,6 +528,13 @@
   grid-template-columns: 210px minmax(0, 1fr) 260px;
   align-items: start;
   gap: 20px;
+}
+
+/* Cột phải trang duyệt: bài nổi bật tuần và câu hỏi cộng đồng. */
+.browse-questions {
+  display: grid;
+  gap: 16px;
+  align-content: start;
 }
 
 .browse-filters summary {

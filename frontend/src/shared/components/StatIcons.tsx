@@ -26,3 +26,7 @@ export const StarIcon = () => (
 export const BookmarkIcon = () => (
   <svg {...iconProps}><path d="M6 3h12v18l-6-4-6 4z" /></svg>
 )
+
+export const HeatIcon = () => (
+  <svg {...iconProps}><path d="M12 22c4 0 7-2.7 7-6.8 0-3.1-1.8-5.6-3.6-7.4-.4 1.7-1.3 2.9-2.4 3.4.3-3.5-1.2-6.6-4-9.2-.2 3.3-1.9 5.6-3.4 7.6C4.6 11.1 5 12.2 5 14c0 4.6 3.1 8 7 8z" /></svg>
+)
