@@ -13,6 +13,7 @@ export const appRoutes = {
   account: '/account',
   notifications: '/notifications',
   activity: '/activity',
+  creator: '/creator',
   communities: '/communities',
   rankings: '/rankings',
   skill: (tagId: string | string) => `/skills/${encodeURIComponent(String(tagId))}`,

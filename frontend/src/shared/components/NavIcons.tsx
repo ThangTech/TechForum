@@ -39,6 +39,10 @@ export const ActivityIcon = () => (
   <svg {...iconProps}><path d="M3 12h4l3-8 4 16 3-8h4" /></svg>
 )
 
+export const CreatorIcon = () => (
+  <svg {...iconProps}><path d="M4 20V10" /><path d="M10 20V4" /><path d="M16 20v-7" /><path d="M21 20H3" /></svg>
+)
+
 export const MyTopicsIcon = () => (
   <svg {...iconProps}><path d="M4 20h4l11-11-4-4L4 16z" /><path d="m13.5 6.5 4 4" /></svg>
 )

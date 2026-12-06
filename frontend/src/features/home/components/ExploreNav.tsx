@@ -6,6 +6,7 @@ import {
   ActivityIcon,
   ArticleIcon,
   CommunityIcon,
+  CreatorIcon,
   DiscussionIcon,
   MyTopicsIcon,
   QuestionIcon,
@@ -33,6 +34,7 @@ const memberLinks: ExploreLink[] = [
   { to: appRoutes.saved, label: 'Đã lưu', icon: <StarNavIcon /> },
   { to: appRoutes.activity, label: 'Hoạt động của tôi', icon: <ActivityIcon /> },
   { to: appRoutes.myTopics, label: 'Nội dung của tôi', icon: <MyTopicsIcon /> },
+  { to: appRoutes.creator, label: 'Trung tâm sáng tác', icon: <CreatorIcon /> },
 ]
 
 const renderLinks = (links: ExploreLink[], currentPath: string) => links.map((link) => {

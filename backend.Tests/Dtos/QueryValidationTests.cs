@@ -96,6 +96,32 @@ public sealed class QueryValidationTests
         Assert.Equal(12, new AuthorSuggestionQuery().Limit);
     }
 
+    [Theory]
+    [InlineData(7, true)]
+    [InlineData(30, true)]
+    [InlineData(90, true)]
+    [InlineData(14, false)]
+    [InlineData(0, false)]
+    public void CreatorRangeQuery_OnlyTakesTheOfferedRanges(int days, bool valid)
+    {
+        Assert.Equal(valid, IsValid(new CreatorRangeQuery { Days = days }));
+        Assert.Equal(valid, IsValid(new CreatorTopicQuery { Days = days }));
+        Assert.Equal(30, new CreatorRangeQuery().Days);
+    }
+
+    [Theory]
+    [InlineData(null, true)]
+    [InlineData("Views", true)]
+    [InlineData("bookmarks", true)]
+    [InlineData("score", false)]
+    [InlineData("1", false)]
+    public void CreatorTopicQuery_ChecksTheSort(string? sort, bool valid)
+    {
+        Assert.Equal(valid, IsValid(new CreatorTopicQuery { Sort = sort }));
+        Assert.False(IsValid(new CreatorTopicQuery { PageSize = 51 }));
+        Assert.Equal(10, new CreatorTopicQuery().PageSize);
+    }
+
     [Fact]
     public void TopicRankingQuery_RefusesAnEmptyCategoryId()
     {

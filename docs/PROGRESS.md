@@ -289,6 +289,13 @@ kiểm chứng cũ bên dưới được giữ để tra cứu lịch sử.
   nút Theo dõi và Đổi. Đã chạy API trên Docker với một tài khoản QA (khách, thành viên
   mới, sau khi có sở thích, sau khi theo dõi) và kiểm tra trình duyệt 1366px, mobile
   375px tối ngày 2026-12-06; tài khoản QA đã xóa.
+- [x] Trung tâm sáng tác `/creator`: năm số liệu 7 / 30 / 90 ngày so với kỳ trước, biểu
+  đồ theo ngày và bảng số liệu từng bài. API đã chạy trên Docker ngày 2026-12-06 với
+  hai tài khoản QA (tác giả và người đọc): đủ năm số liệu, không tính lượt tác giả tự
+  lưu, điểm bài mới được ẩn trong bảng, tham số sai trả 400, khách trả 401. Kiểm tra
+  trình duyệt 1366px sáng (đổi số liệu, đổi kỳ, sắp xếp, chú thích khi rê chuột, bảng
+  số liệu từng ngày) và mobile 375px tối (thẻ 2 cột, bảng cuộn ngang trong khung, trang
+  không cuộn ngang) cùng ngày; tài khoản QA đã xóa.
 - [x] Trang kỹ năng hiển thị tổng nội dung công khai, số thành viên và danh sách
   người dùng thẻ theo đóng góp giảm dần.
 - [ ] Kiểm thử tổng hợp Khách, Thành viên A/B và Quản trị viên trên SQL Server

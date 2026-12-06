@@ -7,8 +7,6 @@ namespace TechForum.Api.Services;
 
 public sealed class AdminOverviewService : IAdminOverviewService
 {
-    private static readonly TimeSpan VietnamOffset = TimeSpan.FromHours(7);
-
     private readonly IAdminOverviewRepository repository;
     private readonly TimeProvider timeProvider;
 
@@ -29,7 +27,7 @@ public sealed class AdminOverviewService : IAdminOverviewService
         DateOnly? endDate,
         CancellationToken cancellationToken)
     {
-        var today = DateOnly.FromDateTime(timeProvider.GetUtcNow().ToOffset(VietnamOffset).Date);
+        var today = VietnamTime.Today(timeProvider.GetUtcNow());
         var end = endDate ?? today;
         var start = startDate ?? DateOnly.FromDayNumber(Math.Max(0, end.DayNumber - 29));
         if (start == DateOnly.MinValue || end == DateOnly.MaxValue)
@@ -46,7 +44,7 @@ public sealed class AdminOverviewService : IAdminOverviewService
         }
 
         var data = await repository.GetDashboardAsync(
-            StartOfVietnamDay(start), StartOfVietnamDay(end.AddDays(1)), cancellationToken);
+            VietnamTime.StartOfDayUtc(start), VietnamTime.StartOfDayUtc(end.AddDays(1)), cancellationToken);
         var dailyCounts = data.Activity
             .GroupBy(point => DateOnly.FromDateTime(point.Date))
             .ToDictionary(group => group.Key, group => new AdminActivityPointDto(
@@ -63,7 +61,7 @@ public sealed class AdminOverviewService : IAdminOverviewService
             activity.Sum(point => point.QuestionCount), activity.Sum(point => point.AnswerCount));
         var questions = data.Questions;
         return Result<AdminDashboardDto>.Success(new AdminDashboardDto(
-            start, end, "Asia/Ho_Chi_Minh", MapStatistics(data.Totals), period, activity,
+            start, end, VietnamTime.TimeZoneId, MapStatistics(data.Totals), period, activity,
             data.Categories.Select(category => new AdminCategoryActivityDto(
                 category.CategoryId, category.CategoryName, category.ArticleCount, category.QuestionCount,
                 category.ArticleCount + category.QuestionCount)).ToList(),
@@ -82,8 +80,8 @@ public sealed class AdminOverviewService : IAdminOverviewService
         var pageSize = Math.Clamp(query.PageSize, 1, 50);
         var filter = new AdminAuditFilter(
             query.Keyword?.Trim(), query.AdministratorId?.Trim(), query.Action?.Trim(),
-            query.From.HasValue ? StartOfVietnamDay(query.From.Value) : null,
-            query.To.HasValue ? StartOfVietnamDay(query.To.Value.AddDays(1)) : null);
+            query.From.HasValue ? VietnamTime.StartOfDayUtc(query.From.Value) : null,
+            query.To.HasValue ? VietnamTime.StartOfDayUtc(query.To.Value.AddDays(1)) : null);
         var data = await repository.GetAuditPageAsync(page, pageSize, filter, cancellationToken);
         return new PagedResultDto<AdminAuditLogDto>(
             data.Items.Select(MapAuditLog).ToList(),
@@ -91,11 +89,6 @@ public sealed class AdminOverviewService : IAdminOverviewService
             pageSize,
             data.TotalItems,
             (int)Math.Ceiling(data.TotalItems / (double)pageSize));
-    }
-
-    private static DateTimeOffset StartOfVietnamDay(DateOnly date)
-    {
-        return new DateTimeOffset(date.ToDateTime(TimeOnly.MinValue), VietnamOffset).ToUniversalTime();
     }
 
     private static AdminStatisticsDto MapStatistics(AdminStatisticsData data)

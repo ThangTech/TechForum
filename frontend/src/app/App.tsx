@@ -32,6 +32,9 @@ const WriteTopicPage = lazy(() => import('../features/topics/pages/WriteTopicPag
 })))
 
 // The admin area is only downloaded when an administrator opens it, so visitors do not pay for its pages and charts.
+const CreatorCenterPage = lazy(() => import('../features/creator/pages/CreatorCenterPage').then((module) => ({
+  default: module.CreatorCenterPage,
+})))
 const AdminLayout = lazy(() => import('../features/admin/components/AdminLayout').then((module) => ({ default: module.AdminLayout })))
 const AdminAccountsPage = lazy(() => import('../features/admin/pages/AdminAccountsPage').then((module) => ({ default: module.AdminAccountsPage })))
 const AdminAuditPage = lazy(() => import('../features/admin/pages/AdminAuditPage').then((module) => ({ default: module.AdminAuditPage })))
@@ -117,6 +120,16 @@ const App = () => {
           />
           <Route path="notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
           <Route path="activity" element={<ProtectedRoute><ActivityPage /></ProtectedRoute>} />
+          <Route
+            path="creator"
+            element={
+              <ProtectedRoute>
+                <Suspense fallback={<div className="route-status">Đang tải trung tâm sáng tác…</div>}>
+                  <CreatorCenterPage />
+                </Suspense>
+              </ProtectedRoute>
+            }
+          />
           <Route path="reports" element={<ProtectedRoute><MyReportsPage /></ProtectedRoute>} />
           <Route path="communities" element={<CommunitiesPage />} />
           <Route path="rankings" element={<RankingsPage />} />

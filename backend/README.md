@@ -651,6 +651,28 @@ bài, nếu không là "Viết về #A, #B" (hai thẻ hợp nhất). Không g�
 bị khóa. Thiếu chỗ (thành viên mới, khách) thì lấy thêm từ bảng xếp hạng tác giả tháng này ("Nổi bật trong tháng")
 rồi mọi thời đại ("Tác giả nổi bật"). Output cache công khai chỉ áp dụng cho khách; thành viên luôn nhận kết quả riêng.
 
+## Trung tâm sáng tác
+
+Cần đăng nhập; mỗi thành viên chỉ xem số liệu nội dung của chính mình (không có output cache).
+
+- `GET /api/creator/overview?days=7|30|90` (mặc định 30): `totals` (tổng tới nay), `period` (trong `days` ngày gần nhất
+  tính cả hôm nay), `previousPeriod` (khoảng liền trước cùng độ dài, để so sánh), `topicCount` và `series` (một điểm
+  mỗi ngày, kể cả ngày không có hoạt động). Số ngày khác trả `400`.
+- `GET /api/creator/topics?days=&sort=newest|views|answers|upvotes|bookmarks&page=1&pageSize=10`: bài công khai của
+  tác giả kèm lượt đọc trong khoảng đã chọn và các tổng của bài. `views` xếp theo lượt đọc trong khoảng. Bài còn trong
+  2 giờ ẩn điểm trả `upvoteCount = 0`, `scoreHidden = true` và tính là 0 khi xếp theo bình chọn.
+
+Năm số liệu (`Services/Creator/CreatorStatsService.cs`, đếm ở `Data/Repositories/Creator/CreatorStatsRepository.cs`),
+chỉ trên nội dung đang công khai:
+
+- Lượt đọc: dòng `TopicViews` của bài (mỗi người một lượt mỗi ngày), tổng là `ViewCount` của các bài.
+- Bình chọn tốt: phiếu tốt trên bài và câu trả lời của tác giả, giống số trên trang cá nhân.
+- Lượt lưu: người khác lưu bài (tác giả tự lưu không tính).
+- Câu trả lời nhận được: câu trả lời và phản hồi của người khác trên bài của tác giả.
+- Người theo dõi mới: lượt theo dõi tác giả.
+
+Ngày tính theo giờ Việt Nam (`Services/Common/VietnamTime.cs`, dùng chung với tổng quan quản trị) và nhóm ngay trong SQL.
+
 ## Câu trả lời được chấp nhận
 
 Tác giả của một Câu hỏi chọn (hoặc đổi) câu trả lời đúng bằng `PUT /api/topics/{id}/answers/{answerId}/accepted`

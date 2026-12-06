@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using TechForum.Api.Enums;
 using TechForum.Api.Models;
+using TechForum.Api.Services;
 
 namespace TechForum.Api.Data.Repositories;
 
@@ -41,7 +42,7 @@ public sealed class AdminOverviewRepository : IAdminOverviewRepository
 
         // Nhóm tại SQL theo ngày Việt Nam; chỉ tải các tổng ngày, không tải toàn bộ nội dung.
         var topicDays = await topics
-            .GroupBy(topic => topic.PublishedAtUtc!.Value.AddHours(7).Date)
+            .GroupBy(topic => topic.PublishedAtUtc!.Value.AddHours(VietnamTime.OffsetHours).Date)
             .Select(group => new AdminActivityData(
                 group.Key, 0,
                 group.Count(topic => topic.Type == TopicType.Article),
@@ -49,12 +50,12 @@ public sealed class AdminOverviewRepository : IAdminOverviewRepository
             .ToListAsync(cancellationToken);
         var memberDays = await dbContext.Users.AsNoTracking()
             .Where(user => user.CreatedAtUtc >= startUtc && user.CreatedAtUtc < endUtcExclusive)
-            .GroupBy(user => user.CreatedAtUtc.AddHours(7).Date)
+            .GroupBy(user => user.CreatedAtUtc.AddHours(VietnamTime.OffsetHours).Date)
             .Select(group => new AdminActivityData(group.Key, group.Count(), 0, 0, 0))
             .ToListAsync(cancellationToken);
         var answerDays = await PublicAnswers()
             .Where(answer => answer.CreatedAtUtc >= startUtc && answer.CreatedAtUtc < endUtcExclusive)
-            .GroupBy(answer => answer.CreatedAtUtc.AddHours(7).Date)
+            .GroupBy(answer => answer.CreatedAtUtc.AddHours(VietnamTime.OffsetHours).Date)
             .Select(group => new AdminActivityData(group.Key, 0, 0, 0, group.Count()))
             .ToListAsync(cancellationToken);
         var activity = topicDays.Concat(memberDays).Concat(answerDays).ToList();

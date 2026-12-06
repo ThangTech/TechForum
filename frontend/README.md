@@ -206,6 +206,13 @@ mỗi lần kèm lý do gợi ý (thẻ hợp sở thích, đã đọc bài củ
 dõi**. Nút **Đổi** chỉ hiện khi có hơn 3 gợi ý và xoay vòng qua các nhóm 3 người (lấy tối đa 12). Khách bấm Theo dõi
 thì mở modal đăng nhập. Không có ai để gợi ý thì khối không hiện.
 
+Trang `/creator` (**Trung tâm sáng tác**, cần đăng nhập; mở từ menu tài khoản hoặc mục **Của bạn** ở cột trái) có
+năm thẻ số liệu (Lượt đọc, Bình chọn tốt, Lượt lưu, Câu trả lời nhận được, Người theo dõi mới) cho **7 / 30 / 90
+ngày**, mỗi thẻ ghi mức tăng giảm so với kỳ trước và tổng tới nay. Bấm một thẻ để biểu đồ đường bên dưới đổi sang số
+liệu đó; ngay dưới biểu đồ có bảng số liệu từng ngày. Bảng **Số liệu từng bài** sắp xếp được theo mới đăng, đọc nhiều
+trong kỳ, bình chọn, lượt lưu, câu trả lời. Khoảng ngày, số liệu đang xem, cách sắp xếp và trang nằm trên địa chỉ
+(`?days=&metric=&sort=&page=`). Trang tải riêng (lazy) vì dùng `@mui/x-charts`.
+
 Trang cá nhân `/members/{id}` chia hai cột từ 900px: bên trái là phần đầu (avatar, tên, giới thiệu,
 nút) và các tab **Bài viết / Câu hỏi / Câu trả lời** kèm số lượng; bên phải là **Thành tích** (bình chọn
 tốt nhận được, lượt đọc bài, điểm danh tiếng), ô Đang theo dõi / Người theo dõi, danh hiệu, kỹ năng và
