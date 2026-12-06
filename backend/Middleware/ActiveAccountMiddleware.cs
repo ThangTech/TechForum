@@ -2,10 +2,11 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using TechForum.Api.Constants;
 using TechForum.Api.Models;
+using TechForum.Api.Services;
 
 namespace TechForum.Api.Middleware;
 
-// Token hợp lệ vẫn bị từ chối khi tài khoản đã bị khóa hoặc security stamp đã đổi (ví dụ sau khi đổi mật khẩu).
+// Token hợp lệ vẫn bị từ chối khi quản trị viên đã khóa tài khoản hoặc security stamp đã đổi (ví dụ sau khi đổi mật khẩu).
 public sealed class ActiveAccountMiddleware
 {
     public const string CurrentUserItemKey = "TechForum.CurrentUser";
@@ -28,7 +29,9 @@ public sealed class ActiveAccountMiddleware
         }
 
         var user = await userManager.GetUserAsync(context.User);
-        var isLockedOut = user is not null && await userManager.IsLockedOutAsync(user);
+        // Khóa tạm vì nhập sai mật khẩu chỉ chặn đăng nhập mới, không đá phiên đang dùng (xem AccountLockoutRules).
+        var isLockedOut = user is not null && !AccountLockoutRules.IsTemporaryLock(user) &&
+            await userManager.IsLockedOutAsync(user);
         var stampClaim = context.User.FindFirst(AuthClaimTypes.SecurityStamp)?.Value;
         var isCurrentSession = user is not null && !string.IsNullOrWhiteSpace(stampClaim) &&
             string.Equals(user.SecurityStamp, stampClaim, StringComparison.Ordinal);
@@ -46,7 +49,7 @@ public sealed class ActiveAccountMiddleware
             Status = StatusCodes.Status401Unauthorized,
             Title = "Phiên đăng nhập không còn hiệu lực",
             Detail = isLockedOut
-                ? "Tài khoản đã bị khóa."
+                ? "Tài khoản đã bị quản trị viên khóa."
                 : "Thông tin bảo mật đã thay đổi hoặc tài khoản không còn tồn tại. Vui lòng đăng nhập lại."
         });
     }

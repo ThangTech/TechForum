@@ -181,6 +181,52 @@ public sealed class PasswordRecoveryServiceTests
             Options.Create(new RecoveryEmailOptions { FrontendUrl = url }),
             TimeProvider.System, NullLogger<PasswordRecoveryService>.Instance);
 
+    [Fact]
+    public async Task ResetAsync_EndsALockFromWrongPasswords()
+    {
+        var user = User();
+        user.LockoutEnd = DateTimeOffset.UtcNow.AddMinutes(10);
+        var repository = new FakeRepository { User = user };
+
+        Assert.True(await Create(repository, new FakeSender()).ResetAsync(new ResetPasswordRequest
+        {
+            Email = "member@example.com", Token = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes("valid-token")), NewPassword = "Valid!2026"
+        }, default));
+
+        Assert.True(repository.EndedTemporaryLock);
+    }
+
+    [Fact]
+    public async Task ResetAsync_KeepsALockSetByAnAdministrator()
+    {
+        var user = User();
+        user.LockoutEnd = DateTimeOffset.UtcNow.AddDays(3);
+        user.LockReason = "Spam lặp lại";
+        var repository = new FakeRepository { User = user };
+
+        await Create(repository, new FakeSender()).ResetAsync(new ResetPasswordRequest
+        {
+            Email = "member@example.com", Token = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes("valid-token")), NewPassword = "Valid!2026"
+        }, default);
+
+        Assert.False(repository.EndedTemporaryLock);
+    }
+
+    [Fact]
+    public async Task ResetAsync_WithAWrongToken_LeavesTheLock()
+    {
+        var user = User();
+        user.LockoutEnd = DateTimeOffset.UtcNow.AddMinutes(10);
+        var repository = new FakeRepository { User = user, ResetResult = IdentityResult.Failed() };
+
+        Assert.False(await Create(repository, new FakeSender()).ResetAsync(new ResetPasswordRequest
+        {
+            Email = "member@example.com", Token = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes("expired-token")), NewPassword = "Valid!2026"
+        }, default));
+
+        Assert.False(repository.EndedTemporaryLock);
+    }
+
     private sealed class FakeRepository : IPasswordRecoveryRepository
     {
         public ApplicationUser? User { get; init; }
@@ -193,6 +239,8 @@ public sealed class PasswordRecoveryServiceTests
         public Task<string> GenerateTokenAsync(ApplicationUser user) => Task.FromResult(GeneratedToken);
         public Task<IdentityResult> ResetAsync(ApplicationUser user, string token, string password) { ResetToken = token; return Task.FromResult(ResetResult); }
         public Task<IdentityResult> MarkEmailConfirmedAsync(ApplicationUser user) { user.EmailConfirmed = true; return Task.FromResult(IdentityResult.Success); }
+        public bool EndedTemporaryLock { get; private set; }
+        public Task EndTemporaryLockAsync(ApplicationUser user) { EndedTemporaryLock = true; return Task.CompletedTask; }
     }
 
     private sealed class FakeSender : IEmailSender

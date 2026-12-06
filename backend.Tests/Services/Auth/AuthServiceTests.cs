@@ -183,6 +183,65 @@ public sealed class AuthServiceTests
     }
 
     [Fact]
+    public async Task LoginAsync_WhenPasswordIsWrong_WarnsAboutTheLock()
+    {
+        var repository = new FakeAccountRepository { CheckPasswordResult = SignInResult.Failed };
+        repository.UsersByEmail["member@example.com"] = CreateUser();
+        var service = CreateService(repository, new FakeRefreshTokenRepository());
+
+        var wrongPassword = await service.LoginAsync(
+            new LoginRequest { Email = "member@example.com", Password = "SaiMatKhau!1" },
+            CancellationToken.None);
+        var unknownEmail = await service.LoginAsync(
+            new LoginRequest { Email = "nobody@example.com", Password = "SaiMatKhau!1" },
+            CancellationToken.None);
+
+        Assert.Contains("Nhập sai 5 lần liên tiếp", wrongPassword.Message);
+        Assert.Contains("15 phút", wrongPassword.Message);
+        // Email chưa đăng ký nhận đúng lời nhắn đó, nên không đoán được email nào có tài khoản.
+        Assert.Equal(wrongPassword.Message, unknownEmail.Message);
+    }
+
+    [Fact]
+    public async Task LoginAsync_WhenLockedForWrongPasswords_SaysWhenToTryAgain()
+    {
+        var user = CreateUser();
+        user.LockoutEnd = CurrentTime.AddMinutes(11).AddSeconds(20);
+        var repository = new FakeAccountRepository { CheckPasswordResult = SignInResult.LockedOut };
+        repository.UsersByEmail[user.Email!] = user;
+        var service = CreateService(repository, new FakeRefreshTokenRepository());
+
+        var result = await service.LoginAsync(
+            new LoginRequest { Email = user.Email!, Password = "TechForum!2026" },
+            CancellationToken.None);
+
+        Assert.Equal(ErrorType.Locked, result.Error);
+        Assert.Equal("Tài khoản đang tạm khóa", result.Title);
+        Assert.Contains("thử lại sau 12 phút", result.Message);
+        Assert.Contains("Quên mật khẩu", result.Message);
+        Assert.DoesNotContain("liên hệ quản trị viên", result.Message);
+    }
+
+    [Fact]
+    public async Task LoginAsync_WhenLockedByAnAdministrator_AsksToContactThem()
+    {
+        var user = CreateUser();
+        user.LockoutEnd = CurrentTime.AddDays(3);
+        user.LockReason = "Spam lặp lại";
+        var repository = new FakeAccountRepository { CheckPasswordResult = SignInResult.LockedOut };
+        repository.UsersByEmail[user.Email!] = user;
+        var service = CreateService(repository, new FakeRefreshTokenRepository());
+
+        var result = await service.LoginAsync(
+            new LoginRequest { Email = user.Email!, Password = "TechForum!2026" },
+            CancellationToken.None);
+
+        Assert.Equal(ErrorType.Locked, result.Error);
+        Assert.Equal("Tài khoản đang bị khóa", result.Title);
+        Assert.Contains("liên hệ quản trị viên", result.Message);
+    }
+
+    [Fact]
     public async Task RefreshAsync_RotatesTokenAndKeepsTheSameLifetime()
     {
         var (service, _, refreshTokens, firstTokens) = await LoginAsync(rememberMe: true);
@@ -280,15 +339,31 @@ public sealed class AuthServiceTests
     }
 
     [Fact]
-    public async Task RefreshAsync_WhenAccountIsLocked_RevokesTokensAndReturnsLockedOut()
+    public async Task RefreshAsync_WhenLockedByAnAdministrator_RevokesTokensAndReturnsLockedOut()
+    {
+        var (service, repository, refreshTokens, firstTokens) = await LoginAsync(rememberMe: true);
+        repository.IsLockedOut = true;
+        foreach (var user in repository.UsersByEmail.Values)
+        {
+            user.LockReason = "Vi phạm nội quy";
+        }
+
+        var result = await service.RefreshAsync(firstTokens.RefreshToken, CancellationToken.None);
+
+        Assert.Equal(ErrorType.Locked, result.Error);
+        Assert.All(refreshTokens.Tokens, token => Assert.NotNull(token.RevokedAtUtc));
+    }
+
+    [Fact]
+    public async Task RefreshAsync_WhenLockedOnlyForWrongPasswords_KeepsTheSession()
     {
         var (service, repository, refreshTokens, firstTokens) = await LoginAsync(rememberMe: true);
         repository.IsLockedOut = true;
 
         var result = await service.RefreshAsync(firstTokens.RefreshToken, CancellationToken.None);
 
-        Assert.Equal(ErrorType.Locked, result.Error);
-        Assert.All(refreshTokens.Tokens, token => Assert.NotNull(token.RevokedAtUtc));
+        Assert.True(result.Succeeded);
+        Assert.Null(refreshTokens.Tokens[1].RevokedAtUtc);
     }
 
     [Fact]

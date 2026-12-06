@@ -9,4 +9,6 @@ public interface IPasswordRecoveryRepository
     Task<string> GenerateTokenAsync(ApplicationUser user);
     Task<IdentityResult> ResetAsync(ApplicationUser user, string token, string password);
     Task<IdentityResult> MarkEmailConfirmedAsync(ApplicationUser user);
+    // Mở khóa tạm do nhập sai mật khẩu và đếm lại số lần sai từ 0.
+    Task EndTemporaryLockAsync(ApplicationUser user);
 }

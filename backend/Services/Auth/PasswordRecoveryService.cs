@@ -99,6 +99,12 @@ public sealed class PasswordRecoveryService : IPasswordRecoveryService
         // Link đặt lại mật khẩu được gửi tới chính email này, nên người mở được nó là chủ email.
         await repository.MarkEmailConfirmedAsync(user);
 
+        // Chủ email đã đổi mật khẩu nên không cần chờ hết khóa tạm do nhập sai; khóa của quản trị viên vẫn giữ.
+        if (AccountLockoutRules.IsTemporaryLock(user))
+        {
+            await repository.EndTemporaryLockAsync(user);
+        }
+
         // Identity đổi SecurityStamp nên access token cũ hết hiệu lực.
         // Thu hồi refresh token để các thiết bị khác không tự đăng nhập lại.
         await refreshTokenRepository.RevokeAllForUserAsync(

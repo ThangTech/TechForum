@@ -69,7 +69,8 @@ ghi địa chỉ hay token vào log. Không bật ghi nội dung request cho hai
 khi thành công hoặc 400 khi token/mật khẩu không hợp lệ. Liên kết có hiệu lực
 30 phút, token nằm trong fragment URL và không dùng lại được. Sau reset, access
 token cũ mất hiệu lực ở request tiếp theo và mọi refresh token bị thu hồi; khóa
-kiểm duyệt vẫn được giữ nguyên.
+kiểm duyệt vẫn được giữ nguyên, còn khóa tạm vì nhập sai mật khẩu được mở luôn (chủ email
+đã chứng minh quyền) và số lần nhập sai đếm lại từ 0.
 Giới hạn theo IP: 5 yêu cầu gửi email và 20 lần đặt lại mật khẩu mỗi 15 phút,
 hai ngân sách độc lập.
 
@@ -401,7 +402,12 @@ Xác thực dùng ASP.NET Core Identity để quản lý tài khoản và JWT đ
   token của tài khoản đó. Đổi mật khẩu, đặt lại mật khẩu và khóa tài khoản cũng
   thu hồi mọi refresh token.
 - Middleware kiểm tra khóa tài khoản và security stamp trên mỗi request, nên
-  access token của tài khoản bị khóa hoặc vừa đổi mật khẩu bị từ chối ngay.
+  access token của tài khoản bị quản trị viên khóa hoặc vừa đổi mật khẩu bị từ chối ngay.
+- Nhập sai mật khẩu 5 lần liên tiếp thì tài khoản bị khóa tạm 15 phút (`Services/Auth/AccountLockoutRules.cs`, dùng
+  chung cho cấu hình Identity và lời nhắn). Lời nhắn 401 luôn nhắc quy tắc này, giống nhau dù email có tồn tại hay không.
+  Khi đang khóa tạm, 423 nói rõ còn bao nhiêu phút và gợi ý "Quên mật khẩu?"; khóa của quản trị viên (có `LockReason`)
+  mới nhắn liên hệ quản trị viên. Khóa tạm chỉ chặn đăng nhập mới: phiên đang dùng vẫn chạy và vẫn làm mới được, để
+  người lạ gõ sai email của bạn không đăng xuất được bạn. Khóa của quản trị viên thì chặn và thu hồi mọi phiên.
 - Cấu hình: `Jwt__SigningKey` (bắt buộc, ít nhất 32 ký tự; backend không chạy
   nếu thiếu), `Jwt__Issuer`, `Jwt__Audience`, `Jwt__AccessTokenMinutes`,
   `Jwt__RefreshTokenDays`, `Jwt__ShortRefreshTokenDays`. Key trong

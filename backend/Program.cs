@@ -83,8 +83,8 @@ builder.Services
         options.Password.RequireUppercase = true;
         options.Password.RequireNonAlphanumeric = true;
         options.Lockout.AllowedForNewUsers = true;
-        options.Lockout.MaxFailedAccessAttempts = 5;
-        options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+        options.Lockout.MaxFailedAccessAttempts = AccountLockoutRules.MaxFailedAttempts;
+        options.Lockout.DefaultLockoutTimeSpan = AccountLockoutRules.LockoutDuration;
         options.Tokens.EmailConfirmationTokenProvider = EmailConfirmationTokenProvider.ProviderName;
     })
     .AddRoles<IdentityRole>()

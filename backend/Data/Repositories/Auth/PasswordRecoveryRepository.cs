@@ -19,6 +19,13 @@ public sealed class PasswordRecoveryRepository : IPasswordRecoveryRepository
         return userManager.ResetPasswordAsync(user, token, password);
     }
 
+    // Bỏ thời hạn khóa và đếm lại số lần nhập sai từ 0.
+    public async Task EndTemporaryLockAsync(ApplicationUser user)
+    {
+        await userManager.SetLockoutEndDateAsync(user, null);
+        await userManager.ResetAccessFailedCountAsync(user);
+    }
+
     public async Task<IdentityResult> MarkEmailConfirmedAsync(ApplicationUser user)
     {
         if (user.EmailConfirmed)

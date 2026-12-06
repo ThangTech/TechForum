@@ -101,7 +101,7 @@ public sealed class AuthService : IAuthService
 
         if (signInResult.IsLockedOut)
         {
-            return Locked();
+            return Locked(user);
         }
 
         if (!signInResult.Succeeded)
@@ -140,7 +140,7 @@ public sealed class AuthService : IAuthService
         }
         if (await accountRepository.IsLockedOutAsync(user))
         {
-            return Locked();
+            return Locked(user);
         }
 
         // Đăng nhập bằng Google luôn được ghi nhớ như khi chọn "Duy trì đăng nhập".
@@ -261,10 +261,12 @@ public sealed class AuthService : IAuthService
             return SessionExpired();
         }
 
-        if (await accountRepository.IsLockedOutAsync(user))
+        // Khóa tạm vì nhập sai mật khẩu chỉ chặn đăng nhập mới: phiên đã đăng nhập vẫn giữ, nếu không thì người lạ gõ
+        // sai email của bạn 5 lần cũng đăng xuất được bạn. Khóa của quản trị viên thì thu hồi mọi phiên.
+        if (!AccountLockoutRules.IsTemporaryLock(user) && await accountRepository.IsLockedOutAsync(user))
         {
             await refreshTokenRepository.RevokeAllForUserAsync(user.Id, now, cancellationToken);
-            return Locked();
+            return Locked(user);
         }
 
         // Token mới giữ nguyên thời hạn và kiểu cookie (ghi nhớ hay không) của token mà nó thay thế.
@@ -446,9 +448,12 @@ public sealed class AuthService : IAuthService
         return Result<AuthSession>.Fail(ErrorType.Conflict, "Email đã được sử dụng", "Vui lòng đăng nhập hoặc dùng một email khác.");
     }
 
+    // Lời nhắn giống nhau dù email có tồn tại hay không, để không lộ email nào đã đăng ký.
     private static Result<AuthSession> LoginFailed()
     {
-        return Result<AuthSession>.Fail(ErrorType.Unauthorized, "Đăng nhập không thành công", "Email hoặc mật khẩu không chính xác.");
+        return Result<AuthSession>.Fail(ErrorType.Unauthorized, "Đăng nhập không thành công",
+            $"Email hoặc mật khẩu không chính xác. Nhập sai {AccountLockoutRules.MaxFailedAttempts} lần liên tiếp thì " +
+            $"tài khoản bị khóa tạm {AccountLockoutRules.LockoutMinutes} phút.");
     }
 
     private static Result<AuthSession> SessionExpired()
@@ -456,9 +461,20 @@ public sealed class AuthService : IAuthService
         return Result<AuthSession>.Fail(ErrorType.Unauthorized, "Phiên đăng nhập đã hết hạn", "Vui lòng đăng nhập lại.");
     }
 
-    private static Result<AuthSession> Locked()
+    // Khóa tạm vì nhập sai mật khẩu: nói rõ khi nào thử lại được (kể cả với tài khoản quản trị viên).
+    // Khóa của quản trị viên: người dùng cần liên hệ quản trị viên.
+    private Result<AuthSession> Locked(ApplicationUser user)
     {
-        return Result<AuthSession>.Fail(ErrorType.Locked, "Tài khoản đang bị khóa", "Vui lòng liên hệ quản trị viên để được hỗ trợ.");
+        if (!AccountLockoutRules.IsTemporaryLock(user))
+        {
+            return Result<AuthSession>.Fail(ErrorType.Locked, "Tài khoản đang bị khóa",
+                "Tài khoản đã bị quản trị viên khóa. Vui lòng liên hệ quản trị viên để được hỗ trợ.");
+        }
+
+        var minutes = AccountLockoutRules.MinutesLeft(user.LockoutEnd, timeProvider.GetUtcNow());
+        return Result<AuthSession>.Fail(ErrorType.Locked, "Tài khoản đang tạm khóa",
+            $"Bạn đã nhập sai mật khẩu {AccountLockoutRules.MaxFailedAttempts} lần liên tiếp nên tài khoản tạm khóa. " +
+            $"Hãy thử lại sau {minutes} phút, hoặc bấm \"Quên mật khẩu?\" để đặt lại mật khẩu và đăng nhập ngay.");
     }
 
     private static IReadOnlyDictionary<string, string[]> MapIdentityErrors(
