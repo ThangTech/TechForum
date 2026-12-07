@@ -59,7 +59,7 @@ export const getAnswers = async (
 export const createAnswer = async (topicId: string, bodyHtml: string, parentAnswerId?: string): Promise<Answer> =>
   parseAnswer(await apiRequest(`/api/topics/${topicId}/answers`, {
     method: 'POST',
-    body: JSON.stringify({ bodyHtml, parentAnswerId }),
+    data: { bodyHtml, parentAnswerId },
   }))
 
 export const acceptAnswer = async (topicId: string, answerId: string): Promise<Answer> =>
@@ -70,7 +70,7 @@ export const acceptAnswer = async (topicId: string, answerId: string): Promise<A
 export const updateAnswer = async (topicId: string, answerId: string, bodyHtml: string): Promise<Answer> =>
   parseAnswer(await apiRequest(`/api/topics/${topicId}/answers/${answerId}`, {
     method: 'PUT',
-    body: JSON.stringify({ bodyHtml }),
+    data: { bodyHtml },
   }))
 
 export const deleteAnswer = async (topicId: string, answerId: string): Promise<void> =>

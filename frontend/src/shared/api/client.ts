@@ -1,5 +1,16 @@
+import axios, { AxiosError, type InternalAxiosRequestConfig } from 'axios'
+import { isRecord } from './guards'
 import { getProblemMessage } from './problemMessage'
-import type { ApiAuthHandlers, ApiRequestInit, ProblemDetails } from '../types/client'
+import type { ApiAuthHandlers, ApiRequestOptions, ProblemDetails } from '../types/client'
+
+declare module 'axios' {
+  interface AxiosRequestConfig {
+    // Đăng nhập, đăng ký, làm mới và đăng xuất: không gửi token, không làm mới sau 401.
+    skipAuth?: boolean
+    // Đã gửi lại một lần với token mới; 401 lần này là lỗi thật.
+    authRetried?: boolean
+  }
+}
 
 const configuredBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim()
 
@@ -10,6 +21,12 @@ export const getApiBaseUrl = (configured: string | undefined): string =>
   (configured || 'http://localhost:5045').replace(/\/$/, '')
 
 export const apiBaseUrl = getApiBaseUrl(configuredBaseUrl)
+
+// API trên Render (gói miễn phí) và Azure SQL đều ngủ khi vắng người; yêu cầu đầu tiên lúc đánh thức có thể mất gần
+// một phút, nên không đặt ngắn hơn.
+export const API_TIMEOUT_MS = 60_000
+// Tải ảnh, video (video tới 20 MB) trên mạng chậm.
+export const UPLOAD_TIMEOUT_MS = 5 * 60_000
 
 export class ApiError extends Error {
   readonly status: number
@@ -23,86 +40,75 @@ export class ApiError extends Error {
   }
 }
 
+export const apiClient = axios.create({
+  baseURL: apiBaseUrl,
+  timeout: API_TIMEOUT_MS,
+  // Gửi cookie HttpOnly chứa refresh token tới /api/auth/refresh và /api/auth/logout.
+  withCredentials: true,
+  headers: { Accept: 'application/json' },
+  // Quá thời gian thì axios báo mã ETIMEDOUT, tách khỏi ECONNABORTED (trình duyệt tự hủy yêu cầu).
+  transitional: { clarifyTimeoutError: true },
+})
+
 let authHandlers: ApiAuthHandlers | null = null
 
 export const configureApiAuth = (handlers: ApiAuthHandlers | null) => {
   authHandlers = handlers
 }
 
-const readProblem = async (response: Response): Promise<ProblemDetails | null> => {
-  const contentType = response.headers.get('content-type')
-  const mediaType = contentType?.split(';', 1)[0]?.trim().toLowerCase()
-  if (mediaType !== 'application/json' && !mediaType?.endsWith('+json')) {
-    return null
-  }
-
-  try {
-    return (await response.json()) as ProblemDetails
-  } catch {
-    return null
-  }
+const readBearerToken = (config: InternalAxiosRequestConfig): string | null => {
+  const header = config.headers.get('Authorization')
+  return typeof header === 'string' ? header.replace(/^Bearer /, '') : null
 }
 
-const toApiError = (response: Response, problem: ProblemDetails | null) => {
-  // Never the English title that ASP.NET writes by itself: see getProblemMessage.
-  const message = getProblemMessage(problem, response.status)
-  return new ApiError(response.status, message, problem?.errors)
+const toApiError = (error: unknown): unknown => {
+  // Yêu cầu bị hủy (React Query bỏ truy vấn cũ) giữ nguyên để React Query tự bỏ qua; lỗi khác không phải của axios
+  // (ví dụ lỗi khi làm mới phiên) cũng giữ nguyên.
+  if (axios.isCancel(error) || !axios.isAxiosError(error)) return error
+
+  if (error.response) {
+    const { status, data } = error.response
+    // nginx có thể trả trang HTML (502), khi đó không có ProblemDetails.
+    const problem = isRecord(data) ? (data as ProblemDetails) : null
+    // Never the English title that ASP.NET writes by itself: see getProblemMessage.
+    return new ApiError(status, getProblemMessage(problem, status), problem?.errors)
+  }
+
+  if (error.code === AxiosError.ETIMEDOUT) {
+    return new ApiError(0, 'Máy chủ phản hồi quá lâu. Vui lòng thử lại sau ít phút.')
+  }
+
+  return new ApiError(0, 'Không thể kết nối tới TechForum. Vui lòng thử lại.')
 }
 
-const sendRequest = async (
-  path: string,
-  init: RequestInit,
-  accessToken: string | null,
-): Promise<Response> => {
-  const headers = new Headers(init.headers)
-  headers.set('Accept', 'application/json')
+// Gắn access token hiện tại. Lần gửi lại sau khi làm mới đã có token mới sẵn.
+apiClient.interceptors.request.use(async (config) => {
+  if (config.skipAuth || config.authRetried || !authHandlers) return config
 
-  if (init.body != null && !(init.body instanceof FormData) && !headers.has('Content-Type')) {
-    headers.set('Content-Type', 'application/json')
-  }
+  const accessToken = await authHandlers.getAccessToken()
+  if (accessToken) config.headers.set('Authorization', `Bearer ${accessToken}`)
+  return config
+})
 
-  if (accessToken) {
-    headers.set('Authorization', `Bearer ${accessToken}`)
-  }
-
-  try {
-    // credentials: include sends the HttpOnly refresh cookie to /api/auth/refresh and /api/auth/logout.
-    return await fetch(`${apiBaseUrl}${path}`, {
-      ...init,
-      credentials: 'include',
-      headers,
-    })
-  } catch (error) {
-    if (error instanceof DOMException && error.name === 'AbortError') {
-      throw error
-    }
-
-    throw new ApiError(0, 'Không thể kết nối tới TechForum. Vui lòng thử lại.')
-  }
-}
-
-export const apiRequest = async <T>(path: string, init: ApiRequestInit = {}): Promise<T> => {
-  const { skipAuth = false, ...fetchInit } = init
-  const handlers = skipAuth ? null : authHandlers
-
-  const accessToken = handlers ? await handlers.getAccessToken() : null
-  let response = await sendRequest(path, fetchInit, accessToken)
-
-  // An expired access token: get a new one once and send the same request again.
-  if (response.status === 401 && handlers) {
-    const refreshedToken = await handlers.refreshAccessToken()
-    if (refreshedToken && refreshedToken !== accessToken) {
-      response = await sendRequest(path, fetchInit, refreshedToken)
+// Access token hết hạn (401): làm mới một lần rồi gửi lại đúng yêu cầu đó. Mọi lỗi còn lại thành ApiError.
+apiClient.interceptors.response.use(undefined, async (error: unknown) => {
+  if (axios.isAxiosError(error) && error.config && error.response?.status === 401) {
+    const config = error.config
+    if (!config.skipAuth && !config.authRetried && authHandlers) {
+      const refreshedToken = await authHandlers.refreshAccessToken()
+      if (refreshedToken && refreshedToken !== readBearerToken(config)) {
+        config.authRetried = true
+        config.headers.set('Authorization', `Bearer ${refreshedToken}`)
+        return apiClient.request(config)
+      }
     }
   }
 
-  if (!response.ok) {
-    throw toApiError(response, await readProblem(response))
-  }
+  throw toApiError(error)
+})
 
-  if (response.status === 204) {
-    return undefined as T
-  }
-
-  return (await response.json()) as T
+export const apiRequest = async <T>(path: string, options: ApiRequestOptions = {}): Promise<T> => {
+  const response = await apiClient.request<T>({ url: path, ...options })
+  // 204, hoặc 202 không có nội dung: axios trả chuỗi rỗng.
+  return (response.status === 204 || response.data === '' ? undefined : response.data) as T
 }

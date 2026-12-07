@@ -27,17 +27,17 @@ export const getAdminTags = async (signal?: AbortSignal): Promise<AdminTag[]> =>
 export const createAdminTag = async (input: SaveTagInput): Promise<AdminTag> =>
   parseTag(await apiRequest('/api/admin/tags', {
     method: 'POST',
-    body: JSON.stringify(input),
+    data: input,
   }))
 
 export const updateAdminTag = async (id: string, input: SaveTagInput): Promise<AdminTag> =>
   parseTag(await apiRequest(`/api/admin/tags/${id}`, {
     method: 'PUT',
-    body: JSON.stringify(input),
+    data: input,
   }))
 
 export const setAdminTagActive = async (id: string, isActive: boolean): Promise<AdminTag> =>
   parseTag(await apiRequest(`/api/admin/tags/${id}/active`, {
     method: 'PUT',
-    body: JSON.stringify({ isActive }),
+    data: { isActive },
   }))

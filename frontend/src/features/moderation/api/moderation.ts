@@ -14,7 +14,7 @@ const isContentCheckResult = (value: unknown): value is ContentCheckResult =>
 export const checkContent = async (input: ContentCheckInput, signal?: AbortSignal): Promise<ContentCheckResult> => {
   const data: unknown = await apiRequest('/api/moderation/check', {
     method: 'POST',
-    body: JSON.stringify(input),
+    data: input,
     signal,
   })
   if (!isContentCheckResult(data)) throw new ApiError(500, 'Kết quả kiểm tra nội dung không đúng định dạng.')

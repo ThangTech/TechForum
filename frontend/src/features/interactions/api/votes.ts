@@ -18,7 +18,7 @@ export const getTopicVote = async (topicId: string, signal?: AbortSignal): Promi
 
 // value: 1 = upvote, -1 = downvote, 0 = take the vote back.
 export const setTopicVote = async (topicId: string, value: number): Promise<VoteState> =>
-  parseVoteState(await apiRequest(`/api/topics/${topicId}/vote`, { method: 'PUT', body: JSON.stringify({ value }) }))
+  parseVoteState(await apiRequest(`/api/topics/${topicId}/vote`, { method: 'PUT', data: { value } }))
 
 export const setAnswerVote = async (topicId: string, answerId: string, value: number): Promise<VoteState> =>
-  parseVoteState(await apiRequest(`/api/topics/${topicId}/answers/${answerId}/vote`, { method: 'PUT', body: JSON.stringify({ value }) }))
+  parseVoteState(await apiRequest(`/api/topics/${topicId}/answers/${answerId}/vote`, { method: 'PUT', data: { value } }))

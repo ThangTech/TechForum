@@ -70,7 +70,7 @@ const parseReportReceipt = (data: unknown): ReportReceipt => {
 export const createReport = async (input: CreateReportInput): Promise<ReportReceipt> =>
   parseReportReceipt(await apiRequest('/api/reports', {
     method: 'POST',
-    body: JSON.stringify(input),
+    data: input,
   }))
 
 export const getAdminReports = async (
@@ -102,7 +102,7 @@ export const resolveReport = async (
 ): Promise<AdminReport> => {
   const data: unknown = await apiRequest(`/api/reports/admin/${reportId}/resolution`, {
     method: 'PUT',
-    body: JSON.stringify({ decision, resolutionNote }),
+    data: { decision, resolutionNote },
   })
   if (!isAdminReport(data)) {
     throw new ApiError(500, 'Dữ liệu báo cáo đã xử lý từ API không đúng định dạng.')

@@ -1,10 +1,6 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { createTopic, getMyTopic, getMyTopics } from '../../../../features/topics/api/topics'
-
-const jsonResponse = (value: unknown, status = 200) => new Response(JSON.stringify(value), {
-  status,
-  headers: { 'Content-Type': 'application/json' },
-})
+import { mockApi } from '../../../helpers/apiMock'
 
 const ownTopic = (status: string) => ({
   id: '00000000-0000-0000-0000-000000000010',
@@ -21,12 +17,10 @@ const ownTopic = (status: string) => ({
   publishedAtUtc: null,
 })
 
-afterEach(() => vi.unstubAllGlobals())
-
 describe('own topic', () => {
   // Bài có video chờ duyệt được lưu với trạng thái "pending": lưu xong và mở lại để sửa đều phải đọc được.
   it.each(['draft', 'published', 'pending'])('accepts a saved post with status %s', async (status) => {
-    vi.stubGlobal('fetch', vi.fn().mockImplementation(() => Promise.resolve(jsonResponse(ownTopic(status)))))
+    mockApi({ data: ownTopic(status) })
 
     await expect(createTopic({
       title: 'x', summary: 'y', bodyHtml: '', type: 'question', categoryId: 'c', tagIds: [], mediaIds: [], publish: true,
@@ -35,18 +29,17 @@ describe('own topic', () => {
   })
 
   it('still refuses an unknown status', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(ownTopic('archived'))))
+    mockApi({ data: ownTopic('archived') })
 
     await expect(getMyTopic('00000000-0000-0000-0000-000000000010')).rejects.toMatchObject({ status: 500 })
   })
 
   // Tab "Bản nháp" của trang Nội dung của tôi gửi trạng thái cho API.
   it('asks only for drafts when the drafts tab is open', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ items: [], page: 1, pageSize: 10, totalItems: 0, totalPages: 0 }))
-    vi.stubGlobal('fetch', fetchMock)
+    const api = mockApi({ data: { items: [], page: 1, pageSize: 10, totalItems: 0, totalPages: 0 } })
 
     await getMyTopics({ page: 1, pageSize: 10, status: 'draft' })
 
-    expect(String(fetchMock.mock.calls[0][0])).toContain('/api/topics/mine?page=1&pageSize=10&status=draft')
+    expect(api.url()).toContain('/api/topics/mine?page=1&pageSize=10&status=draft')
   })
 })

@@ -30,7 +30,7 @@ export const getAdminCategories = async (signal?: AbortSignal): Promise<AdminCat
 export const createAdminCategory = async (input: SaveCategoryInput): Promise<AdminCategory> =>
   parseCategory(await apiRequest('/api/admin/categories', {
     method: 'POST',
-    body: JSON.stringify(input),
+    data: input,
   }))
 
 export const updateAdminCategory = async (
@@ -38,7 +38,7 @@ export const updateAdminCategory = async (
   input: SaveCategoryInput,
 ): Promise<AdminCategory> => parseCategory(await apiRequest(`/api/admin/categories/${id}`, {
   method: 'PUT',
-  body: JSON.stringify(input),
+  data: input,
 }))
 
 export const setAdminCategoryActive = async (
@@ -46,5 +46,5 @@ export const setAdminCategoryActive = async (
   isActive: boolean,
 ): Promise<AdminCategory> => parseCategory(await apiRequest(`/api/admin/categories/${id}/active`, {
   method: 'PUT',
-  body: JSON.stringify({ isActive }),
+  data: { isActive },
 }))

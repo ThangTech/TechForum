@@ -19,7 +19,7 @@ export const getBannedWords = async (signal?: AbortSignal): Promise<BannedWord[]
 export const addBannedWord = async (word: string): Promise<BannedWord> => {
   const data: unknown = await apiRequest('/api/admin/banned-words', {
     method: 'POST',
-    body: JSON.stringify({ word }),
+    data: { word },
   })
   if (!isBannedWord(data)) throw new ApiError(500, 'Dữ liệu từ cấm từ API không đúng định dạng.')
   return data

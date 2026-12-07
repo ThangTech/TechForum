@@ -1,4 +1,4 @@
-import { ApiError, apiRequest } from '../../../shared/api/client'
+import { ApiError, apiRequest, UPLOAD_TIMEOUT_MS } from '../../../shared/api/client'
 import { isRecord } from '../../../shared/api/guards'
 import type { AdminBanner, SaveBannerInput } from '../types/adminBanners'
 
@@ -30,15 +30,15 @@ export const getAdminBanners = async (signal?: AbortSignal): Promise<AdminBanner
 }
 
 export const createAdminBanner = async (input: SaveBannerInput): Promise<AdminBanner> =>
-  parseBanner(await apiRequest('/api/admin/banners', { method: 'POST', body: JSON.stringify(input) }))
+  parseBanner(await apiRequest('/api/admin/banners', { method: 'POST', data: input }))
 
 export const updateAdminBanner = async (id: string, input: SaveBannerInput): Promise<AdminBanner> =>
-  parseBanner(await apiRequest(`/api/admin/banners/${id}`, { method: 'PUT', body: JSON.stringify(input) }))
+  parseBanner(await apiRequest(`/api/admin/banners/${id}`, { method: 'PUT', data: input }))
 
 export const setAdminBannerActive = async (id: string, isActive: boolean): Promise<AdminBanner> =>
   parseBanner(await apiRequest(`/api/admin/banners/${id}/active`, {
     method: 'PUT',
-    body: JSON.stringify({ isActive }),
+    data: { isActive },
   }))
 
 export const deleteAdminBanner = (id: string) =>
@@ -46,9 +46,9 @@ export const deleteAdminBanner = (id: string) =>
 
 // Uploads the picture of a banner. The answer holds the address to put in the banner form.
 export const uploadAdminBannerImage = async (file: File): Promise<string> => {
-  const body = new FormData()
-  body.append('file', file)
-  const data: unknown = await apiRequest('/api/admin/banners/image', { method: 'POST', body })
+  const form = new FormData()
+  form.append('file', file)
+  const data: unknown = await apiRequest('/api/admin/banners/image', { method: 'POST', data: form, timeout: UPLOAD_TIMEOUT_MS })
   if (!isRecord(data) || typeof data.imageUrl !== 'string') {
     throw new ApiError(500, 'API tải ảnh banner trả về dữ liệu không đúng định dạng.')
   }

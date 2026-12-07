@@ -26,4 +26,4 @@ export const approveMedia = (id: string) =>
   apiRequest<void>(`/api/admin/media/${id}/approve`, { method: 'POST' })
 
 export const rejectMedia = (id: string, reason: string) =>
-  apiRequest<void>(`/api/admin/media/${id}/reject`, { method: 'POST', body: JSON.stringify({ reason }) })
+  apiRequest<void>(`/api/admin/media/${id}/reject`, { method: 'POST', data: { reason } })

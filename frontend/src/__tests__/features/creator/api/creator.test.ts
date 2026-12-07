@@ -1,10 +1,6 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { getCreatorOverview, getCreatorTopics } from '../../../../features/creator/api/creator'
-
-const jsonResponse = (value: unknown) => new Response(JSON.stringify(value), {
-  status: 200,
-  headers: { 'Content-Type': 'application/json' },
-})
+import { mockApi } from '../../../helpers/apiMock'
 
 const metrics = { viewCount: 12, upvoteCount: 3, bookmarkCount: 1, answerCount: 2, followerCount: 1 }
 
@@ -33,35 +29,31 @@ const topic = {
   scoreHidden: true,
 }
 
-afterEach(() => vi.unstubAllGlobals())
-
 describe('creator api', () => {
   it('asks for the overview of the chosen days', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(overview))
-    vi.stubGlobal('fetch', fetchMock)
+    const api = mockApi({ data: overview })
 
     const result = await getCreatorOverview(7)
 
-    expect(String(fetchMock.mock.calls[0][0])).toContain('/api/creator/overview?days=7')
+    expect(api.url()).toContain('/api/creator/overview?days=7')
     expect(result.previousPeriod.viewCount).toBe(6)
     expect(result.series[0].date).toBe('2026-12-07')
   })
 
   it('refuses an overview with a missing number', async () => {
     const brokenPeriod = { ...metrics, followerCount: undefined }
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({ ...overview, period: brokenPeriod })))
+    mockApi({ data: { ...overview, period: brokenPeriod } })
 
     await expect(getCreatorOverview(7)).rejects.toMatchObject({ status: 500 })
   })
 
   it('sends the sort and the page for the topic table', async () => {
     const page = { items: [topic], page: 2, pageSize: 10, totalItems: 11, totalPages: 2 }
-    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(page))
-    vi.stubGlobal('fetch', fetchMock)
+    const api = mockApi({ data: page })
 
     const result = await getCreatorTopics({ days: 30, sort: 'views', page: 2, pageSize: 10 })
 
-    const url = String(fetchMock.mock.calls[0][0])
+    const url = api.url()
     expect(url).toContain('/api/creator/topics?')
     expect(url).toContain('days=30')
     expect(url).toContain('sort=views')

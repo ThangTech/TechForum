@@ -1,11 +1,7 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { getMemberAnswers } from '../../../../features/members/api/profiles'
 import { getTopics } from '../../../../features/topics/api/topics'
-
-const jsonResponse = (value: unknown) => new Response(JSON.stringify(value), {
-  status: 200,
-  headers: { 'Content-Type': 'application/json' },
-})
+import { mockApi } from '../../../helpers/apiMock'
 
 const answer = {
   id: '00000000-0000-0000-0000-000000000020',
@@ -21,34 +17,28 @@ const answer = {
 
 const page = (items: unknown[]) => ({ items, page: 1, pageSize: 10, totalItems: items.length, totalPages: 1 })
 
-const requestedUrl = (fetchMock: ReturnType<typeof vi.fn>) => String(fetchMock.mock.calls[0][0])
-
-afterEach(() => vi.unstubAllGlobals())
-
 describe('profile content', () => {
   it('asks for the answers of a member with the chosen sort', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(page([answer])))
-    vi.stubGlobal('fetch', fetchMock)
+    const api = mockApi({ data: page([answer]) })
 
     const result = await getMemberAnswers('member-a', { page: 2, pageSize: 10, sort: 'top' })
 
-    expect(requestedUrl(fetchMock)).toContain('/api/profiles/member-a/answers?page=2&pageSize=10&sort=top')
+    expect(api.url()).toContain('/api/profiles/member-a/answers?page=2&pageSize=10&sort=top')
     expect(result.items[0]).toMatchObject({ topicTitle: 'Lỗi build Docker', isAccepted: true })
   })
 
   it('refuses an answer list in the wrong shape', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(page([{ ...answer, score: '3' }]))))
+    mockApi({ data: page([{ ...answer, score: '3' }]) })
 
     await expect(getMemberAnswers('member-a', { page: 1, pageSize: 10, sort: 'latest' })).rejects.toMatchObject({ status: 500 })
   })
 
   // Tab Bài viết / Câu hỏi dùng danh sách bài công khai, lọc theo tác giả.
   it('lists the public posts of one member', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(page([])))
-    vi.stubGlobal('fetch', fetchMock)
+    const api = mockApi({ data: page([]) })
 
     await getTopics({ authorId: 'member-a', type: 'Question', sort: 'top', page: 1, pageSize: 10 })
 
-    expect(requestedUrl(fetchMock)).toContain('/api/topics?authorId=member-a&type=Question&sort=top&page=1&pageSize=10')
+    expect(api.url()).toContain('/api/topics?authorId=member-a&type=Question&sort=top&page=1&pageSize=10')
   })
 })

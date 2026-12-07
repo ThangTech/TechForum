@@ -301,6 +301,12 @@ kiểm chứng cũ bên dưới được giữ để tra cứu lịch sử.
   chưa tô, tới từng đề mục tô đúng dòng, giữa hai đề mục giữ dòng trước, bấm mục lục thì
   tô đúng đề mục vừa nhảy tới; 1366px sáng/tối (chữ đạt 5,55:1 và 6,04:1) và mobile
   375px tối; tài khoản QA đã xóa.
+- [x] Frontend gọi API bằng axios: một instance có timeout 60 giây (tải tệp 5 phút),
+  interceptor gắn token, làm mới phiên một lần khi gặp 401 và đổi mọi lỗi thành
+  `ApiError` tiếng Việt. Kiểm thử giả adapter của axios thay cho fetch. Kiểm tra trên
+  Docker ngày 2026-12-07 với một tài khoản QA: khôi phục phiên khi tải lại, trang cần
+  đăng nhập tải được, sai mật khẩu báo đúng câu, đăng nhập được, tải tệp tới được API;
+  tài khoản QA đã xóa.
 - [x] Trang kỹ năng hiển thị tổng nội dung công khai, số thành viên và danh sách
   người dùng thẻ theo đóng góp giảm dần.
 - [ ] Kiểm thử tổng hợp Khách, Thành viên A/B và Quản trị viên trên SQL Server

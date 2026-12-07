@@ -1,13 +1,9 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { getAdminDashboard } from '../../../../features/admin/api/adminOverview'
 import { configureApiAuth } from '../../../../shared/api/client'
+import { mockApi } from '../../../helpers/apiMock'
 
 const guid = (number: number) => `00000000-0000-0000-0000-${String(number).padStart(12, '0')}`
-
-const jsonResponse = (value: unknown) => new Response(JSON.stringify(value), {
-  status: 200,
-  headers: { 'Content-Type': 'application/json' },
-})
 
 // What GET /api/admin/dashboard returns: ids (categories, reports, audit log) are GUID strings, the counts are numbers.
 const dashboard = () => ({
@@ -34,12 +30,11 @@ const dashboard = () => ({
 
 afterEach(() => {
   configureApiAuth(null)
-  vi.unstubAllGlobals()
 })
 
 describe('getAdminDashboard', () => {
   it('accepts GUID ids for categories, reports and the audit log', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(dashboard())))
+    mockApi({ data: dashboard() })
 
     const result = await getAdminDashboard('2026-10-12', '2026-11-10')
 
@@ -50,7 +45,7 @@ describe('getAdminDashboard', () => {
   it('refuses a category id that is not text', async () => {
     const data = dashboard()
     ;(data.categories[0] as Record<string, unknown>).categoryId = 1
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(data)))
+    mockApi({ data: data })
 
     await expect(getAdminDashboard('2026-10-12', '2026-11-10')).rejects.toMatchObject({ status: 500 })
   })

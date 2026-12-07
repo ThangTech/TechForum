@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ApiError as ApiErrorType } from '../../../../shared/api/client'
 import type { AuthSession } from '../../../../features/auth/types/auth'
+import { mockApi } from '../../../helpers/apiMock'
 
 const createSession = (accessToken: string, expiresAt: number): AuthSession => ({
   user: {
@@ -33,11 +34,6 @@ const loadModules = async (
   return { ...client, ...session, ...store }
 }
 
-const jsonResponse = (value: unknown, status = 200) => new Response(
-  JSON.stringify(value),
-  { status, headers: { 'Content-Type': 'application/json' } },
-)
-
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
 })
@@ -45,7 +41,6 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers()
   vi.doUnmock('../../../../features/auth/api/auth')
-  vi.unstubAllGlobals()
 })
 
 describe('refreshAccessToken', () => {
@@ -120,20 +115,18 @@ describe('initializeSession', () => {
     const refreshSession = vi.fn().mockReturnValue(new Promise<AuthSession>((resolve) => {
       finishRestore = resolve
     }))
-    const { initializeSession, apiRequest } = await loadModules(() => refreshSession)
-    const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ ok: true }))
-    vi.stubGlobal('fetch', fetchMock)
+    const { initializeSession, apiRequest, apiClient } = await loadModules(() => refreshSession)
+    const api = mockApi({ data: { ok: true } }, apiClient)
 
     initializeSession()
     const request = apiRequest('/api/topics/1/answers')
     await Promise.resolve()
-    expect(fetchMock).not.toHaveBeenCalled()
+    expect(api.adapter).not.toHaveBeenCalled()
 
     finishRestore(createSession('restored', Date.now() + 900_000))
     await request
 
-    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit]
-    expect((init.headers as Headers).get('Authorization')).toBe('Bearer restored')
+    expect(api.header('Authorization')).toBe('Bearer restored')
   })
 
   it('does not renew the session on a timer while the tab is idle', async () => {
@@ -152,9 +145,8 @@ describe('initializeSession', () => {
     const refreshSession = vi.fn()
       .mockResolvedValueOnce(createSession('first', Date.now() + 900_000))
       .mockResolvedValueOnce(createSession('second', Date.now() + 1_800_000))
-    const { initializeSession, apiRequest, useAuthStore } = await loadModules(() => refreshSession)
-    const fetchMock = vi.fn().mockImplementation(() => Promise.resolve(jsonResponse({ ok: true })))
-    vi.stubGlobal('fetch', fetchMock)
+    const { initializeSession, apiRequest, apiClient, useAuthStore } = await loadModules(() => refreshSession)
+    const api = mockApi({ data: { ok: true } }, apiClient)
 
     initializeSession()
     await vi.waitFor(() => expect(useAuthStore.getState().accessToken).toBe('first'))
@@ -162,7 +154,6 @@ describe('initializeSession', () => {
     await apiRequest('/api/notifications')
 
     expect(refreshSession).toHaveBeenCalledTimes(2)
-    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit]
-    expect((init.headers as Headers).get('Authorization')).toBe('Bearer second')
+    expect(api.header('Authorization')).toBe('Bearer second')
   })
 })

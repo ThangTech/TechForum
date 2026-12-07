@@ -123,7 +123,7 @@ const parseOwnTopic = (data: unknown): OwnTopic => {
 export const createTopic = async (input: CreateTopicInput): Promise<OwnTopic> =>
   parseOwnTopic(await apiRequest('/api/topics', {
     method: 'POST',
-    body: JSON.stringify(input),
+    data: input,
   }))
 
 export const getMyTopic = async (id: string, signal?: AbortSignal): Promise<OwnTopic> =>
@@ -132,7 +132,7 @@ export const getMyTopic = async (id: string, signal?: AbortSignal): Promise<OwnT
 export const updateTopic = async (id: string, input: CreateTopicInput): Promise<OwnTopic> =>
   parseOwnTopic(await apiRequest(`/api/topics/${id}`, {
     method: 'PUT',
-    body: JSON.stringify(input),
+    data: input,
   }))
 
 export const deleteTopic = async (id: string): Promise<void> => {

@@ -37,7 +37,7 @@ export const getDraft = async (topicId: string | null, signal?: AbortSignal): Pr
 export const saveDraft = async (topicId: string | null, snapshot: DraftSnapshot): Promise<Draft> =>
   parseDraft(await apiRequest('/api/drafts', {
     method: 'POST',
-    body: JSON.stringify({ topicId, ...snapshot }),
+    data: { topicId, ...snapshot },
   }))
 
 export const deleteDraft = async (topicId: string | null): Promise<void> => {

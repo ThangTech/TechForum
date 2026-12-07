@@ -4,9 +4,15 @@ export interface ProblemDetails {
   errors?: Record<string, string[]>
 }
 
-export interface ApiRequestInit extends RequestInit {
+export interface ApiRequestOptions {
+  method?: 'GET' | 'POST' | 'PUT' | 'DELETE'
+  // Object thường (axios tự chuyển thành JSON) hoặc FormData khi tải tệp.
+  data?: unknown
+  signal?: AbortSignal
   // Login, register, refresh and logout must not send a Bearer token or retry after a 401.
   skipAuth?: boolean
+  // Đợi lâu hơn mặc định cho riêng yêu cầu này (mili giây), ví dụ khi tải tệp.
+  timeout?: number
 }
 
 // The session module registers these, so the client does not need to know where the token is kept.

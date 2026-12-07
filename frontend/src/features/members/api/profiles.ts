@@ -81,7 +81,7 @@ export const getMySkills = async (signal?: AbortSignal): Promise<SkillTag[]> =>
 
 // Replaces the whole list: a skill that is not in tagIds is removed.
 export const saveMySkills = async (tagIds: string[]): Promise<SkillTag[]> =>
-  parseSkillTags(await apiRequest<unknown>('/api/profiles/me/skills', { method: 'PUT', body: JSON.stringify({ tagIds }) }))
+  parseSkillTags(await apiRequest<unknown>('/api/profiles/me/skills', { method: 'PUT', data: { tagIds } }))
 
 const parseFollowStatus =(data: unknown): FollowStatus => {
   if (!isRecord(data) || typeof data.isFollowing !== 'boolean' || typeof data.followerCount !== 'number')

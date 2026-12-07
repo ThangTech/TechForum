@@ -55,7 +55,7 @@ export const setAccountLocked = async (
   parseAccount(
     await apiRequest(`/api/admin/accounts/${encodeURIComponent(userId)}/lock`, {
       method: 'PUT',
-      body: JSON.stringify({ isLocked, reason, lockoutEndUtc }),
+      data: { isLocked, reason, lockoutEndUtc },
     }),
   )
 
@@ -63,6 +63,6 @@ export const setAccountRole = async (userId: string, isAdministrator: boolean, r
   parseAccount(
     await apiRequest(`/api/admin/accounts/${encodeURIComponent(userId)}/role`, {
       method: 'PUT',
-      body: JSON.stringify({ isAdministrator, reason }),
+      data: { isAdministrator, reason },
     }),
   )

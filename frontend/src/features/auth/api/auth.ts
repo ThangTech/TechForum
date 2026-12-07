@@ -6,8 +6,8 @@ import type {
   RegisterInput,
   UpdateProfileInput,
 } from '../types/auth'
-import { ApiError, apiRequest } from '../../../shared/api/client'
-import type { ApiRequestInit } from '../../../shared/types/client'
+import { ApiError, apiRequest, UPLOAD_TIMEOUT_MS } from '../../../shared/api/client'
+import type { ApiRequestOptions } from '../../../shared/types/client'
 
 const isCurrentUser = (value: unknown): value is CurrentUser => {
   if (typeof value !== 'object' || value === null) {
@@ -44,7 +44,7 @@ const isAuthSession = (value: unknown): value is AuthSession => {
   )
 }
 
-const requestUser = async (path: string, init?: ApiRequestInit): Promise<CurrentUser> => {
+const requestUser = async (path: string, init?: ApiRequestOptions): Promise<CurrentUser> => {
   const data: unknown = await apiRequest(path, init)
 
   if (!isCurrentUser(data)) {
@@ -55,7 +55,7 @@ const requestUser = async (path: string, init?: ApiRequestInit): Promise<Current
 }
 
 // Login, register and refresh answer with an access token. They never send a Bearer token themselves.
-const requestSession = async (path: string, init: ApiRequestInit): Promise<AuthSession> => {
+const requestSession = async (path: string, init: ApiRequestOptions): Promise<AuthSession> => {
   const data: unknown = await apiRequest(path, { ...init, skipAuth: true })
 
   if (!isAuthSession(data)) {
@@ -72,7 +72,7 @@ export const getCurrentUser = (signal?: AbortSignal) => {
 export const login = (input: LoginInput) => {
   return requestSession('/api/auth/login', {
     method: 'POST',
-    body: JSON.stringify(input),
+    data: input,
   })
 }
 
@@ -80,14 +80,14 @@ export const login = (input: LoginInput) => {
 export const loginWithGoogle = (credential: string) => {
   return requestSession('/api/auth/google', {
     method: 'POST',
-    body: JSON.stringify({ credential }),
+    data: { credential },
   })
 }
 
 export const register = (input: RegisterInput) => {
   return requestSession('/api/auth/register', {
     method: 'POST',
-    body: JSON.stringify(input),
+    data: input,
   })
 }
 
@@ -106,13 +106,13 @@ export const logoutEverywhere = () => apiRequest<void>('/api/auth/logout-all', {
 // Xoá tài khoản: cần gõ "XÓA" và mật khẩu (nếu tài khoản có mật khẩu).
 export const closeAccount = (password: string | null, confirmation: string) => apiRequest<void>('/api/auth/account', {
   method: 'DELETE',
-  body: JSON.stringify({ password, confirmation }),
+  data: { password, confirmation },
 })
 
 export const updateProfile = (input: UpdateProfileInput) => {
   return requestUser('/api/auth/profile', {
     method: 'PUT',
-    body: JSON.stringify(input),
+    data: input,
   })
 }
 
@@ -120,21 +120,21 @@ export const updateProfile = (input: UpdateProfileInput) => {
 export const setPassword = (newPassword: string) => {
   return requestUser('/api/auth/password', {
     method: 'POST',
-    body: JSON.stringify({ newPassword }),
+    data: { newPassword },
   })
 }
 
 export const changePassword = (input: ChangePasswordInput) => {
   return requestUser('/api/auth/password', {
     method: 'PUT',
-    body: JSON.stringify(input),
+    data: input,
   })
 }
 
 export const updateAvatar = (file: File) => {
-  const body = new FormData()
-  body.append('file', file)
-  return requestUser('/api/auth/avatar', { method: 'POST', body })
+  const form = new FormData()
+  form.append('file', file)
+  return requestUser('/api/auth/avatar', { method: 'POST', data: form, timeout: UPLOAD_TIMEOUT_MS })
 }
 
 export const deleteAvatar = () => requestUser('/api/auth/avatar', { method: 'DELETE' })
@@ -144,13 +144,13 @@ export const resendEmailVerification = () => apiRequest<void>('/api/auth/email-v
 
 // userId và token lấy từ link trong email; không cần đăng nhập để mở link trên thiết bị khác.
 export const confirmEmail = (userId: string, token: string) => apiRequest<void>('/api/auth/email-verification/confirm', {
-  method: 'POST', body: JSON.stringify({ userId, token }),
+  method: 'POST', data: { userId, token },
 })
 
 export const requestPasswordReset = (email: string) => apiRequest<{ message: string }>('/api/auth/forgot-password', {
-  method: 'POST', body: JSON.stringify({ email }),
+  method: 'POST', data: { email },
 })
 
 export const resetPassword = (email: string, token: string, newPassword: string) => apiRequest<void>('/api/auth/reset-password', {
-  method: 'POST', body: JSON.stringify({ email, token, newPassword }),
+  method: 'POST', data: { email, token, newPassword },
 })

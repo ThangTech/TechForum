@@ -69,7 +69,7 @@ export const moderateTopic = async (
   parseTopic(
     await apiRequest(`/api/admin/topics/${topicId}/moderation`, {
       method: 'PUT',
-      body: JSON.stringify({ action, reason, categoryId: categoryId ?? null }),
+      data: { action, reason, categoryId: categoryId ?? null },
     }),
   )
 

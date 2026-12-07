@@ -75,7 +75,7 @@ src/
   main.tsx              điểm khởi động (provider, phiên đăng nhập)
   app/                  App.tsx (router, tải lười khu quản trị), appRoutes.ts, CSS toàn trang
   shared/               chỉ những thứ nhiều module dùng
-    api/                client.ts (gọi API, token, làm mới phiên), guards.ts, problemMessage.ts, fieldErrors.ts, media.ts
+    api/                client.ts (axios: timeout, interceptor gắn token và làm mới phiên), guards.ts, problemMessage.ts, fieldErrors.ts, media.ts
     types/              type của client và media
     query/              queryClient, isInitialLoading, getErrorMessage
     hooks/              usePageParam, useListParams, useActionFeedback, useDebounce
@@ -288,6 +288,21 @@ Phiên đăng nhập dùng JWT, được giữ trong store Zustand (`src/feature
   lỗi cùng lúc dùng chung một lần làm mới, và Web Lock giúp các tab không gửi cùng
   một refresh token.
 - Đổi mật khẩu đăng xuất mọi thiết bị, nên giao diện đưa người dùng về `/login`.
+
+Mọi lời gọi API đi qua **một instance axios** (`apiClient` trong `src/shared/api/client.ts`); các file
+`features/<module>/api/` gọi `apiRequest(path, { method, data, signal })`, trong đó `data` là object thường (axios tự
+chuyển thành JSON) hoặc `FormData` khi tải tệp:
+
+- `baseURL` lấy từ `VITE_API_BASE_URL`; `withCredentials` để cookie refresh token đi kèm; header `Accept: application/json`.
+- **Timeout** mặc định 60 giây (`API_TIMEOUT_MS`). Không đặt ngắn hơn vì API trên Render và Azure SQL gói miễn phí
+  đều ngủ khi vắng người, yêu cầu đầu tiên lúc đánh thức có thể mất gần một phút. Tải ảnh, video dùng
+  `UPLOAD_TIMEOUT_MS` (5 phút). Quá thời gian thì báo "Máy chủ phản hồi quá lâu".
+- **Interceptor gửi đi** gắn `Authorization: Bearer` (bỏ qua khi `skipAuth`: đăng nhập, đăng ký, làm mới, đăng xuất).
+- **Interceptor nhận về**: gặp 401 thì làm mới token một lần rồi gửi lại đúng yêu cầu đó; mọi lỗi còn lại thành
+  `ApiError` có câu tiếng Việt (từ ProblemDetails của API, hoặc theo mã lỗi khi máy chủ trả trang HTML); mất mạng
+  hoặc quá thời gian là `status = 0`. Yêu cầu bị React Query hủy giữ nguyên lỗi hủy của axios để React Query tự bỏ qua.
+- Kiểm thử không gọi mạng: `src/__tests__/helpers/apiMock.ts` thay adapter của axios bằng câu trả lời giả, nên
+  interceptor và cách đổi lỗi vẫn chạy như thật.
 
 Dữ liệu từ API được tải bằng TanStack React Query (các file `features/<module>/hooks/`):
 
