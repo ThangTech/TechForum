@@ -307,6 +307,18 @@ kiểm chứng cũ bên dưới được giữ để tra cứu lịch sử.
   Docker ngày 2026-12-07 với một tài khoản QA: khôi phục phiên khi tải lại, trang cần
   đăng nhập tải được, sai mật khẩu báo đúng câu, đăng nhập được, tải tệp tới được API;
   tài khoản QA đã xóa.
+- [x] Hai ngôn ngữ tiếng Việt / tiếng Anh cho mọi trang trừ khu quản trị: i18next +
+  react-i18next, nút đổi ngôn ngữ trên header, từ điển theo module (bản tiếng Anh cùng kiểu
+  với bản tiếng Việt nên thiếu khóa thì tsc báo lỗi), số và ngày định dạng theo ngôn ngữ,
+  hai bản Chính sách bảo mật / Điều khoản. API đọc `Accept-Language` và dịch lỗi, thông
+  báo, huy hiệu, lý do gợi ý tác giả, hoạt động và email xác minh / đặt lại mật khẩu theo
+  bảng `EnglishCatalog` (khóa là câu tiếng Việt); test đọc mã nguồn bằng Roslyn báo câu
+  còn thiếu bản dịch. Xóa tài khoản nhận cả `XÓA` và `DELETE`. Backend 891 test, frontend
+  259 test. Kiểm tra trên Docker ngày 2026-12-07: đổi ngôn ngữ đổi cả `<html lang>` và
+  tiêu đề tab; trang chủ, bài viết, hồ sơ, đăng ký, tài khoản, Chính sách bảo mật bằng
+  tiếng Anh; lỗi validation, 401, 404 và "cần xác minh email" trả tiếng Anh; email xác
+  minh (Mailpit) viết tiếng Anh; huy hiệu đổi theo ngôn ngữ dù có output cache; tài khoản
+  QA tự xóa bằng chữ `DELETE` rồi được dọn khỏi cơ sở dữ liệu.
 - [x] Trang kỹ năng hiển thị tổng nội dung công khai, số thành viên và danh sách
   người dùng thẻ theo đóng góp giảm dần.
 - [ ] Kiểm thử tổng hợp Khách, Thành viên A/B và Quản trị viên trên SQL Server

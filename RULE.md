@@ -47,16 +47,18 @@ frontend/src/app/	App.tsx (router, tải lười khu quản trị), appRoutes.ts
 frontend/src/shared/api/	client.ts (base URL, request, lỗi, token, làm mới phiên), guards.ts, problemMessage.ts, upload media
 frontend/src/shared/components/, shared/feedback/, shared/layout/	Thành phần dùng chung thật sự; trạng thái tải/lỗi/rỗng, hộp thoại; header, footer, khung trang công khai
 frontend/src/shared/hooks/, shared/utils/, shared/types/, shared/query/	Hook, hàm thuần, type và tiện ích React Query dùng chung cho nhiều module
+frontend/src/shared/i18n/	i18next: cấu hình, từ điển locales/vi và locales/en theo module, định dạng số/ngày theo ngôn ngữ (format.ts)
 frontend/src/features/<module>/api/	Hàm API của module: chỉ gọi API và kiểm tra dữ liệu trả về; không JSX, không khai báo type
 frontend/src/features/<module>/types/	DTO/kiểu dữ liệu bám contract backend
 frontend/src/features/<module>/hooks/	Hook lấy/ghi dữ liệu (TanStack Query) và hook của từng trang (useXxxPage) chứa state, query, xử lý sự kiện
 frontend/src/features/<module>/components/	Phần giao diện của module; không gọi thẳng api/, chỉ dùng hook
-frontend/src/features/<module>/pages/	Trang theo route: chỉ gọi hook của trang rồi hiển thị; không useState/useEffect/query trong page
+frontend/src/features/<module>/pages/	Trang theo route: chỉ gọi hook của trang (và useTranslation để lấy chữ) rồi hiển thị; không useState/useEffect/query trong page
 frontend/src/features/<module>/utils/	Hàm thuần của module, có test khi có quy tắc nghiệp vụ
 frontend/src/features/auth/store/	Store Zustand cho trạng thái toàn ứng dụng (phiên đăng nhập, hộp thoại yêu cầu đăng nhập)
 frontend/src/__tests__/	Mọi file test, xếp theo đúng cây thư mục của mã được kiểm thử
 <module> hiện có: auth, topics, answers, interactions, members, catalog, notifications, reports, moderation, home, admin. Chức năng mới thêm vào module hợp nghĩa nhất, hoặc tạo module mới cùng khuôn. Module này dùng thứ của module khác qua hook, type hoặc component của module đó.
 
+- Chữ hiển thị lấy từ từ điển i18n (shared/i18n/locales/vi và en), không viết cứng trong component; bản en có kiểu typeof bản vi nên thiếu khóa thì tsc báo lỗi. Số và ngày định dạng qua shared/i18n/format.ts. Khu quản trị chỉ dùng tiếng Việt.
 - Dùng function component và TypeScript rõ kiểu. Tránh any, ép kiểu để che lỗi và non-null assertion tùy tiện.
 - Với state cục bộ dùng useState; dùng Context khi cần chia sẻ. Không thêm Redux/Zustand chỉ vì danh mục skill đề xuất.
 - Tách trang và phần hiển thị đủ để đọc được; không tạo hàng chục component vụn.
@@ -77,6 +79,7 @@ backend/DTOs/<Nhóm>/	Request/response theo nghiệp vụ
 backend/Enums/	Trạng thái/vai trò có tên, tránh số magic
 backend/Migrations/	Migration EF Core
 backend/Program.cs	Đăng ký DI và middleware, không chứa toàn bộ nghiệp vụ
+backend/Localization/	Trả lời theo Accept-Language: RequestLanguage, bảng dịch EnglishCatalog (khóa là câu tiếng Việt), ITextLocalizer
 
 
 - Nếu repo dùng Models thay Entities hoặc đặt interface cùng implementation, giữ convention hợp lý hiện có.
@@ -85,6 +88,7 @@ backend/Program.cs	Đăng ký DI và middleware, không chứa toàn bộ nghi�
 - Controller không truy vấn DbContext trực tiếp. Repository không quyết định quyền nghiệp vụ hoặc trả HTTP response.
 - Service nhận danh tính đáng tin cậy từ server; không tin userId/role do FE gửi để cấp quyền.
 - Trả DTO, không serialize entity EF có vòng quan hệ hoặc thông tin nhạy cảm.
+- Câu tiếng Việt mới mà thành viên nhìn thấy (lỗi, thông báo, email) cần một dòng bản tiếng Anh trong backend/Localization/EnglishCatalog.cs; EnglishCatalogTests báo câu còn thiếu. Lỗi trả qua Result đã được dịch ở ProblemMessageFilter, không gọi dịch trong service.
 - Dùng async/await và DI tiêu chuẩn; không dùng Task.Run để bao truy vấn EF.
 - Lấy vừa đủ dữ liệu, phân trang danh sách; dùng AsNoTracking cho truy vấn chỉ đọc khi phù hợp.
 - Kiểm tra unique constraint bên DB, không chỉ kiểm tra trước trong service.
