@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using TechForum.Api.Data.Repositories;
+using TechForum.Api.Localization;
 using TechForum.Api.Services;
 
 namespace TechForum.Api.Configuration;
@@ -37,12 +38,12 @@ public static class PasswordRecoveryRegistration
                 {
                     context.HttpContext.Response.Headers.RetryAfter = Math.Ceiling(retryAfter.TotalSeconds).ToString(CultureInfo.InvariantCulture);
                 }
-                await context.HttpContext.Response.WriteAsJsonAsync(new ProblemDetails
+                await context.HttpContext.Response.WriteAsJsonAsync(ProblemLanguage.Localize(new ProblemDetails
                 {
                     Status = 429,
                     Title = "Bạn đã gửi quá nhiều yêu cầu",
                     Detail = "Vui lòng chờ 15 phút trước khi thử lại."
-                }, cancellationToken);
+                }, context.HttpContext), cancellationToken);
             };
         });
         return services;

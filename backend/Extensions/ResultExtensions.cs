@@ -34,7 +34,7 @@ public static class ResultExtensions
             var errors = result.Errors is not null
                 ? new Dictionary<string, string[]>(result.Errors)
                 : new Dictionary<string, string[]> { [result.Field ?? string.Empty] = [result.Message ?? "Dữ liệu chưa hợp lệ."] };
-            // Tiêu đề để trống thì ValidationProblemMessageFilter điền tiêu đề tiếng Việt chung.
+            // Tiêu đề để trống thì ProblemMessageFilter điền tiêu đề tiếng Việt chung.
             return controller.BadRequest(new ValidationProblemDetails(errors) { Status = StatusCodes.Status400BadRequest, Title = result.Title });
         }
 

@@ -90,8 +90,9 @@ public sealed class ContentLimitService : IContentLimitService
         var freeAt = (count.OldestAtUtc ?? now) + Window;
         var seconds = MemberRateLimit.ToSeconds(freeAt - now);
         var who = isNew ? "Tài khoản mới được" : "Mỗi tài khoản được";
-        var message = $"{who} tối đa {allowance} trong 24 giờ. Bạn có thể {action} sau khoảng {MemberRateLimit.FormatWait(seconds)}.";
-        if (isNew) message += $" {LiftHint(options.Value)}";
+        // Cả câu viết liền một chuỗi để bảng dịch tiếng Anh (EnglishCatalog) khớp được trọn câu.
+        var hint = isNew ? " " + LiftHint(options.Value) : string.Empty;
+        var message = $"{who} tối đa {allowance} trong 24 giờ. Bạn có thể {action} sau khoảng {MemberRateLimit.FormatWait(seconds)}.{hint}";
         return new LimitRefusal(title, message, seconds);
     }
 

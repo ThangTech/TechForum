@@ -7,6 +7,8 @@ namespace TechForum.Api.Services;
 public sealed class AccountClosureService : IAccountClosureService
 {
     public const string ConfirmationWord = "XÓA";
+    // Trang tiếng Anh yêu cầu gõ DELETE; chữ nào trong hai chữ cũng được nhận.
+    public const string EnglishConfirmationWord = "DELETE";
 
     private readonly IAccountRepository accountRepository;
     private readonly IAccountClosureRepository closureRepository;
@@ -38,7 +40,8 @@ public sealed class AccountClosureService : IAccountClosureService
 
     public async Task<Result> CloseAsync(string userId, CloseAccountRequest request, CancellationToken cancellationToken)
     {
-        if (!string.Equals(request.Confirmation?.Trim(), ConfirmationWord, StringComparison.Ordinal))
+        var confirmation = request.Confirmation?.Trim();
+        if (confirmation is not ConfirmationWord and not EnglishConfirmationWord)
         {
             return Result.Fail(ErrorType.Validation, null, $"Hãy gõ đúng chữ {ConfirmationWord} để xác nhận.", "confirmation");
         }

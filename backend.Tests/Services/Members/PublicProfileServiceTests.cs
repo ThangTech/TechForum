@@ -1,8 +1,9 @@
-using TechForum.Api.Dtos;
 using TechForum.Api.Data.Repositories;
+using TechForum.Api.Dtos;
 using TechForum.Api.Enums;
 using TechForum.Api.Models;
 using TechForum.Api.Services;
+using TechForum.Api.Tests.Fakes;
 using Xunit;
 
 namespace TechForum.Api.Tests.Services;
@@ -20,7 +21,7 @@ public sealed class PublicProfileServiceTests
         var service = new PublicProfileService(new FakePublicProfileRepository
         {
             Profile = new PublicProfileData(user, 0, 0, 0, 0, 0, false, [], [])
-        }, TimeProvider.System);
+        }, TimeProvider.System, FixedLanguageText.Vietnamese);
 
         var result = await service.GetByUserIdAsync(user.Id, null, CancellationToken.None);
 
@@ -37,7 +38,7 @@ public sealed class PublicProfileServiceTests
                 [new ProfileSkillData(TestIds.Id(1), "React", "react", 3, true), new ProfileSkillData(TestIds.Id(2), "SQL Server", "sql-server", 1)],
                 [CreateTopic(user)])
         };
-        var service = new PublicProfileService(repository, TimeProvider.System);
+        var service = new PublicProfileService(repository, TimeProvider.System, FixedLanguageText.Vietnamese);
 
         var result = await service.GetByUserIdAsync(user.Id, "viewer", CancellationToken.None);
 
@@ -60,7 +61,7 @@ public sealed class PublicProfileServiceTests
     [Fact]
     public async Task GetByUserIdAsync_WhenMissing_ReturnsNull()
     {
-        var service = new PublicProfileService(new FakePublicProfileRepository(), TimeProvider.System);
+        var service = new PublicProfileService(new FakePublicProfileRepository(), TimeProvider.System, FixedLanguageText.Vietnamese);
 
         var result = await service.GetByUserIdAsync("missing", null, CancellationToken.None);
 
@@ -105,7 +106,7 @@ public sealed class PublicProfileServiceTests
         var service = new PublicProfileService(new FakePublicProfileRepository
         {
             Profile = new PublicProfileData(user, 5, 0, 0, 0, 0, false, [], [], ArticleCount: 3, QuestionCount: 2, TotalViewCount: 124_779)
-        }, TimeProvider.System);
+        }, TimeProvider.System, FixedLanguageText.Vietnamese);
 
         var result = await service.GetByUserIdAsync(user.Id, null, CancellationToken.None);
 
@@ -117,7 +118,7 @@ public sealed class PublicProfileServiceTests
     [Fact]
     public async Task GetAnswersAsync_WhenTheMemberIsMissing_ReturnsNull()
     {
-        var service = new PublicProfileService(new FakePublicProfileRepository(), TimeProvider.System);
+        var service = new PublicProfileService(new FakePublicProfileRepository(), TimeProvider.System, FixedLanguageText.Vietnamese);
 
         Assert.Null(await service.GetAnswersAsync("missing", new MemberAnswerQuery(), CancellationToken.None));
     }
@@ -135,7 +136,7 @@ public sealed class PublicProfileServiceTests
                     now.AddDays(-2), 7, true, true),
             ], 12)
         };
-        var service = new PublicProfileService(repository, TimeProvider.System);
+        var service = new PublicProfileService(repository, TimeProvider.System, FixedLanguageText.Vietnamese);
 
         var result = await service.GetAnswersAsync("member", new MemberAnswerQuery { Sort = "top" }, CancellationToken.None);
 

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using TechForum.Api.Dtos.Auth;
+using TechForum.Api.Localization;
 using TechForum.Api.Services;
 
 namespace TechForum.Api.Controllers;
@@ -38,7 +39,11 @@ public sealed class PasswordRecoveryController : ControllerBase
                 Detail = "Dịch vụ email chưa được cấu hình. Vui lòng liên hệ quản trị viên."
             });
         }
-        return Accepted(new { message = "Nếu email khớp với tài khoản, bạn sẽ nhận được liên kết đặt lại mật khẩu. Vui lòng kiểm tra cả thư mục thư rác." });
+        return Accepted(new
+        {
+            message = RequestLanguage.Text(HttpContext,
+                "Nếu email khớp với tài khoản, bạn sẽ nhận được liên kết đặt lại mật khẩu. Vui lòng kiểm tra cả thư mục thư rác.")
+        });
     }
 
     [HttpPost("reset-password")]

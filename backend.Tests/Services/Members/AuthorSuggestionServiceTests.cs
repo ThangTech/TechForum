@@ -1,6 +1,7 @@
 using TechForum.Api.Data.Repositories;
 using TechForum.Api.Dtos;
 using TechForum.Api.Services;
+using TechForum.Api.Tests.Fakes;
 using Xunit;
 
 namespace TechForum.Api.Tests.Services;
@@ -150,7 +151,7 @@ public sealed class AuthorSuggestionServiceTests
     }
 
     private static AuthorSuggestionService CreateService(FakeRepository repository, FakeRankingService ranking) =>
-        new(repository, ranking, new FixedTimeProvider());
+        new(repository, ranking, new FixedTimeProvider(), FixedLanguageText.Vietnamese);
 
     private sealed class FixedTimeProvider : TimeProvider
     {

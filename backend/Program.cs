@@ -4,10 +4,12 @@ using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
+using Microsoft.Net.Http.Headers;
 using TechForum.Api.Configuration;
 using TechForum.Api.Data;
 using TechForum.Api.Data.Repositories;
 using TechForum.Api.Filters;
+using TechForum.Api.Localization;
 using TechForum.Api.Middleware;
 using TechForum.Api.Models;
 using TechForum.Api.Services;
@@ -22,7 +24,7 @@ if (string.IsNullOrWhiteSpace(connectionString))
         "Set ConnectionStrings__DefaultConnection or add it to a local settings file.");
 }
 
-builder.Services.AddControllers(options => options.Filters.Add<ValidationProblemMessageFilter>())
+builder.Services.AddControllers(options => options.Filters.Add<ProblemMessageFilter>())
     .ConfigureApiBehaviorOptions(options =>
     {
         // Yêu cầu có body không hợp lệ (trước khi vào action) cũng trả lời bằng tiếng Việt.
@@ -48,8 +50,14 @@ builder.Services.AddControllers(options => options.Filters.Add<ValidationProblem
             if (options.ClientErrorMapping.TryGetValue(status, out var mapping)) mapping.Title = title;
         }
     });
-builder.Services.AddProblemDetails(options =>
-    options.CustomizeProblemDetails = ServerErrorResponse.Customize);
+builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = context =>
+{
+    ServerErrorResponse.Customize(context);
+    ProblemLanguage.Localize(context.ProblemDetails, context.HttpContext);
+});
+// Service dịch câu trả về theo Accept-Language của request (xem Localization/).
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ITextLocalizer, TextLocalizer>();
 builder.Services.AddOpenApi();
 var mediaOptions = builder.Configuration
     .GetSection(MediaOptions.SectionName)
@@ -104,20 +112,20 @@ builder.Services
             {
                 context.HandleResponse();
                 context.Response.StatusCode = StatusCodes.Status401Unauthorized;
-                return context.Response.WriteAsJsonAsync(new ProblemDetails
+                return context.Response.WriteAsJsonAsync(ProblemLanguage.Localize(new ProblemDetails
                 {
                     Status = StatusCodes.Status401Unauthorized,
                     Title = "Bạn cần đăng nhập"
-                });
+                }, context.HttpContext));
             },
             OnForbidden = context =>
             {
                 context.Response.StatusCode = StatusCodes.Status403Forbidden;
-                return context.Response.WriteAsJsonAsync(new ProblemDetails
+                return context.Response.WriteAsJsonAsync(ProblemLanguage.Localize(new ProblemDetails
                 {
                     Status = StatusCodes.Status403Forbidden,
                     Title = "Bạn không có quyền thực hiện thao tác này"
-                });
+                }, context.HttpContext));
             }
         };
     });
@@ -196,6 +204,8 @@ builder.Services.AddOutputCache(options =>
     options.AddPolicy(PublicCache.PolicyName, policy => policy
         .Expire(PublicCache.Lifetime)
         .SetVaryByQuery("*")
+        // Bản tiếng Việt và tiếng Anh (huy hiệu, lỗi...) lưu riêng.
+        .VaryByValue(context => new KeyValuePair<string, string>("lang", RequestLanguage.Of(context)))
         .Tag(PublicCache.Tag));
 });
 builder.Services.AddSingleton<IPublicCache, PublicCache>();
@@ -317,6 +327,13 @@ app.UseAuthorization();
 
 app.UseOutputCache();
 app.UseMiddleware<PublicCacheEvictionMiddleware>();
+
+// Câu trả về đổi theo Accept-Language, nên cache dùng chung (proxy, CDN) phải lưu riêng từng ngôn ngữ.
+app.Use((context, next) =>
+{
+    context.Response.Headers.Append(HeaderNames.Vary, HeaderNames.AcceptLanguage);
+    return next(context);
+});
 
 app.MapControllers();
 

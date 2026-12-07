@@ -4,6 +4,7 @@ using Microsoft.Extensions.Options;
 using TechForum.Api.Configuration;
 using TechForum.Api.Data.Repositories;
 using TechForum.Api.Dtos.Auth;
+using TechForum.Api.Localization;
 
 namespace TechForum.Api.Services;
 
@@ -15,6 +16,7 @@ public sealed class PasswordRecoveryService : IPasswordRecoveryService
     private readonly IOptions<RecoveryEmailOptions> options;
     private readonly TimeProvider timeProvider;
     private readonly ILogger<PasswordRecoveryService> logger;
+    private readonly ITextLocalizer text;
 
     public PasswordRecoveryService(
         IPasswordRecoveryRepository repository,
@@ -22,7 +24,8 @@ public sealed class PasswordRecoveryService : IPasswordRecoveryService
         IEmailSender emailSender,
         IOptions<RecoveryEmailOptions> options,
         TimeProvider timeProvider,
-        ILogger<PasswordRecoveryService> logger)
+        ILogger<PasswordRecoveryService> logger,
+        ITextLocalizer text)
     {
         this.repository = repository;
         this.refreshTokenRepository = refreshTokenRepository;
@@ -30,6 +33,7 @@ public sealed class PasswordRecoveryService : IPasswordRecoveryService
         this.options = options;
         this.timeProvider = timeProvider;
         this.logger = logger;
+        this.text = text;
     }
 
     public async Task<bool> RequestAsync(string email, CancellationToken cancellationToken)
@@ -52,14 +56,14 @@ public sealed class PasswordRecoveryService : IPasswordRecoveryService
         var resetUrl = $"{frontendUrl}/reset-password#email={Uri.EscapeDataString(user.Email)}&token={encodedToken}";
         try
         {
-            await emailSender.SendAsync(user.Email, "Đặt lại mật khẩu TechForum",
-                $"Bạn đã yêu cầu đặt lại mật khẩu TechForum.\n\nMở liên kết sau trong vòng 30 phút:\n{resetUrl}\n\n" +
-                "Liên kết chỉ dùng một lần. Nếu không gửi yêu cầu này, bạn có thể bỏ qua email.",
+            await emailSender.SendAsync(user.Email, text.Text("Đặt lại mật khẩu TechForum"),
+                text.Text($"Bạn đã yêu cầu đặt lại mật khẩu TechForum.\n\nMở liên kết sau trong vòng 30 phút:\n{resetUrl}\n\n" +
+                    "Liên kết chỉ dùng một lần. Nếu không gửi yêu cầu này, bạn có thể bỏ qua email."),
                 EmailTemplate.Action(user.DisplayName,
-                    "Bạn vừa yêu cầu đặt lại mật khẩu TechForum. Bấm nút bên dưới trong vòng 30 phút để chọn mật khẩu mới.",
-                    "Đặt lại mật khẩu", resetUrl,
-                    "Liên kết chỉ dùng một lần. Nếu bạn không gửi yêu cầu này, hãy bỏ qua email; mật khẩu của bạn không đổi.",
-                    options.Value.ReplyToAddress),
+                    text.Text("Bạn vừa yêu cầu đặt lại mật khẩu TechForum. Bấm nút bên dưới trong vòng 30 phút để chọn mật khẩu mới."),
+                    text.Text("Đặt lại mật khẩu"), resetUrl,
+                    text.Text("Liên kết chỉ dùng một lần. Nếu bạn không gửi yêu cầu này, hãy bỏ qua email; mật khẩu của bạn không đổi."),
+                    options.Value.ReplyToAddress, text.IsEnglish),
                 cancellationToken);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)

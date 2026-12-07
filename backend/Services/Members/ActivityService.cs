@@ -1,15 +1,18 @@
 using TechForum.Api.Data.Repositories;
 using TechForum.Api.Dtos;
+using TechForum.Api.Localization;
 
 namespace TechForum.Api.Services;
 
 public sealed class ActivityService : IActivityService
 {
     private readonly IActivityRepository activityRepository;
+    private readonly ITextLocalizer text;
 
-    public ActivityService(IActivityRepository activityRepository)
+    public ActivityService(IActivityRepository activityRepository, ITextLocalizer text)
     {
         this.activityRepository = activityRepository;
+        this.text = text;
     }
 
     public async Task<PagedResultDto<ActivityItemDto>> GetMineAsync(
@@ -21,7 +24,7 @@ public sealed class ActivityService : IActivityService
         var result = await activityRepository.GetPublicActivityAsync(userId, page, pageSize, cancellationToken);
         return new PagedResultDto<ActivityItemDto>(
             result.Items.Select(item => new ActivityItemDto(
-                item.Type, item.Title, item.Description, item.Link, item.OccurredAtUtc)).ToList(),
+                item.Type, item.Title, text.Text(item.Description), item.Link, item.OccurredAtUtc)).ToList(),
             page,
             pageSize,
             result.TotalItems,

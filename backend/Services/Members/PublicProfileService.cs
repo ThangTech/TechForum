@@ -1,6 +1,7 @@
 using TechForum.Api.Data.Repositories;
 using TechForum.Api.Dtos;
 using TechForum.Api.Enums;
+using TechForum.Api.Localization;
 using TechForum.Api.Models;
 
 namespace TechForum.Api.Services;
@@ -11,11 +12,13 @@ public sealed class PublicProfileService : IPublicProfileService
 
     private readonly IPublicProfileRepository profileRepository;
     private readonly TimeProvider timeProvider;
+    private readonly ITextLocalizer text;
 
-    public PublicProfileService(IPublicProfileRepository profileRepository, TimeProvider timeProvider)
+    public PublicProfileService(IPublicProfileRepository profileRepository, TimeProvider timeProvider, ITextLocalizer text)
     {
         this.profileRepository = profileRepository;
         this.timeProvider = timeProvider;
+        this.text = text;
     }
 
     public async Task<PublicProfileDto?> GetByUserIdAsync(
@@ -86,22 +89,27 @@ public sealed class PublicProfileService : IPublicProfileService
             totalItems == 0 ? 0 : (int)Math.Ceiling(totalItems / (double)query.PageSize));
     }
 
-    private static IReadOnlyList<ProfileBadgeDto> CreateBadges(PublicProfileData profile)
+    private IReadOnlyList<ProfileBadgeDto> CreateBadges(PublicProfileData profile)
     {
         var badges = new List<ProfileBadgeDto>();
         if (profile.PublishedTopicCount >= 3)
         {
-            badges.Add(new("contributor", "Người chia sẻ", "Đã đăng ít nhất 3 nội dung công khai."));
+            badges.Add(Badge("contributor", "Người chia sẻ", "Đã đăng ít nhất 3 nội dung công khai."));
         }
         if (profile.PublicAnswerCount >= 5)
         {
-            badges.Add(new("discussant", "Người thảo luận", "Đã đóng góp ít nhất 5 câu trả lời công khai."));
+            badges.Add(Badge("discussant", "Người thảo luận", "Đã đóng góp ít nhất 5 câu trả lời công khai."));
         }
         if (profile.ReceivedUpvoteCount >= 10)
         {
-            badges.Add(new("helpful", "Nội dung hữu ích", "Bài viết và câu trả lời đã nhận ít nhất 10 bình chọn tốt."));
+            badges.Add(Badge("helpful", "Nội dung hữu ích", "Bài viết và câu trả lời đã nhận ít nhất 10 bình chọn tốt."));
         }
         return badges;
+    }
+
+    private ProfileBadgeDto Badge(string code, string name, string description)
+    {
+        return new(code, text.Text(name), text.Text(description));
     }
 
     private static TopicSummaryDto MapTopic(Topic topic)

@@ -1,6 +1,7 @@
 using TechForum.Api.Data.Repositories;
 using TechForum.Api.Models;
 using TechForum.Api.Services;
+using TechForum.Api.Tests.Fakes;
 using Xunit;
 
 namespace TechForum.Api.Tests.Services;
@@ -14,7 +15,7 @@ public sealed class NotificationServiceTests
     public async Task AddNewAnswerAsync_CreatesStableNotificationAndSaves()
     {
         var repository = new FakeNotificationRepository();
-        var service = new NotificationService(repository, new FixedTimeProvider(CurrentTime));
+        var service = new NotificationService(repository, new FixedTimeProvider(CurrentTime), FixedLanguageText.Vietnamese);
 
         await service.AddNewAnswerAsync(
             "topic-author",
@@ -38,13 +39,28 @@ public sealed class NotificationServiceTests
     public async Task AddNewAnswerAsync_WhenSourceExists_DoesNotSaveAgain()
     {
         var repository = new FakeNotificationRepository { ShouldAdd = false };
-        var service = new NotificationService(repository, new FixedTimeProvider(CurrentTime));
+        var service = new NotificationService(repository, new FixedTimeProvider(CurrentTime), FixedLanguageText.Vietnamese);
 
         await service.AddNewAnswerAsync(
             "topic-author", TestIds.Id(12), TestIds.Id(35), "Thành viên B", "Chủ đề", CancellationToken.None);
 
         Assert.Empty(repository.Added);
         Assert.Equal(0, repository.SaveCount);
+    }
+
+    [Fact]
+    public async Task GetPageAsync_InEnglish_TranslatesTheSavedVietnameseText()
+    {
+        var repository = new FakeNotificationRepository();
+        var service = new NotificationService(repository, new FixedTimeProvider(CurrentTime), FixedLanguageText.English);
+        await service.AddNewFollowerAsync("member", "follower", "Một thành viên", CancellationToken.None);
+        repository.Page = repository.Added;
+
+        var page = await service.GetPageAsync("member", 1, 20, CancellationToken.None);
+
+        var notification = Assert.Single(page.Items);
+        Assert.Equal("New follower", notification.Title);
+        Assert.Equal("A member followed you.", notification.Message);
     }
 
     private sealed class FixedTimeProvider(DateTimeOffset currentTime) : TimeProvider
@@ -57,13 +73,14 @@ public sealed class NotificationServiceTests
         public bool ShouldAdd { get; init; } = true;
         public List<Notification> Added { get; } = [];
         public int SaveCount { get; private set; }
+        public List<Notification> Page { get; set; } = [];
 
         public Task<NotificationPage> GetPageAsync(
             string userId,
             int page,
             int pageSize,
             CancellationToken cancellationToken) =>
-            Task.FromResult(new NotificationPage([], 0, 0));
+            Task.FromResult(new NotificationPage(Page, Page.Count, 0));
 
         public Task<bool> AddIfMissingAsync(
             Notification notification,

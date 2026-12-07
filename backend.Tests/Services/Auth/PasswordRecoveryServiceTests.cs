@@ -179,7 +179,7 @@ public sealed class PasswordRecoveryServiceTests
         string url = "http://localhost:5173") =>
         new(repository, refreshTokens ?? new FakeRefreshTokenRepository(), sender,
             Options.Create(new RecoveryEmailOptions { FrontendUrl = url }),
-            TimeProvider.System, NullLogger<PasswordRecoveryService>.Instance);
+            TimeProvider.System, NullLogger<PasswordRecoveryService>.Instance, FixedLanguageText.Vietnamese);
 
     [Fact]
     public async Task ResetAsync_EndsALockFromWrongPasswords()

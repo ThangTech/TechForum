@@ -1,5 +1,6 @@
 using TechForum.Api.Data.Repositories;
 using TechForum.Api.Dtos;
+using TechForum.Api.Localization;
 using TechForum.Api.Models;
 
 namespace TechForum.Api.Services;
@@ -8,11 +9,13 @@ public sealed class NotificationService : INotificationService
 {
     private readonly INotificationRepository notificationRepository;
     private readonly TimeProvider timeProvider;
+    private readonly ITextLocalizer text;
 
-    public NotificationService(INotificationRepository notificationRepository, TimeProvider timeProvider)
+    public NotificationService(INotificationRepository notificationRepository, TimeProvider timeProvider, ITextLocalizer text)
     {
         this.notificationRepository = notificationRepository;
         this.timeProvider = timeProvider;
+        this.text = text;
     }
 
     public async Task<NotificationPageDto> GetPageAsync(
@@ -155,13 +158,14 @@ public sealed class NotificationService : INotificationService
         return true;
     }
 
-    private static NotificationDto Map(Notification notification)
+    // Thông báo lưu câu tiếng Việt; đọc ra thì dịch theo ngôn ngữ người xem đang chọn.
+    private NotificationDto Map(Notification notification)
     {
         return new(
             notification.Id,
             notification.Type,
-            notification.Title,
-            notification.Message,
+            text.Text(notification.Title),
+            text.Text(notification.Message),
             notification.Link,
             notification.CreatedAtUtc,
             notification.ReadAtUtc);

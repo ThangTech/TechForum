@@ -12,12 +12,25 @@ public sealed class EmailTemplateTests
     public void Action_HasTheButtonTheBackupLinkAndEscapesText()
     {
         var html = EmailTemplate.Action("An <Admin>", "Giới thiệu", "Xác minh email",
-            "https://forum.example/verify#a=1&b=2", "Ghi chú", "contact@forum.example");
+            "https://forum.example/verify#a=1&b=2", "Ghi chú", "contact@forum.example", isEnglish: false);
 
         Assert.Contains("Chào An &lt;Admin&gt;,", html);
         Assert.Contains(">Xác minh email</a>", html);
         Assert.Contains("href=\"https://forum.example/verify#a=1&amp;b=2\"", html);
         Assert.Contains("mailto:contact@forum.example", html);
+    }
+
+    [Fact]
+    public void Action_InEnglish_TranslatesTheFixedSentences()
+    {
+        var html = EmailTemplate.Action("An", "Intro", "Verify email", "https://forum.example/verify", "Note",
+            "contact@forum.example", isEnglish: true);
+
+        Assert.Contains("<html lang=\"en\">", html);
+        Assert.Contains("Hi An,", html);
+        Assert.Contains("Button not working? Open this link:", html);
+        Assert.Contains("Need help? Reply to this email or write to <a href=\"mailto:contact@forum.example\"", html);
+        Assert.DoesNotContain("Chào", html);
     }
 
     [Fact]

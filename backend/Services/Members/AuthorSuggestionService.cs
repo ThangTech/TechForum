@@ -1,5 +1,6 @@
 using TechForum.Api.Data.Repositories;
 using TechForum.Api.Dtos;
+using TechForum.Api.Localization;
 
 namespace TechForum.Api.Services;
 
@@ -28,15 +29,18 @@ public sealed class AuthorSuggestionService : IAuthorSuggestionService
     private readonly IAuthorSuggestionRepository repository;
     private readonly IRankingService rankingService;
     private readonly TimeProvider timeProvider;
+    private readonly ITextLocalizer text;
 
     public AuthorSuggestionService(
         IAuthorSuggestionRepository repository,
         IRankingService rankingService,
-        TimeProvider timeProvider)
+        TimeProvider timeProvider,
+        ITextLocalizer text)
     {
         this.repository = repository;
         this.rankingService = rankingService;
         this.timeProvider = timeProvider;
+        this.text = text;
     }
 
     public async Task<IReadOnlyList<AuthorSuggestionDto>> GetAsync(
@@ -77,7 +81,7 @@ public sealed class AuthorSuggestionService : IAuthorSuggestionService
                 author.Bio,
                 ReputationRules.ForDisplay(author.Reputation),
                 author.FollowerCount,
-                pick.Reason));
+                text.Text(pick.Reason)));
         }
 
         return suggestions;

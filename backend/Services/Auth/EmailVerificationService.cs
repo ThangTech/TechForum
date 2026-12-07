@@ -4,6 +4,7 @@ using Microsoft.Extensions.Options;
 using TechForum.Api.Configuration;
 using TechForum.Api.Data.Repositories;
 using TechForum.Api.Dtos.Auth;
+using TechForum.Api.Localization;
 using TechForum.Api.Models;
 
 namespace TechForum.Api.Services;
@@ -16,17 +17,20 @@ public sealed class EmailVerificationService : IEmailVerificationService
     private readonly IEmailSender emailSender;
     private readonly IOptions<RecoveryEmailOptions> emailOptions;
     private readonly ILogger<EmailVerificationService> logger;
+    private readonly ITextLocalizer text;
 
     public EmailVerificationService(
         IAccountRepository accountRepository,
         IEmailSender emailSender,
         IOptions<RecoveryEmailOptions> emailOptions,
-        ILogger<EmailVerificationService> logger)
+        ILogger<EmailVerificationService> logger,
+        ITextLocalizer text)
     {
         this.accountRepository = accountRepository;
         this.emailSender = emailSender;
         this.emailOptions = emailOptions;
         this.logger = logger;
+        this.text = text;
     }
 
     public async Task SendAsync(ApplicationUser user, CancellationToken cancellationToken)
@@ -47,14 +51,15 @@ public sealed class EmailVerificationService : IEmailVerificationService
         var link = $"{frontendUrl}/verify-email#userId={Uri.EscapeDataString(user.Id)}&token={encodedToken}";
         try
         {
-            await emailSender.SendAsync(user.Email, "Xác minh email tài khoản TechForum",
-                $"Chào {user.DisplayName},\n\nMở liên kết sau trong vòng 24 giờ để xác minh email và bắt đầu đăng bài trên TechForum:\n" +
-                $"{link}\n\nNếu bạn không tạo tài khoản này, hãy bỏ qua email; tài khoản chưa xác minh sẽ tự bị xóa sau vài ngày.",
+            // Email viết theo ngôn ngữ của trang lúc người dùng đăng ký hoặc bấm gửi lại.
+            await emailSender.SendAsync(user.Email, text.Text("Xác minh email tài khoản TechForum"),
+                text.Text($"Chào {user.DisplayName},\n\nMở liên kết sau trong vòng 24 giờ để xác minh email và bắt đầu đăng bài trên TechForum:\n" +
+                    $"{link}\n\nNếu bạn không tạo tài khoản này, hãy bỏ qua email; tài khoản chưa xác minh sẽ tự bị xóa sau vài ngày."),
                 EmailTemplate.Action(user.DisplayName,
-                    "Cảm ơn bạn đã tham gia TechForum. Xác minh email trong vòng 24 giờ để bắt đầu đăng bài, trả lời và bình chọn.",
-                    "Xác minh email", link,
-                    "Nếu bạn không tạo tài khoản này, hãy bỏ qua email; tài khoản chưa xác minh sẽ tự bị xóa sau vài ngày.",
-                    emailOptions.Value.ReplyToAddress),
+                    text.Text("Cảm ơn bạn đã tham gia TechForum. Xác minh email trong vòng 24 giờ để bắt đầu đăng bài, trả lời và bình chọn."),
+                    text.Text("Xác minh email"), link,
+                    text.Text("Nếu bạn không tạo tài khoản này, hãy bỏ qua email; tài khoản chưa xác minh sẽ tự bị xóa sau vài ngày."),
+                    emailOptions.Value.ReplyToAddress, text.IsEnglish),
                 cancellationToken);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)

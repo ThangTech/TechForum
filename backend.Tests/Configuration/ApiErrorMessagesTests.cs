@@ -104,7 +104,7 @@ public sealed class ApiErrorMessagesTests
         var problem = new ValidationProblemDetails(new Dictionary<string, string[]> { ["bodyHtml"] = ["Nội dung không được để trống."] });
         var context = CreateContext(new BadRequestObjectResult(problem));
 
-        new ValidationProblemMessageFilter().OnResultExecuting(context);
+        new ProblemMessageFilter().OnResultExecuting(context);
 
         Assert.Equal(ApiErrorMessages.ValidationTitle, problem.Title);
         Assert.Equal("Nội dung không được để trống.", problem.Detail);
@@ -116,7 +116,7 @@ public sealed class ApiErrorMessagesTests
         var problem = new ProblemDetails { Title = "Not Found" };
         var context = CreateContext(new NotFoundObjectResult(problem));
 
-        new ValidationProblemMessageFilter().OnResultExecuting(context);
+        new ProblemMessageFilter().OnResultExecuting(context);
 
         Assert.Equal("Not Found", problem.Title);
         Assert.Null(problem.Detail);

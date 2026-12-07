@@ -167,7 +167,27 @@ Vẫn ba tầng Controller → Service → Repository → DbContext, nhưng **b�
 - Thư mục chỉ để sắp xếp: namespace vẫn theo tầng (`TechForum.Api.Services`, `TechForum.Api.Data.Repositories`, `TechForum.Api.Dtos`,
   `TechForum.Api.Controllers`), nên chuyển file giữa các nhóm không phải sửa `using`.
 - `Models/`, `Configuration/`, `Filters/`, `Middleware/`, `Enums/`, `Data/Migrations/` giữ nguyên; `DTOs/PagedResultDto.cs` dùng chung nên ở gốc.
+- `Localization/`: đọc `Accept-Language` và bảng dịch tiếng Anh (xem mục Trả lời theo ngôn ngữ).
 - `backend.Tests/Services/<Nhóm>/` và `backend.Tests/Data/<Nhóm>/` chia theo cùng các nhóm.
+
+## Trả lời theo ngôn ngữ (Accept-Language)
+
+Trang web có tiếng Việt và tiếng Anh. API đọc header `Accept-Language` (`Localization/RequestLanguage.cs`): ngôn ngữ được hỗ
+trợ có trọng số `q` cao nhất là tiếng Anh thì trả tiếng Anh, còn lại tiếng Việt. Khu quản trị luôn gửi `vi`.
+
+- Service vẫn viết câu tiếng Việt như cũ. Bảng `Localization/EnglishCatalog.cs` lấy **chính câu tiếng Việt làm khóa** (như
+  gettext) và cho bản tiếng Anh. Câu có phần thay đổi ghi `{0}`, `{1}`... theo thứ tự; bản tiếng Anh dùng `{0}` (chép nguyên,
+  vd tên bài), `{0:t}` (dịch tiếp, vd "5 phút"), `{0:tl}` (dịch rồi viết thường chữ đầu) và `{0|one|other}` (số ít, số nhiều).
+  Câu không có trong bảng giữ nguyên tiếng Việt.
+- Dịch ở chỗ trả về: `Filters/ProblemMessageFilter.cs` dịch mọi ProblemDetails từ controller (tiêu đề, mô tả, lỗi từng trường);
+  lỗi 500, 401/403 của JWT, phiên bị thu hồi và giới hạn tần suất cũng đi qua `ProblemLanguage.Localize`.
+- Dữ liệu có chữ do server viết được dịch khi đọc ra qua `ITextLocalizer`: thông báo (lưu bằng tiếng Việt), huy hiệu hồ sơ,
+  lý do gợi ý tác giả, mô tả hoạt động. Email xác minh và đặt lại mật khẩu viết theo ngôn ngữ của trang lúc gửi.
+- Xóa tài khoản nhận chữ xác nhận `XÓA` hoặc `DELETE`.
+- Output cache lưu riêng từng ngôn ngữ (`VaryByValue`), và mọi câu trả lời có `Vary: Accept-Language` cho proxy/CDN.
+- Không dịch: câu của khu quản trị, log, exception, dữ liệu người dùng nhập (tên bài, lý do quản trị viên tự viết).
+- `backend.Tests/Localization/EnglishCatalogTests.cs` đọc mã nguồn bằng Roslyn: câu tiếng Việt thành viên thấy mà chưa có bản
+  dịch, hoặc câu trong bảng đã không còn trong code, đều làm test đỏ. Thêm câu mới thì thêm một dòng vào `EnglishCatalog`.
 
 ## Mã định danh (GUID)
 

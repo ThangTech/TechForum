@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using TechForum.Api.Constants;
+using TechForum.Api.Localization;
 using TechForum.Api.Models;
 using TechForum.Api.Services;
 
@@ -44,13 +45,13 @@ public sealed class ActiveAccountMiddleware
         }
 
         context.Response.StatusCode = StatusCodes.Status401Unauthorized;
-        await context.Response.WriteAsJsonAsync(new ProblemDetails
+        await context.Response.WriteAsJsonAsync(ProblemLanguage.Localize(new ProblemDetails
         {
             Status = StatusCodes.Status401Unauthorized,
             Title = "Phiên đăng nhập không còn hiệu lực",
             Detail = isLockedOut
                 ? "Tài khoản đã bị quản trị viên khóa."
                 : "Thông tin bảo mật đã thay đổi hoặc tài khoản không còn tồn tại. Vui lòng đăng nhập lại."
-        });
+        }, context));
     }
 }

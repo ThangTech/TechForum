@@ -28,6 +28,19 @@ public sealed class AccountClosureServiceTests
     }
 
     [Fact]
+    public async Task CloseAsync_AcceptsTheWordOfTheEnglishPage()
+    {
+        var accounts = new Accounts();
+        accounts.User.PasswordHash = null;
+        var closure = new Closure();
+
+        var result = await Service(accounts, closure).CloseAsync("member", new CloseAccountRequest(null, "DELETE"), default);
+
+        Assert.True(result.Succeeded);
+        Assert.Same(accounts.User, closure.Closed);
+    }
+
+    [Fact]
     public async Task CloseAsync_RefusesAnAdministrator()
     {
         var closure = new Closure();

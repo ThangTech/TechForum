@@ -15,6 +15,7 @@ using TechForum.Api.Filters;
 using TechForum.Api.Middleware;
 using TechForum.Api.Models;
 using TechForum.Api.Services;
+using TechForum.Api.Tests.Fakes;
 using Xunit;
 
 namespace TechForum.Api.Tests.Services;
@@ -142,7 +143,7 @@ public sealed class EmailVerificationServiceTests
 
     private static EmailVerificationService Service(FakeAccounts accounts, FakeSender sender) =>
         new(accounts, sender, Options.Create(new RecoveryEmailOptions { FrontendUrl = "http://localhost:8088" }),
-            NullLogger<EmailVerificationService>.Instance);
+            NullLogger<EmailVerificationService>.Instance, FixedLanguageText.Vietnamese);
 
     private sealed class FakeSender : IEmailSender
     {
