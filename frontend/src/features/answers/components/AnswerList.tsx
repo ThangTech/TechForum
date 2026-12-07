@@ -22,6 +22,8 @@ import { getNextVote, type VoteDirection } from '../../interactions/utils/voteLo
 import { ReportAction } from '../../reports/components/ReportAction'
 import { ConfirmDialog } from '../../../shared/feedback/ConfirmDialog'
 import { AnswerEditDialog, AnswerForm } from './LazyAnswerForms'
+import { useTranslation } from 'react-i18next'
+import { formatDate } from '../../../shared/i18n/format'
 
 interface AnswerListProps {
   acceptingAnswerId: string | null
@@ -37,10 +39,7 @@ interface AnswerListProps {
   onUpdated: (answer: Answer) => void
 }
 
-const formatDateTime = (value: string) => new Intl.DateTimeFormat('vi-VN', {
-  dateStyle: 'medium',
-  timeStyle: 'short',
-}).format(new Date(value))
+const formatDateTime = (value: string) => formatDate(value, { dateStyle: 'medium', timeStyle: 'short' })
 
 // Border colour of an answer card: green when accepted, light blue for a reply, grey otherwise.
 const getAnswerBorderColor = (answer: Answer) => {
@@ -73,6 +72,7 @@ export const AnswerList = ({
   onReplyCreated,
   onUpdated,
 }: AnswerListProps) => {
+  const { t } = useTranslation(['answers', 'common'])
   const writes = useAnswerWrites()
   const { user } = useAuth()
   const [editing, setEditing] = useState<Answer | null>(null)
@@ -92,7 +92,7 @@ export const AnswerList = ({
       onVoteChanged(answer.id, await setAnswerVote(answer.topicId, answer.id, getNextVote(answer.myVote, direction)))
     } catch (requestError) {
       if (requestError instanceof ApiError && requestError.status === 401) onLoginRequired()
-      setActionError(requestError instanceof ApiError ? requestError.message : 'Không thể bình chọn lúc này.')
+      setActionError(requestError instanceof ApiError ? requestError.message : t('list.voteError'))
     } finally {
       setScoringAnswerId(null)
     }
@@ -102,17 +102,17 @@ export const AnswerList = ({
     if (!deleting || isDeleting) return
     setIsDeleting(true); setActionError(null)
     try { await writes.remove(deleting.topicId, deleting.id); onDeleted(deleting.id); setDeleting(null) }
-    catch (requestError) { setActionError(requestError instanceof ApiError ? requestError.message : 'Không thể xóa câu trả lời.'); setDeleting(null) }
+    catch (requestError) { setActionError(requestError instanceof ApiError ? requestError.message : t('list.deleteError')); setDeleting(null) }
     finally { setIsDeleting(false) }
   }
   if (data.items.length === 0) {
     return (
       <Box sx={{ px: 3, py: 5, textAlign: 'center', border: 1, borderStyle: 'dashed', borderColor: 'var(--color-border-strong)', borderRadius: 2, bgcolor: 'background.paper' }}>
-        <Typography component="h3" sx={{ color: 'text.primary', fontWeight: 700 }}>Chưa có câu trả lời</Typography>
+        <Typography component="h3" sx={{ color: 'text.primary', fontWeight: 700 }}>{t('list.emptyTitle')}</Typography>
         <Typography color="text.secondary" sx={{ mt: 1 }} variant="body2">
           {isLocked
-            ? 'Thảo luận này đã khóa trước khi có phản hồi.'
-            : 'Hãy là người đầu tiên đóng góp cho thảo luận này.'}
+            ? t('list.lockedEmpty')
+            : t('list.beFirst')}
         </Typography>
       </Box>
     )
@@ -149,11 +149,11 @@ export const AnswerList = ({
               </MuiLink>
               <span aria-hidden="true">·</span>
               <time dateTime={answer.createdAtUtc}>{formatDateTime(answer.createdAtUtc)}</time>
-              {answer.updatedAtUtc && <Typography component="span" sx={{ fontSize: '0.75rem' }} title={formatDateTime(answer.updatedAtUtc)}>· Đã chỉnh sửa</Typography>}
+              {answer.updatedAtUtc && <Typography component="span" sx={{ fontSize: '0.75rem' }} title={formatDateTime(answer.updatedAtUtc)}>{t('list.edited')}</Typography>}
               {answer.isAccepted && (
-                <Chip label="Câu trả lời được chấp nhận" size="small" sx={{ bgcolor: 'success.light', color: 'success.main', fontWeight: 700 }} />
+                <Chip label={t('list.accepted')} size="small" sx={{ bgcolor: 'success.light', color: 'success.main', fontWeight: 700 }} />
               )}
-              {answer.replyingTo && <Typography component="span" sx={{ fontSize: '0.75rem' }}>đang trả lời {answer.replyingTo.displayName}</Typography>}
+              {answer.replyingTo && <Typography component="span" sx={{ fontSize: '0.75rem' }}>{t('list.replyingTo', { name: answer.replyingTo.displayName })}</Typography>}
             </Stack>
             <RichHtml
               className="reading-content"
@@ -162,22 +162,22 @@ export const AnswerList = ({
             />
             <Stack direction="row" sx={{ mt: 2, pt: 2, flexWrap: 'wrap', alignItems: 'center', gap: 1.5, borderTop: 1, borderColor: 'divider' }}>
               <VoteControl
-                disabledReason={user?.id === answer.author.id ? 'Bạn không thể bình chọn câu trả lời của chính mình' : undefined}
+                disabledReason={user?.id === answer.author.id ? t('list.ownVote') : undefined}
                 isBusy={scoringAnswerId === answer.id}
                 myVote={answer.myVote}
                 onVote={(direction) => void voteForAnswer(answer, direction)}
                 score={answer.score}
                 scoreHidden={answer.scoreHidden}
-                subject="câu trả lời"
+                subject={t('list.voteSubject')}
               />
               {canAcceptAnswers && answer.parentAnswerId === null && !answer.isAccepted && (
-                <IconActionButton disabled={acceptingAnswerId !== null} icon={<CheckCircleIcon />} label="Chấp nhận câu trả lời" loading={acceptingAnswerId === answer.id} onClick={() => onAccept(answer.id)} />
+                <IconActionButton disabled={acceptingAnswerId !== null} icon={<CheckCircleIcon />} label={t('list.accept')} loading={acceptingAnswerId === answer.id} onClick={() => onAccept(answer.id)} />
               )}
-              {!isLocked && <IconActionButton icon={<ReplyIcon />} label="Phản hồi" onClick={() => user ? setReplyingTo(answer) : onLoginRequired()} variant="text" />}
+              {!isLocked && <IconActionButton icon={<ReplyIcon />} label={t('list.reply')} onClick={() => user ? setReplyingTo(answer) : onLoginRequired()} variant="text" />}
               <ReportAction targetId={answer.id} targetType="answer" />
               {user?.id === answer.author.id && <>
-                <IconActionButton icon={<PencilIcon />} label="Sửa câu trả lời" onClick={() => setEditing(answer)} variant="text" />
-                <IconActionButton icon={<TrashIcon />} label="Xóa câu trả lời" onClick={() => setDeleting(answer)} tone="danger" variant="text" />
+                <IconActionButton icon={<PencilIcon />} label={t('list.edit')} onClick={() => setEditing(answer)} variant="text" />
+                <IconActionButton icon={<TrashIcon />} label={t('list.delete')} onClick={() => setDeleting(answer)} tone="danger" variant="text" />
               </>}
             </Stack>
             {replyingTo?.id === answer.id && <Box sx={{ mt: 2 }}><AnswerForm parentAnswer={answer} topicId={answer.topicId} onCancel={() => setReplyingTo(null)} onCreated={(created) => { setReplyingTo(null); onReplyCreated(created) }} /></Box>}
@@ -186,14 +186,14 @@ export const AnswerList = ({
       </Box>
 
       {data.totalPages > 1 && (
-        <Stack aria-label="Phân trang câu trả lời" component="nav" direction="row" sx={{ mt: 2.5, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 2 }}>
-          <Button disabled={data.page <= 1} onClick={() => onPageChange(data.page - 1)} variant="outlined">Trang trước</Button>
-          <Typography color="text.secondary" component="span" variant="body2">Trang {data.page}/{data.totalPages}</Typography>
-          <Button disabled={data.page >= data.totalPages} onClick={() => onPageChange(data.page + 1)} variant="outlined">Trang sau</Button>
+        <Stack aria-label={t('list.pagination')} component="nav" direction="row" sx={{ mt: 2.5, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 2 }}>
+          <Button disabled={data.page <= 1} onClick={() => onPageChange(data.page - 1)} variant="outlined">{t('common:pager.previous')}</Button>
+          <Typography color="text.secondary" component="span" variant="body2">{t('common:pager.position', { page: data.page, totalPages: data.totalPages })}</Typography>
+          <Button disabled={data.page >= data.totalPages} onClick={() => onPageChange(data.page + 1)} variant="outlined">{t('common:pager.next')}</Button>
         </Stack>
       )}
       {editing && <AnswerEditDialog answer={editing} onClose={() => setEditing(null)} onUpdated={(answer) => { onUpdated(answer); setEditing(null) }} />}
-      <ConfirmDialog confirmLabel="Xóa câu trả lời" description="Câu trả lời sẽ không còn hiển thị công khai. Nếu đang được chấp nhận, trạng thái chấp nhận cũng sẽ được gỡ." isBusy={isDeleting} isOpen={deleting !== null} onCancel={() => setDeleting(null)} onConfirm={() => void confirmDelete()} title="Xóa câu trả lời?" />
+      <ConfirmDialog confirmLabel={t('list.deleteConfirm')} description={t('list.deleteDescription')} isBusy={isDeleting} isOpen={deleting !== null} onCancel={() => setDeleting(null)} onConfirm={() => void confirmDelete()} title={t('list.deleteTitle')} />
     </>
   )
 }

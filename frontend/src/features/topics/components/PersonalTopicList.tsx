@@ -13,6 +13,8 @@ import { Pager } from '../../../shared/components/Pager'
 import { Panel } from '../../../shared/components/Panel'
 import { AsyncStatePanel } from '../../../shared/feedback/AsyncStatePanel'
 import { TopicTypeBadge } from './TopicTypeBadge'
+import { useTranslation } from 'react-i18next'
+import { formatDate as formatLocalDate } from '../../../shared/i18n/format'
 
 interface PersonalTopicListProps {
   query: UseQueryResult<SavedTopicPage>
@@ -27,7 +29,7 @@ interface PersonalTopicListProps {
   emptyHint?: ReactNode
 }
 
-const formatDate = (value: string) => new Intl.DateTimeFormat('vi-VN', { dateStyle: 'medium' }).format(new Date(value))
+const formatDate = (value: string) => formatLocalDate(value, { dateStyle: 'medium' })
 
 // The list of posts that belong to one member and are read again later (saved posts): a card for each
 // post, a pager, and the loading, error and empty states. Both pages of the member use it.
@@ -42,6 +44,7 @@ export const PersonalTopicList = ({
   pagerLabel,
   emptyHint,
 }: PersonalTopicListProps) => {
+  const { t } = useTranslation('topics')
   const data = query.data ?? null
   const isLoading = isInitialLoading(query)
   const error = getErrorMessage(query.error, errorText)
@@ -52,7 +55,7 @@ export const PersonalTopicList = ({
       {!isLoading && !error && data?.items.length === 0 && (
         <EmptyPanel title={emptyTitle}>
           {emptyHint}
-          <MuiLink component={Link} sx={{ display: 'inline-block', mt: 1.5, fontWeight: 700 }} to={appRoutes.home} underline="hover">Khám phá nội dung</MuiLink>
+          <MuiLink component={Link} sx={{ display: 'inline-block', mt: 1.5, fontWeight: 700 }} to={appRoutes.home} underline="hover">{t('own.explore')}</MuiLink>
         </EmptyPanel>
       )}
       {!isLoading && !error && data && data.items.length > 0 && (

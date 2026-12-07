@@ -4,8 +4,10 @@ import { Link } from 'react-router-dom'
 import { appRoutes } from '../../../app/appRoutes'
 import { AsyncStatePanel } from '../../../shared/feedback/AsyncStatePanel'
 import { useCommunitiesPage } from '../hooks/useCommunitiesPage'
+import { useTranslation } from 'react-i18next'
 
 export const CommunitiesPage = () => {
+  const { t } = useTranslation('members')
   const { communities, isLoading, error, retry } = useCommunitiesPage()
 
   return (
@@ -13,10 +15,10 @@ export const CommunitiesPage = () => {
       <div className="page-content">
         <section className="home-hero" aria-labelledby="page-title">
           <div className="home-hero__copy">
-            <p className="eyebrow">Cộng đồng kỹ năng</p>
-            <h1 id="page-title">Tìm người cùng chí hướng</h1>
+            <p className="eyebrow">{t('communities.eyebrow')}</p>
+            <h1 id="page-title">{t('communities.title')}</h1>
             <p className="home-hero__description">
-              Mỗi thẻ công nghệ là một cộng đồng nhỏ. Chọn một kỹ năng để xem bài viết và những thành viên đang hoạt động trong đó.
+              {t('communities.lead')}
             </p>
           </div>
         </section>
@@ -24,13 +26,13 @@ export const CommunitiesPage = () => {
         <AsyncStatePanel
           error={error}
           isLoading={isLoading}
-          loadingText="Đang tải cộng đồng…"
+          loadingText={t('communities.loading')}
           onRetry={retry}
         />
 
         {!isLoading && !error && communities.length === 0 && (
           <Box className="surface-card" sx={{ p: 4, textAlign: 'center' }}>
-            <Typography color="text.secondary" variant="body2">Chưa có cộng đồng nào đang hoạt động.</Typography>
+            <Typography color="text.secondary" variant="body2">{t('communities.empty')}</Typography>
           </Box>
         )}
 
@@ -41,10 +43,12 @@ export const CommunitiesPage = () => {
                 <Link className="community-card surface-card" to={appRoutes.skill(tag.id)}>
                   <span className="community-card__tag">#{tag.name}</span>
                   <span className="community-card__stats">
-                    {topicCount > 0 ? `${topicCount} bài · ${memberCount} thành viên` : 'Chưa có bài nào, hãy là người mở đầu'}
+                    {topicCount > 0
+                      ? `${t('communities.posts', { count: topicCount })} · ${t('communities.members', { count: memberCount })}`
+                      : t('communities.noPosts')}
                   </span>
                   {tag.description && <span className="community-card__description">{tag.description}</span>}
-                  <span className="community-card__action">Xem cộng đồng →</span>
+                  <span className="community-card__action">{t('communities.view')}</span>
                 </Link>
               </li>
             ))}

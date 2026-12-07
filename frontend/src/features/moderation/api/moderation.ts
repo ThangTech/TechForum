@@ -1,5 +1,6 @@
 import { ApiError, apiRequest } from '../../../shared/api/client'
 import type { ContentCheckInput, ContentCheckResult } from '../types/moderation'
+import i18n from '../../../shared/i18n/i18n'
 
 const isNullableString = (value: unknown): value is string | null => value === null || typeof value === 'string'
 
@@ -17,6 +18,6 @@ export const checkContent = async (input: ContentCheckInput, signal?: AbortSigna
     data: input,
     signal,
   })
-  if (!isContentCheckResult(data)) throw new ApiError(500, 'Kết quả kiểm tra nội dung không đúng định dạng.')
+  if (!isContentCheckResult(data)) throw new ApiError(500, i18n.t('topics:errors.contentCheck'))
   return data
 }

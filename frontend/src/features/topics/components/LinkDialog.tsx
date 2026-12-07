@@ -4,6 +4,7 @@ import TextField from '@mui/material/TextField'
 import { useState, type FormEvent } from 'react'
 import { DialogFrame } from '../../../shared/feedback/DialogFrame'
 import type { useRichTextEditor } from '../hooks/useRichTextEditor'
+import { useTranslation } from 'react-i18next'
 
 type LinkState = ReturnType<typeof useRichTextEditor>['link']
 
@@ -15,6 +16,7 @@ export const LinkDialog = ({ link }: { link: LinkState }) => {
 }
 
 const LinkForm = ({ link }: { link: LinkState }) => {
+  const { t } = useTranslation(['topics', 'common'])
   const draft = link.draft!
   const [href, setHref] = useState(draft.href)
   const [text, setText] = useState('')
@@ -31,21 +33,21 @@ const LinkForm = ({ link }: { link: LinkState }) => {
     <DialogFrame
       actions={
         <>
-          {draft.isEditing && <Button color="error" onClick={link.remove} sx={{ mr: 'auto' }}>Bỏ link</Button>}
-          <Button onClick={link.cancel} variant="outlined">Hủy</Button>
-          <Button form="editor-link-form" type="submit" variant="contained">{draft.isEditing ? 'Lưu' : 'Chèn link'}</Button>
+          {draft.isEditing && <Button color="error" onClick={link.remove} sx={{ mr: 'auto' }}>{t('editor.link.remove')}</Button>}
+          <Button onClick={link.cancel} variant="outlined">{t('common:confirm.cancel')}</Button>
+          <Button form="editor-link-form" type="submit" variant="contained">{draft.isEditing ? t('editor.link.save') : t('editor.link.insert')}</Button>
         </>
       }
       error={error}
       onClose={link.cancel}
-      title={draft.isEditing ? 'Sửa link' : 'Chèn link'}
+      title={draft.isEditing ? t('editor.link.edit') : t('editor.link.insert')}
       width={460}
     >
       <form id="editor-link-form" noValidate onSubmit={submit}>
         <Stack spacing={2}>
           <TextField
             autoFocus
-            label="Địa chỉ"
+            label={t('editor.link.address')}
             onChange={(event) => setHref(event.target.value)}
             placeholder="https://github.com/..."
             slotProps={{ htmlInput: { inputMode: 'url', spellCheck: false } }}
@@ -53,8 +55,8 @@ const LinkForm = ({ link }: { link: LinkState }) => {
           />
           {draft.needsText && (
             <TextField
-              helperText="Để trống thì hiện chính địa chỉ."
-              label="Chữ hiển thị"
+              helperText={t('editor.link.textHelp')}
+              label={t('editor.link.text')}
               onChange={(event) => setText(event.target.value)}
               value={text}
             />

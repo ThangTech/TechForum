@@ -1,6 +1,7 @@
 import { ApiError, apiRequest } from '../../../shared/api/client'
 import { hasPaging, isRecord } from '../../../shared/api/guards'
 import type { CreateTopicInput, OwnTopic, OwnTopicPage, OwnTopicSummary, TopicDetail, TopicFilters, TopicMedia, TopicPage, TopicSummary, TopicTag } from '../types/topics'
+import i18n from '../../../shared/i18n/i18n'
 
 const isTopicTag = (value: unknown): value is TopicTag =>
   isRecord(value) &&
@@ -67,7 +68,7 @@ const getTopicPage = async (
     !data.items.every(isTopicSummary) ||
     !hasPaging(data)
   ) {
-    throw new ApiError(500, 'Dữ liệu chủ đề từ API không đúng định dạng.')
+    throw new ApiError(500, i18n.t('topics:errors.topics'))
   }
   return data as unknown as TopicPage
 }
@@ -83,7 +84,7 @@ export const getTopic = async (id: string, signal?: AbortSignal): Promise<TopicD
     (data.pendingMediaCount !== undefined && !Number.isInteger(data.pendingMediaCount)) ||
     (data.isAwaitingReview !== undefined && typeof data.isAwaitingReview !== 'boolean')
   ) {
-    throw new ApiError(500, 'Chi tiết nội dung từ API không đúng định dạng.')
+    throw new ApiError(500, i18n.t('topics:errors.detail'))
   }
   return data as unknown as TopicDetail
 }
@@ -115,7 +116,7 @@ const parseOwnTopic = (data: unknown): OwnTopic => {
     typeof data.createdAtUtc !== 'string' ||
     (data.publishedAtUtc !== null && typeof data.publishedAtUtc !== 'string')
   ) {
-    throw new ApiError(500, 'Dữ liệu nội dung cá nhân từ API không đúng định dạng.')
+    throw new ApiError(500, i18n.t('topics:errors.own'))
   }
   return data as unknown as OwnTopic
 }
@@ -173,7 +174,7 @@ export const getMyTopics = async (
     !data.items.every(isOwnTopicSummary) ||
     !hasPaging(data)
   ) {
-    throw new ApiError(500, 'Dữ liệu nội dung cá nhân từ API không đúng định dạng.')
+    throw new ApiError(500, i18n.t('topics:errors.own'))
   }
 
   return data as unknown as OwnTopicPage

@@ -6,22 +6,24 @@ import background from '../../../assets/background.png'
 import { FormTextField } from '../../../shared/components/FormTextField'
 import { AuthPageLayout } from '../components/AuthPageLayout'
 import { useForgotPasswordPage } from '../hooks/usePasswordRecovery'
+import { useTranslation } from 'react-i18next'
 
 export const ForgotPasswordPage = () => {
+  const { t } = useTranslation('auth')
   const view = useForgotPasswordPage()
 
   return (
     <AuthPageLayout
       image={background}
-      title="Lấy lại quyền truy cập"
-      description="Khôi phục mật khẩu bằng email của tài khoản TechForum."
+      title={t('forgot.title')}
+      description={t('forgot.description')}
     >
       <form className="auth-form" onSubmit={view.submit}>
         <div>
-          <p className="eyebrow">Khôi phục tài khoản</p>
-          <h1>Quên mật khẩu</h1>
+          <p className="eyebrow">{t('forgot.eyebrow')}</p>
+          <h1>{t('forgot.heading')}</h1>
           <p className="auth-form__lead">
-            Nhập email đã đăng ký để nhận liên kết đặt lại mật khẩu có hiệu lực trong 30 phút.
+            {t('forgot.lead')}
           </p>
         </div>
         {view.error && <div className="form-alert" role="alert">{view.error}</div>}
@@ -29,15 +31,15 @@ export const ForgotPasswordPage = () => {
         <FormTextField
           autoComplete="email"
           control={view.control}
-          label="Email"
+          label={t('fields.email')}
           name="email"
           required
-          rules={{ required: 'Vui lòng nhập email.' }}
+          rules={{ required: t('fields.emailRequired') }}
           type="email"
         />
-        <Button loading={view.isSubmitting} type="submit" variant="contained" fullWidth>Gửi liên kết khôi phục</Button>
+        <Button loading={view.isSubmitting} type="submit" variant="contained" fullWidth>{t('forgot.submit')}</Button>
         <p className="auth-form__switch">
-          <Link to={appRoutes.login}>Quay lại đăng nhập</Link>
+          <Link to={appRoutes.login}>{t('forgot.back')}</Link>
         </p>
       </form>
     </AuthPageLayout>

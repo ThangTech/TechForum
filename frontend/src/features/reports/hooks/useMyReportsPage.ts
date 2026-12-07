@@ -3,6 +3,7 @@ import { getErrorMessage } from '../../../shared/query/errorMessage'
 import { isInitialLoading } from '../../../shared/query/status'
 import { readChoice } from '../../../shared/utils/searchParams'
 import { useMyReports } from './reports'
+import i18n from '../../../shared/i18n/i18n'
 
 const PAGE_SIZE = 10
 
@@ -20,7 +21,7 @@ export const useMyReportsPage = () => {
     changePage: list.changePage,
     data: reportsQuery.data ?? null,
     isLoading: isInitialLoading(reportsQuery),
-    error: getErrorMessage(reportsQuery.error, 'Không thể tải báo cáo.'),
+    error: getErrorMessage(reportsQuery.error, i18n.t('reports:mine.loadError')),
     retry: () => void reportsQuery.refetch(),
   }
 }

@@ -3,6 +3,7 @@ import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
 import type { Category } from '../../catalog/types/categories'
 import type { Tag } from '../../catalog/types/tags'
+import { useTranslation } from 'react-i18next'
 
 const maxTagCount = 5
 
@@ -13,21 +14,24 @@ interface TopicTitleFieldProps {
 }
 
 // Ô tiêu đề lớn, không viền như trang soạn bài của Juejin; người viết tập trung vào nội dung trước.
-export const TopicTitleField = ({ error, title, onTitleChange }: TopicTitleFieldProps) => (
-  <TextField
-    error={Boolean(error)}
-    fullWidth
-    helperText={error ?? `${title.length}/200`}
-    id="topic-title"
-    onChange={(event) => onTitleChange(event.target.value)}
-    placeholder="Nhập tiêu đề…"
-    slotProps={{
-      htmlInput: { 'aria-label': 'Tiêu đề', maxLength: 200, style: { fontSize: '1.6rem', fontWeight: 700, fontFamily: 'var(--font-heading)' } },
-    }}
-    value={title}
-    variant="standard"
-  />
-)
+export const TopicTitleField = ({ error, title, onTitleChange }: TopicTitleFieldProps) => {
+  const { t } = useTranslation('topics')
+  return (
+    <TextField
+      error={Boolean(error)}
+      fullWidth
+      helperText={error ?? `${title.length}/200`}
+      id="topic-title"
+      onChange={(event) => onTitleChange(event.target.value)}
+      placeholder={t('fields.titlePlaceholder')}
+      slotProps={{
+        htmlInput: { 'aria-label': t('fields.title'), maxLength: 200, style: { fontSize: '1.6rem', fontWeight: 700, fontFamily: 'var(--font-heading)' } },
+      }}
+      value={title}
+      variant="standard"
+    />
+  )
+}
 
 interface TopicMetadataFieldsProps {
   categories: Category[]
@@ -53,6 +57,7 @@ export const TopicMetadataFields = ({
   onSummaryChange,
   onTagIdsChange,
 }: TopicMetadataFieldsProps) => {
+  const { t } = useTranslation('topics')
   const firstError = (field: string) => errors[field]?.[0]
   const selectedTags = tags.filter((tag) => tagIds.includes(tag.id))
 
@@ -62,7 +67,7 @@ export const TopicMetadataFields = ({
         error={Boolean(firstError('categoryId'))}
         helperText={firstError('categoryId')}
         id="topic-category"
-        label="Chuyên mục"
+        label={t('fields.category')}
         onChange={(event) => onCategoryChange(event.target.value)}
         select
         slotProps={{ select: { native: true } }}
@@ -74,15 +79,15 @@ export const TopicMetadataFields = ({
         getOptionDisabled={(option) => tagIds.length >= maxTagCount && !tagIds.includes(option.id)}
         getOptionLabel={(option) => `#${option.name}`}
         multiple
-        noOptionsText="Không có thẻ phù hợp"
+        noOptionsText={t('fields.noTags')}
         onChange={(_, value) => onTagIdsChange(value.map((tag) => tag.id))}
         options={tags}
         renderInput={(parameters) => (
           <TextField
             {...parameters}
             error={Boolean(firstError('tagIds'))}
-            helperText={firstError('tagIds') ?? `Chọn tối đa ${maxTagCount} thẻ (${tagIds.length}/${maxTagCount})`}
-            label="Thẻ"
+            helperText={firstError('tagIds') ?? t('fields.tagsHelp', { max: maxTagCount, selected: tagIds.length })}
+            label={t('fields.tags')}
           />
         )}
         value={selectedTags}
@@ -91,11 +96,11 @@ export const TopicMetadataFields = ({
         error={Boolean(firstError('summary'))}
         helperText={firstError('summary') ?? `${summary.length}/500`}
         id="topic-summary"
-        label="Tóm tắt"
+        label={t('fields.summary')}
         minRows={4}
         multiline
         onChange={(event) => onSummaryChange(event.target.value)}
-        placeholder="Một hai câu để người đọc biết nội dung trước khi mở bài."
+        placeholder={t('fields.summaryPlaceholder')}
         slotProps={{ htmlInput: { maxLength: 500 } }}
         value={summary}
       />

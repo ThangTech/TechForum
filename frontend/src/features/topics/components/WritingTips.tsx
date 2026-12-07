@@ -1,29 +1,10 @@
 import type { TopicType } from '../types/topics'
-
-const tipsByType: Record<TopicType, { title: string; items: string[] }> = {
-  article: {
-    title: 'Viết bài dễ đọc',
-    items: [
-      'Tiêu đề nói rõ bài giải quyết vấn đề gì.',
-      'Chia bài thành các mục có tiêu đề để có mục lục tự động.',
-      'Dùng khối mã cho đoạn code và ghi rõ phiên bản công cụ.',
-      'Ghi nguồn tham khảo nếu có.',
-    ],
-  },
-  question: {
-    title: 'Đặt câu hỏi dễ được trả lời',
-    items: [
-      'Mô tả vấn đề trong tiêu đề, tránh các tiêu đề như “Giúp mình với”.',
-      'Nêu bạn đã thử gì và kết quả ra sao.',
-      'Cho biết phiên bản, môi trường và thông báo lỗi đầy đủ.',
-      'Rút gọn code thành ví dụ nhỏ nhất vẫn tái hiện được lỗi.',
-    ],
-  },
-}
+import { useTranslation } from 'react-i18next'
 
 // Khung gợi ý ở cột phải, học từ trang đặt câu hỏi của SegmentFault.
 export const WritingTips = ({ type }: { type: TopicType }) => {
-  const tips = tipsByType[type]
+  const { t } = useTranslation('topics')
+  const tips = { title: t(`tips.${type}.title`), items: t(`tips.${type}.items`, { returnObjects: true }) }
 
   return (
     <aside aria-label={tips.title} className="writing-tips">

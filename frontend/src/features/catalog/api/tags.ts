@@ -1,5 +1,6 @@
 import { ApiError, apiRequest } from '../../../shared/api/client'
 import type { Tag } from '../types/tags'
+import i18n from '../../../shared/i18n/i18n'
 
 const isTag = (value: unknown): value is Tag => {
   if (typeof value !== 'object' || value === null) return false
@@ -15,7 +16,7 @@ const isTag = (value: unknown): value is Tag => {
 export const getTags = async (signal?: AbortSignal): Promise<Tag[]> => {
   const data: unknown = await apiRequest('/api/tags', { signal })
   if (!Array.isArray(data) || !data.every(isTag)) {
-    throw new ApiError(500, 'Dữ liệu thẻ từ API không đúng định dạng.')
+    throw new ApiError(500, i18n.t('topics:errors.tags'))
   }
   return data
 }

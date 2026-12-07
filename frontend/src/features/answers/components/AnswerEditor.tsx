@@ -11,6 +11,8 @@ import { LinkDialog } from '../../topics/components/LinkDialog'
 import { TableTools } from '../../topics/components/TableTools'
 import type { useRichTextEditor } from '../../topics/hooks/useRichTextEditor'
 import { getMediaAccept } from '../../topics/utils/editorMedia'
+import { useTranslation } from 'react-i18next'
+import { formatNumber } from '../../../shared/i18n/format'
 
 type AnswerRichEditor = ReturnType<typeof useRichTextEditor>
 
@@ -40,6 +42,7 @@ const Tool = ({ label, active, disabled, onClick, children }: ToolProps) => (
 // Ô soạn câu trả lời gọn: chữ đậm, nghiêng, code, khối code, link, danh sách, trích dẫn, bảng, ảnh.
 // Gõ kiểu markdown (```, **, -, >) cũng tự thành định dạng. Ảnh chèn bằng nút, dán hoặc kéo thả vào ô.
 export const AnswerEditor = ({ editor }: { editor: AnswerRichEditor }) => {
+  const { t } = useTranslation(['answers', 'topics'])
   const { commands, state } = editor
   const imageInput = useRef<HTMLInputElement>(null)
   const pickImage = (event: ChangeEvent<HTMLInputElement>) => {
@@ -50,32 +53,32 @@ export const AnswerEditor = ({ editor }: { editor: AnswerRichEditor }) => {
   return (
     <>
     <div className="rich-editor rich-editor--compact">
-      <div aria-label="Định dạng câu trả lời" className="rich-editor__toolbar" role="toolbar">
-        <Tool active={state.isBold} label="In đậm" onClick={commands.toggleBold}><BoldIcon /></Tool>
-        <Tool active={state.isItalic} label="In nghiêng" onClick={commands.toggleItalic}><ItalicIcon /></Tool>
-        <Tool active={state.isCode} label="Code trong dòng" onClick={commands.toggleCode}><InlineCodeIcon /></Tool>
-        <Tool active={state.isCodeBlock} label="Khối code" onClick={commands.toggleCodeBlock}><CodeIcon /></Tool>
+      <div aria-label={t('editor.label')} className="rich-editor__toolbar" role="toolbar">
+        <Tool active={state.isBold} label={t('topics:editor.toolbar.bold')} onClick={commands.toggleBold}><BoldIcon /></Tool>
+        <Tool active={state.isItalic} label={t('topics:editor.toolbar.italic')} onClick={commands.toggleItalic}><ItalicIcon /></Tool>
+        <Tool active={state.isCode} label={t('editor.inlineCode')} onClick={commands.toggleCode}><InlineCodeIcon /></Tool>
+        <Tool active={state.isCodeBlock} label={t('topics:editor.toolbar.codeBlock')} onClick={commands.toggleCodeBlock}><CodeIcon /></Tool>
         {state.isCodeBlock && <CodeLanguageSelect onChange={commands.setCodeLanguage} value={state.codeLanguage} />}
         <span aria-hidden="true" className="rich-editor__divider" />
-        <Tool active={state.isLink} label="Chèn link" onClick={commands.editLink}><LinkIcon /></Tool>
-        <Tool active={state.isBulletList} label="Danh sách chấm" onClick={commands.toggleBulletList}><BulletListIcon /></Tool>
-        <Tool active={state.isOrderedList} label="Danh sách đánh số" onClick={commands.toggleOrderedList}><OrderedListIcon /></Tool>
-        <Tool active={state.isQuote} label="Trích dẫn" onClick={commands.toggleQuote}><QuoteIcon /></Tool>
-        <Tool disabled={state.isTable || state.isCodeBlock} label="Chèn bảng" onClick={commands.table.insert}><TableIcon /></Tool>
-        <Tool disabled={state.isCodeBlock} label="Chèn ảnh (hoặc dán, kéo thả ảnh vào ô)" onClick={() => imageInput.current?.click()}><ImageIcon /></Tool>
+        <Tool active={state.isLink} label={t('topics:editor.toolbar.link')} onClick={commands.editLink}><LinkIcon /></Tool>
+        <Tool active={state.isBulletList} label={t('topics:editor.toolbar.bulletList')} onClick={commands.toggleBulletList}><BulletListIcon /></Tool>
+        <Tool active={state.isOrderedList} label={t('topics:editor.toolbar.orderedList')} onClick={commands.toggleOrderedList}><OrderedListIcon /></Tool>
+        <Tool active={state.isQuote} label={t('topics:editor.toolbar.quote')} onClick={commands.toggleQuote}><QuoteIcon /></Tool>
+        <Tool disabled={state.isTable || state.isCodeBlock} label={t('topics:editor.toolbar.table')} onClick={commands.table.insert}><TableIcon /></Tool>
+        <Tool disabled={state.isCodeBlock} label={t('editor.image')} onClick={() => imageInput.current?.click()}><ImageIcon /></Tool>
         <span aria-hidden="true" className="rich-editor__divider" />
-        <Tool disabled={!state.canUndo} label="Hoàn tác (Ctrl+Z)" onClick={commands.undo}><UndoIcon /></Tool>
-        <Tool disabled={!state.canRedo} label="Làm lại (Ctrl+Y)" onClick={commands.redo}><RedoIcon /></Tool>
+        <Tool disabled={!state.canUndo} label={t('topics:editor.toolbar.undo')} onClick={commands.undo}><UndoIcon /></Tool>
+        <Tool disabled={!state.canRedo} label={t('topics:editor.toolbar.redo')} onClick={commands.redo}><RedoIcon /></Tool>
       </div>
       <TableTools editor={editor} />
       <EditorContent editor={editor.editor} />
       <div className="rich-editor__footer">
-        <span>{editor.state.characters.toLocaleString('vi-VN')}/{editor.characterLimit.toLocaleString('vi-VN')} ký tự</span>
+        <span>{t('editor.characters', { value: formatNumber(editor.state.characters), max: formatNumber(editor.characterLimit) })}</span>
       </div>
       <LinkDialog link={editor.link} />
       <input accept={getMediaAccept('image')} hidden onChange={pickImage} ref={imageInput} type="file" />
     </div>
-    {editor.isUploading && <Typography color="primary" role="status" sx={{ mt: 1 }} variant="body2">Đang tải ảnh lên…</Typography>}
+    {editor.isUploading && <Typography color="primary" role="status" sx={{ mt: 1 }} variant="body2">{t('topics:editor.uploadingImage')}</Typography>}
     {editor.uploadError && <Typography color="warning" role="status" sx={{ mt: 1 }} variant="body2">{editor.uploadError}</Typography>}
     </>
   )

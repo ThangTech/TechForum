@@ -18,6 +18,7 @@ import { useWriteTopicForm } from '../hooks/useWriteTopicForm'
 import type { TopicType } from '../types/topics'
 import { formatDraftTime } from '../utils/draftStatus'
 import { hasPreviewContent } from '../utils/previewContent'
+import { useTranslation } from 'react-i18next'
 
 export const WriteTopicPage = () => {
   const { id } = useParams()
@@ -29,14 +30,15 @@ export const WriteTopicPage = () => {
 
 // Shows "loading" (or the error) until the form has everything it needs, then the editor.
 const WriteTopicForm = ({ id, requestedType }: { id?: string; requestedType: TopicType }) => {
+  const { t } = useTranslation('topics')
   const form = useWriteTopicForm(id)
 
   if (!form.editor) {
     return (
       <main className="main-area" id="main-content">
         <div className="write-page">
-          <h1 className="sr-only">{form.isEditing ? 'Chỉnh sửa nội dung' : 'Viết cho cộng đồng'}</h1>
-          <AsyncStatePanel error={form.error} isLoading={!form.error} loadingText="Đang tải biểu mẫu…" onRetry={form.retry} />
+          <h1 className="sr-only">{form.isEditing ? t('write.editTitle') : t('write.createTitle')}</h1>
+          <AsyncStatePanel error={form.error} isLoading={!form.error} loadingText={t('write.loading')} onRetry={form.retry} />
         </div>
       </main>
     )
@@ -46,6 +48,7 @@ const WriteTopicForm = ({ id, requestedType }: { id?: string; requestedType: Top
 }
 
 const WriteTopicEditor = (options: TopicEditorOptions) => {
+  const { t } = useTranslation('topics')
   const editor = useTopicEditor(options)
   const { fields, preview, draft } = editor
   const isBusy = editor.isSubmitting || editor.isMediaUploading
@@ -53,7 +56,7 @@ const WriteTopicEditor = (options: TopicEditorOptions) => {
   if (editor.createdTopic) {
     return (
       <TopicCreatedPanel
-        actionLabel={editor.isEditing ? 'Về nội dung của tôi' : 'Soạn nội dung khác'}
+        actionLabel={editor.isEditing ? t('created.backToMine') : t('created.writeAnother')}
         onReset={editor.afterSaved}
         topic={editor.createdTopic}
       />
@@ -63,27 +66,27 @@ const WriteTopicEditor = (options: TopicEditorOptions) => {
   return (
     <main className="main-area" id="main-content">
       <div className="write-page">
-        <h1 className="sr-only">{editor.isEditing ? 'Chỉnh sửa nội dung' : 'Viết cho cộng đồng'}</h1>
+        <h1 className="sr-only">{editor.isEditing ? t('write.editTitle') : t('write.createTitle')}</h1>
         <form onSubmit={editor.saveAsDraft}>
           <div className="write-toolbar">
             <ToggleButtonGroup
-              aria-label="Loại nội dung"
+              aria-label={t('own.typeLabel')}
               disabled={editor.isEditing}
               exclusive
               onChange={(_, value: TopicType | null) => value && fields.setType(value)}
               size="small"
               value={fields.type}
             >
-              <ToggleButton value="article">Bài viết</ToggleButton>
-              <ToggleButton value="question">Câu hỏi</ToggleButton>
+              <ToggleButton value="article">{t('types.article')}</ToggleButton>
+              <ToggleButton value="question">{t('types.question')}</ToggleButton>
             </ToggleButtonGroup>
             <div className="write-toolbar__actions">
               <span aria-live="polite" className="write-draft-status" role="status">{draft.statusText}</span>
               <Button disabled={isBusy} type="submit" variant="outlined">
-                {editor.isMediaUploading ? 'Đang tải tệp…' : 'Lưu bản nháp'}
+                {editor.isMediaUploading ? t('write.uploadingFiles') : t('write.saveDraft')}
               </Button>
               <Button disabled={isBusy} loading={editor.isSubmitting} onClick={editor.publish} type="button" variant="contained">
-                Xuất bản
+                {t('write.publish')}
               </Button>
             </div>
           </div>
@@ -92,15 +95,14 @@ const WriteTopicEditor = (options: TopicEditorOptions) => {
             <Alert
               action={(
                 <>
-                  <Button color="inherit" onClick={draft.restore} size="small" type="button">Khôi phục</Button>
-                  <Button color="inherit" onClick={draft.discard} size="small" type="button">Bỏ bản nháp</Button>
+                  <Button color="inherit" onClick={draft.restore} size="small" type="button">{t('write.restore')}</Button>
+                  <Button color="inherit" onClick={draft.discard} size="small" type="button">{t('write.discardDraft')}</Button>
                 </>
               )}
               severity="info"
               sx={{ mb: 2 }}
             >
-              Bạn có nội dung viết dở được tự lưu lúc {formatDraftTime(draft.pendingDraft.updatedAtUtc, true)}.
-              Khôi phục để viết tiếp, hoặc bỏ nếu không cần.
+              {t('write.pendingDraft', { time: formatDraftTime(draft.pendingDraft.updatedAtUtc, true) })}
             </Alert>
           )}
 
@@ -111,13 +113,13 @@ const WriteTopicEditor = (options: TopicEditorOptions) => {
               <ProfanityNotice result={editor.contentCheckResult} />
 
               <Tabs
-                aria-label="Chế độ soạn thảo"
+                aria-label={t('write.modeLabel')}
                 onChange={(_, value: 'edit' | 'preview') => preview.setIsOpen(value === 'preview')}
                 sx={{ borderBottom: 1, borderColor: 'divider' }}
                 value={preview.isOpen ? 'preview' : 'edit'}
               >
-                <Tab aria-controls="write-edit-panel" id="write-tab-edit" label="Soạn thảo" value="edit" />
-                <Tab aria-controls="write-preview-panel" id="write-tab-preview" label="Xem trước" value="preview" />
+                <Tab aria-controls="write-edit-panel" id="write-tab-edit" label={t('write.editTab')} value="edit" />
+                <Tab aria-controls="write-preview-panel" id="write-tab-preview" label={t('write.previewTab')} value="preview" />
               </Tabs>
 
               {/* The editor is only hidden, not removed, while the preview is open: it keeps what was typed and the
@@ -135,34 +137,32 @@ const WriteTopicEditor = (options: TopicEditorOptions) => {
                 />
                 {/* Chỉ một dòng luôn hiện; chi tiết mở khi cần. Vượt giới hạn thì trình soạn thảo và API báo đúng lúc. */}
                 <details className="write-note">
-                  <summary>Ảnh ≤ 5 MB · Video ≤ 20 MB, tối đa 2 phút · <span className="write-note__more">Xem quy định</span></summary>
+                  <summary>{t('write.limits')}<span className="write-note__more">{t('write.rulesLink')}</span></summary>
                   <ul>
-                    <li>Ảnh PNG, JPEG, GIF, WebP; video MP4, WebM. Kéo thả hoặc dán thẳng vào ô soạn thảo cũng được.</li>
-                    <li>Video được lưu ở 720p. Quay màn hình ở 720p (OBS, ShareX, Xbox Game Bar) để được video dài hơn trong 20 MB;
-                      video dài hơn thì nhúng link YouTube.</li>
-                    <li>Bài có video mới hiện cho mọi người sau khi video được kiểm duyệt, thường dưới một phút.</li>
-                    <li>Tài khoản mới (dưới 7 ngày và dưới 10 điểm danh tiếng) chèn tối đa 5 ảnh hoặc video mỗi bài và tải tối đa
-                      20 tệp mỗi ngày.</li>
+                    <li>{t('write.rules.formats')}</li>
+                    <li>{t('write.rules.quality')}</li>
+                    <li>{t('write.rules.review')}</li>
+                    <li>{t('write.rules.newAccounts')}</li>
                   </ul>
                 </details>
               </div>
 
               {preview.isOpen && (
                 <div aria-labelledby="write-tab-preview" className="write-panel" id="write-preview-panel" role="tabpanel">
-                  <p className="write-note">Đây là cách nội dung hiển thị cho người đọc. Nội dung chưa được lưu.</p>
-                  <h2 className="write-preview__title">{preview.title.trim() || 'Chưa có tiêu đề'}</h2>
+                  <p className="write-note">{t('write.previewNote')}</p>
+                  <h2 className="write-preview__title">{preview.title.trim() || t('write.untitled')}</h2>
                   {preview.summary.trim() && <p className="write-preview__summary">{preview.summary.trim()}</p>}
                   {hasPreviewContent(fields.bodyHtml) ? (
                     <RichHtml className="reading-content write-preview" html={toDisplayMediaHtml(preview.bodyHtml)} />
                   ) : (
-                    <p className="write-note">Chưa có nội dung để xem trước. Hãy quay lại tab Soạn thảo để viết.</p>
+                    <p className="write-note">{t('write.previewEmpty')}</p>
                   )}
                 </div>
               )}
             </div>
             <div className="write-side">
-              <section aria-label="Cài đặt nội dung" className="surface-card write-settings">
-                <h2>Cài đặt</h2>
+              <section aria-label={t('write.settingsLabel')} className="surface-card write-settings">
+                <h2>{t('write.settings')}</h2>
                 <TopicMetadataFields
                   categories={options.categories}
                   categoryId={fields.categoryId}

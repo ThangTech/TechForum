@@ -9,6 +9,7 @@ export interface LegalSection {
 export interface LegalDocument {
   title: string
   description: string
+  // Ngày dạng yyyy-mm-dd; trang tự định dạng theo ngôn ngữ đang chọn.
   updatedOn: string
   sections: LegalSection[]
 }
@@ -18,7 +19,7 @@ export interface LegalDocument {
 export const privacyPolicy: LegalDocument = {
   title: 'Chính sách bảo mật',
   description: 'Cách TechForum thu thập, sử dụng và bảo vệ thông tin cá nhân của bạn.',
-  updatedOn: '25/11/2026',
+  updatedOn: '2026-11-25',
   sections: [
     {
       heading: '1. Phạm vi áp dụng',
@@ -110,7 +111,7 @@ export const privacyPolicy: LegalDocument = {
 export const termsOfUse: LegalDocument = {
   title: 'Điều khoản sử dụng',
   description: 'Các quy định khi bạn sử dụng TechForum và đóng góp nội dung cho cộng đồng.',
-  updatedOn: '25/11/2026',
+  updatedOn: '2026-11-25',
   sections: [
     {
       heading: '1. Chấp nhận điều khoản',

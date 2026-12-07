@@ -13,23 +13,25 @@ import { Panel } from '../../../shared/components/Panel'
 import { appRoutes } from '../../../app/appRoutes'
 import { usePublicProfilePage } from '../hooks/usePublicProfilePage'
 import '../styles/profile.css'
+import { useTranslation } from 'react-i18next'
 
 // Trang cá nhân: phần đầu (avatar, tên, giới thiệu, nút), cột phải (thành tích, theo dõi, danh hiệu, kỹ năng) và các tab
 // Bài viết / Câu hỏi / Câu trả lời bên dưới phần đầu.
 export const PublicProfilePage = () => {
+  const { t } = useTranslation(['members', 'topics'])
   const view = usePublicProfilePage()
   const { follow, isOwnProfile, profile } = view
 
   return (
     <PageShell>
-      <PageBreadcrumbs items={[{ label: 'Trang chủ', to: appRoutes.home }, { label: profile?.displayName ?? 'Hồ sơ thành viên' }]} />
+      <PageBreadcrumbs items={[{ label: t('topics:detail.home'), to: appRoutes.home }, { label: profile?.displayName ?? t('profile.fallback') }]} />
 
       <Box sx={{ mt: 3 }}>
         <AsyncStatePanel
           error={view.error}
           isLoading={view.isLoading}
           notFoundTitle={view.notFoundTitle}
-          loadingText="Đang tải hồ sơ…"
+          loadingText={t('profile.loading')}
           onRetry={view.retry}
         />
       </Box>
@@ -41,7 +43,7 @@ export const PublicProfilePage = () => {
               <UserAvatar avatarUrl={profile.avatarUrl} displayName={profile.displayName} size="lg" />
               <Box sx={{ minWidth: 0, flex: '1 1 176px' }}>
                 <Typography sx={{ color: 'primary.main', fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase' }}>
-                  {isOwnProfile ? 'Trang cá nhân của bạn' : 'Hồ sơ công khai'}
+                  {isOwnProfile ? t('profile.own') : t('profile.public')}
                 </Typography>
                 <Typography
                   component="h1"
@@ -53,13 +55,13 @@ export const PublicProfilePage = () => {
               </Box>
               {isOwnProfile ? (
                 <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1.5, ml: { sm: 'auto' }, width: { xs: '100%', sm: 'auto' } }}>
-                  <Button component={Link} to={appRoutes.account} variant="outlined">Chỉnh sửa hồ sơ</Button>
-                  <Button component={Link} to={appRoutes.myTopics} variant="contained">Nội dung của tôi</Button>
+                  <Button component={Link} to={appRoutes.account} variant="outlined">{t('profile.edit')}</Button>
+                  <Button component={Link} to={appRoutes.myTopics} variant="contained">{t('profile.myContent')}</Button>
                 </Stack>
               ) : (
                 <Box sx={{ ml: { sm: 'auto' }, width: { xs: '100%', sm: 'auto' } }}>
                   <Button loading={follow.isBusy} onClick={() => void follow.toggle()} variant={profile.isFollowedByViewer ? 'outlined' : 'contained'}>
-                    {profile.isFollowedByViewer ? 'Đang theo dõi' : 'Theo dõi'}
+                    {profile.isFollowedByViewer ? t('profile.following') : t('profile.follow')}
                   </Button>
                 </Box>
               )}

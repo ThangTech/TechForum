@@ -1,4 +1,5 @@
 import { ActionMenu, type ActionMenuItem } from '../components/ActionMenu'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { appRoutes } from '../../app/appRoutes'
 import { useAuth } from '../../features/auth/hooks/authState'
@@ -12,6 +13,7 @@ const PenIcon = () => (
 )
 
 export const WriteMenu = () => {
+  const { t } = useTranslation('layout')
   const navigate = useNavigate()
   const { user } = useAuth()
   // Khách được mời đăng nhập trước, rồi mới tới trang viết hoặc bản nháp.
@@ -23,15 +25,15 @@ export const WriteMenu = () => {
     navigate(path)
   }
   const items: ActionMenuItem[] = [
-    { id: 'article', label: 'Viết bài', onClick: () => open(`${appRoutes.write}?type=article`) },
-    { id: 'question', label: 'Đặt câu hỏi', onClick: () => open(`${appRoutes.write}?type=question`) },
+    { id: 'article', label: t('write.article'), onClick: () => open(`${appRoutes.write}?type=article`) },
+    { id: 'question', label: t('write.question'), onClick: () => open(`${appRoutes.write}?type=question`) },
     { type: 'divider' },
-    { id: 'drafts', label: 'Bản nháp', onClick: () => open(appRoutes.myDrafts) },
+    { id: 'drafts', label: t('write.drafts'), onClick: () => open(appRoutes.myDrafts) },
   ]
 
   return (
-    <span data-tour="write" title="Viết nội dung">
-      <ActionMenu icon={<PenIcon />} items={items} label="Viết" menuWidth={180} />
+    <span data-tour="write" title={t('write.title')}>
+      <ActionMenu icon={<PenIcon />} items={items} label={t('write.button')} menuWidth={180} />
     </span>
   )
 }

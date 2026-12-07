@@ -4,6 +4,7 @@ import { useLocation } from 'react-router-dom'
 import { getActionError } from '../../../shared/hooks/useActionFeedback'
 import { requestPasswordReset, resetPassword } from '../api/auth'
 import type { ForgotPasswordFormValues, ResetPasswordFormValues } from '../types/authForms'
+import i18n from '../../../shared/i18n/i18n'
 
 // The page "forgot password": sends the email and shows the answer of the API.
 export const useForgotPasswordPage = () => {
@@ -18,7 +19,7 @@ export const useForgotPasswordPage = () => {
       const result = await requestPasswordReset(email.trim())
       setMessage(result.message)
     } catch (requestError) {
-      setError(getActionError(requestError, 'Không thể gửi yêu cầu. Vui lòng thử lại.'))
+      setError(getActionError(requestError, i18n.t('auth:forgot.error')))
     }
   })
 
@@ -43,7 +44,7 @@ export const useResetPasswordPage = () => {
       setIsComplete(true)
       form.reset()
     } catch (requestError) {
-      setError(getActionError(requestError, 'Không thể đặt lại mật khẩu. Vui lòng thử lại.'))
+      setError(getActionError(requestError, i18n.t('auth:reset.error')))
     }
   })
 

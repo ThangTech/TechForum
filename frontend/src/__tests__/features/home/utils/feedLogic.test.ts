@@ -3,7 +3,7 @@ import { describeFeed, feedTabs, getFeedSort, parseFeed, parseRange, showsScore,
 
 describe('parseFeed', () => {
   it('accepts every tab of the feed', () => {
-    for (const [feed] of feedTabs) expect(parseFeed(feed)).toBe(feed)
+    for (const feed of feedTabs) expect(parseFeed(feed)).toBe(feed)
   })
 
   it('gives "latest" for anything else', () => {
@@ -15,7 +15,7 @@ describe('parseFeed', () => {
 
 describe('parseRange', () => {
   it('accepts the four times of "Top"', () => {
-    for (const [range] of topRanges) expect(parseRange(range)).toBe(range)
+    for (const range of topRanges) expect(parseRange(range)).toBe(range)
   })
 
   it('gives this week for anything else', () => {

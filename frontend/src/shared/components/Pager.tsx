@@ -1,6 +1,7 @@
 import Button from '@mui/material/Button'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
+import { useTranslation } from 'react-i18next'
 
 interface PagerProps {
   page: number
@@ -12,6 +13,7 @@ interface PagerProps {
 
 // "Previous page", "Page x of y" and "Next page". It shows nothing when there is only one page.
 export const Pager = ({ page, totalPages, onChange, label }: PagerProps) => {
+  const { t } = useTranslation()
   if (totalPages <= 1) return null
 
   return (
@@ -21,9 +23,9 @@ export const Pager = ({ page, totalPages, onChange, label }: PagerProps) => {
       direction="row"
       sx={{ mt: 2.5, alignItems: 'center', justifyContent: 'space-between', gap: 2 }}
     >
-      <Button disabled={page <= 1} onClick={() => onChange(page - 1)} variant="outlined">Trang trước</Button>
-      <Typography color="text.secondary" component="span" variant="body2">Trang {page}/{totalPages}</Typography>
-      <Button disabled={page >= totalPages} onClick={() => onChange(page + 1)} variant="outlined">Trang sau</Button>
+      <Button disabled={page <= 1} onClick={() => onChange(page - 1)} variant="outlined">{t('pager.previous')}</Button>
+      <Typography color="text.secondary" component="span" variant="body2">{t('pager.position', { page, totalPages })}</Typography>
+      <Button disabled={page >= totalPages} onClick={() => onChange(page + 1)} variant="outlined">{t('pager.next')}</Button>
     </Stack>
   )
 }

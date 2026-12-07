@@ -14,6 +14,7 @@ import { useTags } from '../../catalog/hooks/tags'
 import { Panel } from '../../../shared/components/Panel'
 import { useToast } from '../../../shared/feedback/toastState'
 import { hasSameIds, maxChosenSkills } from '../utils/skillSelection'
+import { useTranslation } from 'react-i18next'
 
 interface SkillsEditorProps {
   tags: Tag[]
@@ -22,6 +23,7 @@ interface SkillsEditorProps {
 }
 
 const SkillsEditor = ({ tags, saved }: SkillsEditorProps) => {
+  const { t } = useTranslation('members')
   const saveSkills = useSaveMySkills()
   const { showToast } = useToast()
   const [error, setError] = useState<string | null>(null)
@@ -35,9 +37,9 @@ const SkillsEditor = ({ tags, saved }: SkillsEditorProps) => {
     setError(null)
     try {
       const result = await saveSkills.mutateAsync(selected.map((tag) => tag.id))
-      showToast(result.length === 0 ? 'Đã xóa hết kỹ năng.' : 'Đã lưu kỹ năng.')
+      showToast(result.length === 0 ? t('skillsForm.cleared') : t('skillsForm.saved'))
     } catch (requestError) {
-      setError(requestError instanceof ApiError ? requestError.message : 'Không thể lưu kỹ năng lúc này.')
+      setError(requestError instanceof ApiError ? requestError.message : t('skillsForm.error'))
     }
   }
 
@@ -50,15 +52,15 @@ const SkillsEditor = ({ tags, saved }: SkillsEditorProps) => {
         getOptionLabel={(option) => `#${option.name}`}
         isOptionEqualToValue={(option, value) => option.id === value.id}
         multiple
-        noOptionsText="Không tìm thấy thẻ phù hợp."
+        noOptionsText={t('skillsForm.noOptions')}
         onChange={(_event, value) => setSelected(value)}
         options={tags}
         renderInput={(params) => (
           <TextField
             {...params}
-            helperText={`Chọn từ các thẻ có sẵn. Đã chọn ${selected.length}/${maxChosenSkills}.`}
-            label="Kỹ năng"
-            placeholder={selected.length === 0 ? 'Gõ để tìm thẻ, ví dụ React' : ''}
+            helperText={t('skillsForm.help', { selected: selected.length, max: maxChosenSkills })}
+            label={t('skillsForm.label')}
+            placeholder={selected.length === 0 ? t('skillsForm.placeholder') : ''}
           />
         )}
         renderValue={(value, getItemProps) => value.map((option, index) => {
@@ -70,8 +72,8 @@ const SkillsEditor = ({ tags, saved }: SkillsEditorProps) => {
       />
       {error && <Typography color="error" role="alert" sx={{ mt: 2 }} variant="body2">{error}</Typography>}
       <Stack direction="row" sx={{ mt: 2.5, gap: 1.5, flexWrap: 'wrap' }}>
-        <Button disabled={!hasChanged} loading={saveSkills.isPending} onClick={() => void save()} variant="contained">Lưu kỹ năng</Button>
-        {hasChanged && <Button disabled={saveSkills.isPending} onClick={() => setSelected(tags.filter((tag) => saved.some((skill) => skill.tagId === tag.id)))} variant="outlined">Hoàn tác</Button>}
+        <Button disabled={!hasChanged} loading={saveSkills.isPending} onClick={() => void save()} variant="contained">{t('skillsForm.submit')}</Button>
+        {hasChanged && <Button disabled={saveSkills.isPending} onClick={() => setSelected(tags.filter((tag) => saved.some((skill) => skill.tagId === tag.id)))} variant="outlined">{t('skillsForm.undo')}</Button>}
       </Stack>
     </>
   )
@@ -80,6 +82,7 @@ const SkillsEditor = ({ tags, saved }: SkillsEditorProps) => {
 // The skills that the member shows on their profile. They are chosen from the tags that already exist; the member can
 // add or remove them at any time. The profile also shows the tags that the member uses most in their public content.
 export const SkillsForm = () => {
+  const { t } = useTranslation(['members', 'common'])
   const tagsQuery = useTags()
   const skillsQuery = useMySkills()
   const isLoading = tagsQuery.isPending || skillsQuery.isPending
@@ -87,15 +90,15 @@ export const SkillsForm = () => {
 
   return (
     <Panel component="section" sx={{ p: 3, overflow: 'visible' }}>
-      <Typography component="h2" sx={{ color: 'var(--color-heading)', fontSize: '1.25rem', fontWeight: 800 }}>Kỹ năng</Typography>
+      <Typography component="h2" sx={{ color: 'var(--color-heading)', fontSize: '1.25rem', fontWeight: 800 }}>{t('skillsForm.title')}</Typography>
       <Typography color="text.secondary" sx={{ mt: 1, lineHeight: '1.5rem' }} variant="body2">
-        Kỹ năng hiện trên hồ sơ công khai của bạn. Ngoài các kỹ năng bạn chọn, hồ sơ còn tự thêm các thẻ bạn dùng nhiều trong nội dung đã đăng.
+        {t('skillsForm.lead')}
       </Typography>
       {isLoading && !hasError && <Skeleton height={56} sx={{ mt: 2.5 }} variant="rounded" />}
       {hasError && (
         <Typography color="error" role="alert" sx={{ mt: 2.5 }} variant="body2">
-          Không tải được danh sách kỹ năng.{' '}
-          <Button onClick={() => { void tagsQuery.refetch(); void skillsQuery.refetch() }} size="small">Thử lại</Button>
+          {t('skillsForm.loadError')}{' '}
+          <Button onClick={() => { void tagsQuery.refetch(); void skillsQuery.refetch() }} size="small">{t('common:retry')}</Button>
         </Typography>
       )}
       {tagsQuery.data && skillsQuery.data && (

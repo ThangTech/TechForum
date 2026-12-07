@@ -1,5 +1,6 @@
 import { apiRequest } from '../../../shared/api/client'
 import type { Category } from '../types/categories'
+import i18n from '../../../shared/i18n/i18n'
 
 const isCategory = (value: unknown): value is Category => {
   if (typeof value !== 'object' || value === null) {
@@ -19,7 +20,7 @@ const isCategory = (value: unknown): value is Category => {
 export const getCategories = async (signal?: AbortSignal): Promise<Category[]> => {
   const data: unknown = await apiRequest('/api/categories', { signal })
   if (!Array.isArray(data) || !data.every(isCategory)) {
-    throw new Error('Dữ liệu chuyên mục từ API không đúng định dạng.')
+    throw new Error(i18n.t('topics:errors.categories'))
   }
 
   return data

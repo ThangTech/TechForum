@@ -1,5 +1,6 @@
 import { ApiError, apiRequest } from '../../../shared/api/client'
 import { isRecord } from '../../../shared/api/guards'
+import i18n from '../../../shared/i18n/i18n'
 import type { Banner } from '../types/banners'
 
 const isBanner = (value: unknown): value is Banner =>
@@ -13,7 +14,7 @@ const isBanner = (value: unknown): value is Banner =>
 export const getBanners = async (signal?: AbortSignal): Promise<Banner[]> => {
   const data: unknown = await apiRequest('/api/banners', { signal })
   if (!Array.isArray(data) || !data.every(isBanner)) {
-    throw new ApiError(500, 'Danh sách banner từ API không đúng định dạng.')
+    throw new ApiError(500, i18n.t('home:errors.banners'))
   }
   return data
 }

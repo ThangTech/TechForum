@@ -5,6 +5,7 @@ import { confirmEmail, resendEmailVerification } from '../api/auth'
 import { useAuthStore } from '../store/authStore'
 import type { CurrentUser } from '../types/auth'
 import { useAuth } from './authState'
+import i18n from '../../../shared/i18n/i18n'
 
 // Thanh nhắc xác minh email ở đầu trang: chỉ hiện với tài khoản đã đăng nhập mà chưa xác minh.
 export const useEmailVerificationBanner = () => {
@@ -20,9 +21,9 @@ export const useEmailVerificationBanner = () => {
     setError(null)
     try {
       await resendEmailVerification()
-      setMessage('Đã gửi lại email xác minh. Hãy kiểm tra cả thư mục Spam.')
+      setMessage(i18n.t('auth:verification.resent'))
     } catch (requestError) {
-      setError(getActionError(requestError, 'Chưa gửi lại được email xác minh. Vui lòng thử lại sau.'))
+      setError(getActionError(requestError, i18n.t('auth:verification.resendError')))
     } finally {
       setIsSending(false)
     }
@@ -81,7 +82,7 @@ export const useVerifyEmailPage = () => {
     confirmEmail(userId, token)
       .then(() => setStatus('verified'))
       .catch((requestError: unknown) => {
-        setError(getActionError(requestError, 'Link xác minh không hợp lệ hoặc đã hết hạn.'))
+        setError(getActionError(requestError, i18n.t('auth:verification.linkError')))
         setStatus('failed')
       })
   }, [hasLink, token, userId])

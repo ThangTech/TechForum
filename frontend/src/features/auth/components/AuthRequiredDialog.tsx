@@ -3,6 +3,7 @@ import Dialog from '@mui/material/Dialog'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { createAuthUrl } from '../utils/returnUrl'
 import { appRoutes } from '../../../app/appRoutes'
+import { useTranslation } from 'react-i18next'
 
 interface AuthRequiredDialogProps {
   isOpen: boolean
@@ -10,6 +11,7 @@ interface AuthRequiredDialogProps {
 }
 
 export const AuthRequiredDialog = ({ isOpen, onClose }: AuthRequiredDialogProps) => {
+  const { t } = useTranslation('auth')
   const location = useLocation()
   const navigate = useNavigate()
   const returnUrl = `${location.pathname}${location.search}${location.hash}`
@@ -19,18 +21,17 @@ export const AuthRequiredDialog = ({ isOpen, onClose }: AuthRequiredDialogProps)
   }
 
   return (
-    <Dialog open={isOpen} onClose={() => onClose()} maxWidth={false} slotProps={{ paper: { 'aria-label': "Yêu cầu đăng nhập", sx: { width: 440, maxWidth: 'calc(100% - 32px)' } } }}>
+    <Dialog open={isOpen} onClose={() => onClose()} maxWidth={false} slotProps={{ paper: { 'aria-label': t('required.label'), sx: { width: 440, maxWidth: 'calc(100% - 32px)' } } }}>
       <div className="auth-dialog">
-        <p className="eyebrow">Tài khoản TechForum</p>
-        <h2>Bạn cần đăng nhập để trải nghiệm tính năng này.</h2>
+        <p className="eyebrow">{t('required.eyebrow')}</p>
+        <h2>{t('required.title')}</h2>
         <p>
-          Đăng nhập hoặc tạo tài khoản mới. Sau đó bạn sẽ được đưa về đúng trang
-          đang xem.
+          {t('required.text')}
         </p>
         <div className="auth-dialog__actions">
-          <Button variant="contained" onClick={() => goTo(appRoutes.login)}>Đăng nhập</Button>
-          <Button variant="outlined" onClick={() => goTo(appRoutes.register)}>Đăng ký</Button>
-          <Button variant="text" onClick={onClose}>Để sau</Button>
+          <Button variant="contained" onClick={() => goTo(appRoutes.login)}>{t('signIn')}</Button>
+          <Button variant="outlined" onClick={() => goTo(appRoutes.register)}>{t('register')}</Button>
+          <Button variant="text" onClick={onClose}>{t('required.later')}</Button>
         </div>
       </div>
     </Dialog>

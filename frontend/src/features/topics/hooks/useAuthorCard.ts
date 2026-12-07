@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useAuth } from '../../auth/hooks/authState'
 import { openAuthDialog } from '../../auth/store/authDialogStore'
 import { usePublicProfile, useToggleFollow } from '../../members/hooks/profiles'
+import i18n from '../../../shared/i18n/i18n'
 
 // Thẻ tác giả ở cột phải trang đọc bài: hồ sơ công khai của tác giả và nút theo dõi (khách được mời đăng nhập).
 // Dùng chung cache với trang hồ sơ, nên theo dõi ở đây thì trang hồ sơ cũng cập nhật.
@@ -22,7 +23,7 @@ export const useAuthorCard = (authorId: string) => {
     try {
       await followMutation.mutateAsync(profile.isFollowedByViewer)
     } catch (error) {
-      setFollowError(error instanceof Error ? error.message : 'Không thể cập nhật theo dõi.')
+      setFollowError(error instanceof Error ? error.message : i18n.t('topics:author.followError'))
     }
   }
 

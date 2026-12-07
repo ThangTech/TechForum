@@ -6,6 +6,7 @@ import { getErrorMessage } from '../../../shared/query/errorMessage'
 import { isInitialLoading } from '../../../shared/query/status'
 import { safeNotificationLink } from '../utils/notificationLink'
 import { useMarkNotificationRead, useNotifications } from './notifications'
+import i18n from '../../../shared/i18n/i18n'
 
 const PAGE_SIZE = 10
 
@@ -37,7 +38,7 @@ export const useNotificationsPage = () => {
       if (destination === '/notifications') setOpenedId(id)
       else navigate(destination)
     } catch (requestError) {
-      setActionError(getActionError(requestError, 'Không thể mở thông báo.'))
+      setActionError(getActionError(requestError, i18n.t('notifications:openError')))
     } finally {
       setBusyId(null)
     }
@@ -46,7 +47,7 @@ export const useNotificationsPage = () => {
   return {
     data,
     isLoading: isInitialLoading(notificationsQuery),
-    error: actionError ?? getErrorMessage(notificationsQuery.error, 'Không thể tải thông báo.'),
+    error: actionError ?? getErrorMessage(notificationsQuery.error, i18n.t('notifications:loadError')),
     retry,
     changePage: list.changePage,
     busyId,

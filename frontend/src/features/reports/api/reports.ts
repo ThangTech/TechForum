@@ -1,6 +1,7 @@
 import { ApiError, apiRequest } from '../../../shared/api/client'
 import { hasPaging, isRecord } from '../../../shared/api/guards'
 import type { AdminReport, AdminReportFilters, AdminReportPage, CreateReportInput, MyReport, MyReportPage, ReportReason, ReportReceipt, ReportStatus, ReportUser } from '../types/reports'
+import i18n from '../../../shared/i18n/i18n'
 
 const reportReasons: ReportReason[] = [
   'spam',
@@ -61,7 +62,7 @@ const parseReportReceipt = (data: unknown): ReportReceipt => {
     data.status !== 'pending' ||
     typeof data.createdAtUtc !== 'string'
   ) {
-    throw new ApiError(500, 'Dữ liệu xác nhận báo cáo từ API không đúng định dạng.')
+    throw new ApiError(500, i18n.t('reports:errors.receipt'))
   }
 
   return data as unknown as ReportReceipt
@@ -89,7 +90,7 @@ export const getAdminReports = async (
     !data.items.every(isAdminReport) ||
     !hasPaging(data)
   ) {
-    throw new ApiError(500, 'Danh sách báo cáo từ API không đúng định dạng.')
+    throw new ApiError(500, i18n.t('reports:errors.list'))
   }
 
   return data as unknown as AdminReportPage
@@ -105,7 +106,7 @@ export const resolveReport = async (
     data: { decision, resolutionNote },
   })
   if (!isAdminReport(data)) {
-    throw new ApiError(500, 'Dữ liệu báo cáo đã xử lý từ API không đúng định dạng.')
+    throw new ApiError(500, i18n.t('reports:errors.resolved'))
   }
 
   return data
@@ -119,7 +120,7 @@ export const getMyReports = async (
   const data: unknown = await apiRequest(`/api/reports/mine?${params.toString()}`, { signal })
   if (!isRecord(data) || !Array.isArray(data.items) || !data.items.every(isMyReport) ||
     !hasPaging(data)) {
-    throw new ApiError(500, 'Danh sách báo cáo của bạn từ API không đúng định dạng.')
+    throw new ApiError(500, i18n.t('reports:errors.mine'))
   }
   return data as unknown as MyReportPage
 }

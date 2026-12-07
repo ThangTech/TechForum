@@ -12,8 +12,10 @@ import { AuthPageLayout } from '../components/AuthPageLayout'
 import { GoogleSignInButton } from '../components/GoogleSignInButton'
 import { useLoginPage } from '../hooks/useLoginPage'
 import { createAuthUrl } from '../utils/returnUrl'
+import { useTranslation } from 'react-i18next'
 
 export const LoginPage = () => {
+  const { t } = useTranslation('auth')
   const view = useLoginPage()
 
   if (view.isSignedIn) {
@@ -23,14 +25,14 @@ export const LoginPage = () => {
   return (
     <AuthPageLayout
       image={background}
-      title="Chào mừng bạn trở lại"
-      description="Đăng nhập để tiếp tục trao đổi kiến thức cùng cộng đồng TechForum."
+      title={t('login.title')}
+      description={t('login.description')}
     >
       <form className="auth-form" onSubmit={view.submit} noValidate>
         <div>
-          <p className="eyebrow">Đăng nhập</p>
-          <h1>Tiếp tục với tài khoản của bạn</h1>
-          <p className="auth-form__lead">Đăng nhập để viết bài, đặt câu hỏi và lưu nội dung bạn quan tâm.</p>
+          <p className="eyebrow">{t('signIn')}</p>
+          <h1>{t('login.heading')}</h1>
+          <p className="auth-form__lead">{t('login.lead')}</p>
         </div>
 
         {view.notice && !view.error && <Alert role="status" severity="success">{view.notice}</Alert>}
@@ -39,20 +41,20 @@ export const LoginPage = () => {
         <FormTextField
           autoComplete="email"
           control={view.control}
-          label="Email"
+          label={t('fields.email')}
           name="email"
-          placeholder="ban@example.com"
+          placeholder={t('fields.emailPlaceholder')}
           required
-          rules={{ required: 'Vui lòng nhập email.' }}
+          rules={{ required: t('fields.emailRequired') }}
           type="email"
         />
         <FormTextField
           autoComplete="current-password"
           control={view.control}
-          label="Mật khẩu"
+          label={t('fields.password')}
           name="password"
           required
-          rules={{ required: 'Vui lòng nhập mật khẩu.' }}
+          rules={{ required: t('fields.passwordRequired') }}
           type="password"
         />
         <Controller
@@ -61,17 +63,17 @@ export const LoginPage = () => {
           render={({ field }) => (
             <FormControlLabel
               control={<Checkbox checked={field.value} onChange={field.onChange} />}
-              label="Duy trì đăng nhập trên thiết bị này"
+              label={t('login.remember')}
             />
           )}
         />
-        <MuiLink component={Link} sx={{ fontSize: '0.875rem', fontWeight: 600 }} to={appRoutes.forgotPassword} underline="always">Quên mật khẩu?</MuiLink>
-        <Button loading={view.isSubmitting} type="submit" variant="contained" fullWidth>Đăng nhập</Button>
+        <MuiLink component={Link} sx={{ fontSize: '0.875rem', fontWeight: 600 }} to={appRoutes.forgotPassword} underline="always">{t('login.forgot')}</MuiLink>
+        <Button loading={view.isSubmitting} type="submit" variant="contained" fullWidth>{t('signIn')}</Button>
         <GoogleSignInButton text="signin_with" onCredential={view.signInWithGoogle} />
 
         <p className="auth-form__switch">
-          Chưa có tài khoản?{' '}
-          <Link to={createAuthUrl(appRoutes.register, view.returnUrl)}>Đăng ký</Link>
+          {t('login.noAccount')}{' '}
+          <Link to={createAuthUrl(appRoutes.register, view.returnUrl)}>{t('register')}</Link>
         </p>
       </form>
     </AuthPageLayout>

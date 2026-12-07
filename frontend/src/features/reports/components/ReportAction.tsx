@@ -5,6 +5,7 @@ import { openAuthDialog } from '../../auth/store/authDialogStore'
 import { FlagIcon } from '../../../shared/components/ActionIcons'
 import { IconActionButton } from '../../../shared/components/IconActionButton'
 import { ReportDialog } from './ReportDialog'
+import { useTranslation } from 'react-i18next'
 
 interface ReportActionProps {
   targetId: string
@@ -17,6 +18,7 @@ export const ReportAction = ({ targetId, targetType, trigger }: ReportActionProp
   const { user } = useAuth()
   const [isReportDialogOpen, setIsReportDialogOpen] = useState(false)
 
+  const { t } = useTranslation('reports')
   const open = () => {
     if (user) {
       setIsReportDialogOpen(true)
@@ -28,7 +30,7 @@ export const ReportAction = ({ targetId, targetType, trigger }: ReportActionProp
 
   return (
     <>
-      {trigger ? trigger(open) : <IconActionButton icon={<FlagIcon />} label="Báo cáo" onClick={open} variant="text" />}
+      {trigger ? trigger(open) : <IconActionButton icon={<FlagIcon />} label={t('action')} onClick={open} variant="text" />}
       <ReportDialog
         isOpen={isReportDialogOpen}
         onClose={() => setIsReportDialogOpen(false)}

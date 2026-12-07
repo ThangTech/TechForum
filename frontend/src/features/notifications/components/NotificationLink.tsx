@@ -3,16 +3,18 @@ import IconButton from '@mui/material/IconButton'
 import { NavLink } from 'react-router-dom'
 import { appRoutes } from '../../../app/appRoutes'
 import { useNotifications } from '../hooks/notifications'
+import { useTranslation } from 'react-i18next'
 
 export const NotificationLink = () => {
   // The unread count comes with the first page of notifications. Marking a notification as read
   // loads it again, so the number changes without any extra code. If it cannot be loaded, it shows 0.
+  const { t } = useTranslation('notifications')
   const { data } = useNotifications(1, 1)
   const unreadCount = data?.unreadCount ?? 0
 
   return (
     <IconButton
-      aria-label={unreadCount > 0 ? `Thông báo, ${unreadCount} chưa đọc` : 'Thông báo'}
+      aria-label={unreadCount > 0 ? t('bellUnread', { count: unreadCount }) : t('bell')}
       component={NavLink}
       sx={{ color: 'text.primary', '&:hover': { color: 'primary.main', bgcolor: 'transparent' } }}
       to={appRoutes.notifications}

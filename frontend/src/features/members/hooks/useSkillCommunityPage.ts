@@ -5,6 +5,7 @@ import { getErrorMessage } from '../../../shared/query/errorMessage'
 import { isInitialLoading } from '../../../shared/query/status'
 import { isGuid } from '../../../shared/utils/ids'
 import { useSkillCommunity } from './skills'
+import i18n from '../../../shared/i18n/i18n'
 
 // The community of one skill (tag): the skill and the members who chose it, page by page.
 export const useSkillCommunityPage = () => {
@@ -16,14 +17,14 @@ export const useSkillCommunityPage = () => {
   const requestError = communityQuery.error
   const isNotFound = !isValidId || (requestError instanceof ApiError && requestError.status === 404)
   const error = requestError instanceof ApiError && requestError.status === 404
-    ? 'Kỹ năng này không tồn tại hoặc đã ngừng sử dụng.'
-    : getErrorMessage(requestError, 'Không thể tải kỹ năng.')
+    ? i18n.t('members:skill.notFound')
+    : getErrorMessage(requestError, i18n.t('members:skill.loadError'))
 
   return {
     isValidId,
-    notFoundTitle: isNotFound ? 'Không tìm thấy cộng đồng' : null,
+    notFoundTitle: isNotFound ? i18n.t('members:skill.notFoundTitle') : null,
     data: communityQuery.data ?? null,
-    visibleError: isValidId ? error : 'Đường dẫn kỹ năng không hợp lệ.',
+    visibleError: isValidId ? error : i18n.t('members:skill.invalidId'),
     visibleLoading: isValidId && isInitialLoading(communityQuery),
     retry: () => void communityQuery.refetch(),
     changePage: list.changePage,

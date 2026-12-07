@@ -7,6 +7,8 @@ import type { TopicSummary } from '../types/topics'
 import { appRoutes } from '../../../app/appRoutes'
 import { UserAvatar } from '../../members/components/UserAvatar'
 import { CommentIcon, StarIcon, ViewIcon } from '../../../shared/components/StatIcons'
+import { useTranslation } from 'react-i18next'
+import { formatDate as formatLocalDate, formatDateTime } from '../../../shared/i18n/format'
 
 interface TopicSummaryItemProps {
   topic: TopicSummary
@@ -17,9 +19,7 @@ interface TopicSummaryItemProps {
   showScore?: boolean
 }
 
-const formatDate = (value: string) => new Intl.DateTimeFormat('vi-VN', {
-  dateStyle: 'medium',
-}).format(new Date(value))
+const formatDate = (value: string) => formatLocalDate(value, { dateStyle: 'medium' })
 
 // Ô số trả lời kiểu hỏi đáp: viền xám khi chưa có trả lời, viền xanh lá khi đã có, nền xanh lá khi đã có lời giải.
 // Màu chữ đặt trên thẻ span để không bị style mặc định của thẻ <a> ghi đè.
@@ -49,6 +49,7 @@ export const TopicSummaryItem = ({
   isDiscussion = false,
   showScore = false,
 }: TopicSummaryItemProps) => {
+  const { t } = useTranslation('topics')
   const answerColors = topic.discussion
     ? getAnswerBoxColors(topic.discussion.answerCount, topic.discussion.hasAcceptedAnswer)
     : null
@@ -59,7 +60,7 @@ export const TopicSummaryItem = ({
     <Stack component="article" direction="row" sx={{ gap: 2 }}>
       {isQuestion && topic.discussion && answerColors && (
         <MuiLink
-          aria-label={`${topic.discussion.answerCount} câu trả lời và phản hồi`}
+          aria-label={t('stats.answerBox', { count: topic.discussion.answerCount })}
           component={Link}
           sx={{
             display: { xs: 'none', sm: 'flex' },
@@ -82,7 +83,7 @@ export const TopicSummaryItem = ({
             {topic.discussion.answerCount}
           </Typography>
           <Typography component="span" sx={{ color: answerColors.text, fontSize: '0.6875rem' }}>
-            {topic.discussion.hasAcceptedAnswer ? 'đã giải' : 'trả lời'}
+            {topic.discussion.hasAcceptedAnswer ? t('stats.solvedShort') : t('stats.answerShort', { count: topic.discussion.answerCount })}
           </Typography>
         </MuiLink>
       )}
@@ -131,12 +132,12 @@ export const TopicSummaryItem = ({
         )}
         <Stack direction="row" sx={metaRowSx}>
           <Box component="span" sx={{ color: isQuestion ? 'var(--color-question)' : 'primary.main', fontWeight: 600 }}>
-            {isQuestion ? 'Câu hỏi' : 'Bài viết'}
+            {isQuestion ? t('types.question') : t('types.article')}
           </Box>
           {isQuestion && topic.discussion?.hasAcceptedAnswer && (
-            <Box component="span" sx={{ color: 'success.main', fontWeight: 600 }}>✓ Đã có lời giải</Box>
+            <Box component="span" sx={{ color: 'success.main', fontWeight: 600 }}>{t('summary.solved')}</Box>
           )}
-          {topic.isDiscussionLocked && <span>Đã khóa thảo luận</span>}
+          {topic.isDiscussionLocked && <span>{t('summary.locked')}</span>}
           {showAuthor && (
             <MuiLink
               component={Link}
@@ -179,12 +180,12 @@ export const TopicSummaryItem = ({
           ))}
           <Stack direction="row" sx={{ ml: 'auto', alignItems: 'center', columnGap: 1.75, fontVariantNumeric: 'tabular-nums' }}>
             {showScore && (
-              <span className="topic-stat" title={topic.scoreHidden ? 'Điểm được ẩn trong 2 giờ đầu' : 'Điểm bình chọn'}>
+              <span className="topic-stat" title={topic.scoreHidden ? t('stats.scoreHiddenTitle') : t('stats.score')}>
                 ▲ {topic.scoreHidden ? '•' : topic.score ?? 0}
-                <span className="sr-only"> {topic.scoreHidden ? 'điểm đang ẩn' : 'điểm'}</span>
+                <span className="sr-only"> {topic.scoreHidden ? t('stats.scoreHidden') : t('stats.scoreUnit')}</span>
               </span>
             )}
-            <span className="topic-stat" title="Lượt xem"><ViewIcon />{topic.viewCount}<span className="sr-only"> lượt xem</span></span>
+            <span className="topic-stat" title={t('stats.views')}><ViewIcon />{topic.viewCount}<span className="sr-only"> {t('stats.viewsUnit')}</span></span>
             {topic.discussion && <>
               <MuiLink
                 component={Link}
@@ -194,20 +195,20 @@ export const TopicSummaryItem = ({
                   alignItems: 'center',
                   gap: '5px',
                 }}
-                title={isQuestion ? 'Câu trả lời và phản hồi' : 'Phản hồi'}
+                title={isQuestion ? t('stats.answers') : t('stats.replies')}
                 to={discussionUrl}
                 underline="none"
               >
                 <CommentIcon />{topic.discussion.answerCount}
-                <span className="sr-only"> {isQuestion ? 'câu trả lời và phản hồi' : 'phản hồi'}</span>
+                <span className="sr-only"> {isQuestion ? t('stats.answersUnit') : t('stats.repliesUnit')}</span>
               </MuiLink>
-              <span className="topic-stat" title="Lượt lưu"><StarIcon />{topic.discussion.bookmarkCount}<span className="sr-only"> lượt lưu</span></span>
+              <span className="topic-stat" title={t('stats.bookmarks')}><StarIcon />{topic.discussion.bookmarkCount}<span className="sr-only"> {t('stats.bookmarksUnit')}</span></span>
             </>}
           </Stack>
         </Stack>
         {isDiscussion && topic.discussion?.lastActivityAtUtc && (
           <Typography component="time" dateTime={topic.discussion.lastActivityAtUtc} sx={{ display: 'block', mt: 0.5, color: 'var(--color-quiet)', fontSize: '0.75rem' }}>
-            Trao đổi gần nhất: {new Date(topic.discussion.lastActivityAtUtc).toLocaleString('vi-VN')}
+            {t('summary.lastActivity', { time: formatDateTime(topic.discussion.lastActivityAtUtc) })}
           </Typography>
         )}
       </Box>

@@ -1,0 +1,50 @@
+// Bảng xếp hạng: trang đầy đủ, khối nhỏ ở trang chủ và cách tính độ hot.
+export const viRankings = {
+  card: {
+    loading: 'Đang tải bảng xếp hạng…',
+    updatedAt: 'Cập nhật lúc {{time}}',
+  },
+  list: {
+    rank: 'Hạng ',
+    heatTitle: 'Độ hot trong khoảng thời gian đã chọn',
+    heatUnit: 'điểm độ hot',
+    views_one: '{{value}} lượt đọc',
+    views_other: '{{value}} lượt đọc',
+    answers_one: '{{value}} trả lời',
+    answers_other: '{{value}} trả lời',
+    reputation: '{{value}} danh tiếng',
+    followers_one: '{{value}} người theo dõi',
+    followers_other: '{{value}} người theo dõi',
+  },
+  preview: {
+    title: 'Nổi bật tuần này',
+    empty: 'Tuần này chưa có bài nào nổi bật.',
+    more: 'Xem bảng xếp hạng →',
+  },
+  rules: {
+    title: 'Cách tính độ hot',
+    view: 'Một lượt đọc',
+    answer: 'Một câu trả lời, bình luận',
+    upvote: 'Một bình chọn tốt',
+    bookmark: 'Một lượt lưu bài',
+    points_one: '{{count}} điểm',
+    points_other: '{{count}} điểm',
+    note: 'Chỉ tính hoạt động trong khoảng thời gian đã chọn. Tác giả tự trả lời hay tự lưu bài mình thì không được cộng; mỗi người chỉ tính một lượt đọc mỗi ngày. Điểm tác giả là tổng độ hot các bài của họ, cộng 10 điểm cho mỗi bình chọn tốt trên câu trả lời.',
+  },
+  page: {
+    breadcrumb: 'Bảng xếp hạng',
+    eyebrow: 'Bảng xếp hạng',
+    title: 'Nổi bật trong cộng đồng',
+    description: 'Những bài được đọc, bình chọn, lưu và thảo luận nhiều nhất, cùng các tác giả có sức ảnh hưởng.',
+    periodLabel: 'Khoảng thời gian',
+    categoryLabel: 'Chuyên mục',
+    allCategories: 'Tổng hợp',
+    topicsTitle: 'Bài viết nổi bật',
+    topicsEmpty: 'Chưa có bài nào có hoạt động trong khoảng thời gian này.',
+    authorsTitle: 'Tác giả nổi bật',
+    authorsEmpty: 'Chưa có tác giả nào có hoạt động trong khoảng thời gian này.',
+  },
+  errors: {
+    ranking: 'Dữ liệu bảng xếp hạng không đúng định dạng.',
+  },
+}

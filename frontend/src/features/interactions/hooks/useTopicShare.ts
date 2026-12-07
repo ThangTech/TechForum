@@ -4,6 +4,7 @@ import { useAuth } from '../../auth/hooks/authState'
 import { openAuthDialog } from '../../auth/store/authDialogStore'
 import { useToast } from '../../../shared/feedback/toastState'
 import { useRecordTopicShare, useRecordTopicView, useTopic } from '../../topics/hooks/topics'
+import i18n from '../../../shared/i18n/i18n'
 
 // Đếm lượt xem khi mở bài và chia sẻ bài (bảng chia sẻ của máy, hoặc sao chép liên kết nếu máy không có).
 // Số lượt chia sẻ nằm trong bài đã lưu ở bộ nhớ đệm; ghi lượt chia sẻ thì cập nhật luôn chỗ đó.
@@ -30,13 +31,13 @@ export const useTopicShare = (topicId: string, title: string) => {
         await navigator.share({ title, url })
       } else {
         await navigator.clipboard.writeText(url)
-        showToast('Đã sao chép liên kết của bài.')
+        showToast(i18n.t('interactions:share.copied'))
       }
       await shareMutation.mutateAsync(topicId)
     } catch (requestError) {
       // Người dùng tự đóng bảng chia sẻ thì không phải lỗi.
       if (requestError instanceof DOMException && requestError.name === 'AbortError') return
-      showToast(requestError instanceof ApiError ? requestError.message : 'Không thể chia sẻ hoặc sao chép liên kết.', 'error')
+      showToast(requestError instanceof ApiError ? requestError.message : i18n.t('interactions:share.error'), 'error')
     } finally {
       setIsSharing(false)
     }

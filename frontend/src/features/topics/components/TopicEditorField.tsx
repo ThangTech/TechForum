@@ -8,6 +8,7 @@ import '../styles/richEditor.css'
 import { LinkDialog } from './LinkDialog'
 import { TableTools } from './TableTools'
 import { TopicEditorToolbar } from './TopicEditorToolbar'
+import { useTranslation } from 'react-i18next'
 
 interface TopicEditorFieldProps {
   error?: string
@@ -19,11 +20,12 @@ interface TopicEditorFieldProps {
 }
 
 export const TopicEditorField = ({ error, initialMedia = [], ...options }: TopicEditorFieldProps) => {
+  const { t } = useTranslation('topics')
   const editor = useRichTextEditor({ initialMedia, ...options })
 
   return (
     <Stack spacing={1}>
-      <Typography component="span" sx={{ color: 'text.primary', fontSize: '0.875rem', fontWeight: 700 }}>Nội dung</Typography>
+      <Typography component="span" sx={{ color: 'text.primary', fontSize: '0.875rem', fontWeight: 700 }}>{t('editor.content')}</Typography>
       <div className="rich-editor">
         <TopicEditorToolbar editor={editor} />
         <TableTools editor={editor} />
@@ -33,7 +35,7 @@ export const TopicEditorField = ({ error, initialMedia = [], ...options }: Topic
         </div>
         {editor.html.isOpen && (
           <textarea
-            aria-label="Mã HTML của nội dung"
+            aria-label={t('editor.htmlLabel')}
             className="rich-editor__html"
             onChange={(event) => editor.html.setDraft(event.target.value)}
             spellCheck={false}
@@ -41,12 +43,12 @@ export const TopicEditorField = ({ error, initialMedia = [], ...options }: Topic
           />
         )}
         <div className="rich-editor__footer">
-          <span>Từ: {editor.state.words}</span>
-          <span>Ký tự: {editor.state.characters}/{MAX_CONTENT_CHARACTERS}</span>
+          <span>{t('editor.words', { value: editor.state.words })}</span>
+          <span>{t('editor.characters', { value: editor.state.characters, max: MAX_CONTENT_CHARACTERS })}</span>
         </div>
       </div>
       {editor.isUploading && (
-        <Typography color="primary" role="status" variant="body2">Đang tải media lên, vui lòng chờ hoàn tất…</Typography>
+        <Typography color="primary" role="status" variant="body2">{t('editor.uploading')}</Typography>
       )}
       {editor.uploadError && <Typography color="warning" role="status" variant="body2">{editor.uploadError}</Typography>}
       {!editor.uploadError && editor.uploadNotice && <Typography color="text.secondary" role="status" variant="body2">{editor.uploadNotice}</Typography>}

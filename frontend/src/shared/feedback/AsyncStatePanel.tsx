@@ -2,6 +2,7 @@ import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
+import { useTranslation } from 'react-i18next'
 import { NotFoundPanel } from '../components/NotFoundPanel'
 
 interface AsyncStatePanelProps {
@@ -29,6 +30,7 @@ export const AsyncStatePanel = ({
   onRetry,
   notFoundTitle = null,
 }: AsyncStatePanelProps) => {
+  const { t } = useTranslation()
   if (!isLoading && error && notFoundTitle) {
     return <NotFoundPanel description={error} title={notFoundTitle} />
   }
@@ -45,7 +47,7 @@ export const AsyncStatePanel = ({
     return (
       <Stack role="alert" spacing={2} sx={{ ...panelSx, alignItems: 'center', borderColor: 'var(--color-danger-border)' }}>
         <Typography color="error" variant="body2">{error}</Typography>
-        {onRetry && <Button onClick={onRetry} variant="outlined">Thử lại</Button>}
+        {onRetry && <Button onClick={onRetry} variant="outlined">{t('retry')}</Button>}
       </Stack>
     )
   }

@@ -7,8 +7,6 @@ export const isStrongPassword = (password: string) =>
   /[0-9]/.test(password) &&
   /[^a-zA-Z0-9]/.test(password)
 
-export const passwordRuleMessage = 'Mật khẩu cần 8–100 ký tự, có chữ hoa, chữ thường, chữ số và ký tự đặc biệt.'
-
 // A message that another page leaves for the login page (for example after a password change), or null.
 export const getLoginNotice = (state: unknown): string | null => {
   if (typeof state !== 'object' || state === null || !('notice' in state)) return null

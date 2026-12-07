@@ -6,6 +6,7 @@ import {
   BoldIcon, BulletListIcon, CodeIcon, HighlightIcon, ImageIcon, IndentIcon, ItalicIcon, LinkIcon, OrderedListIcon,
   OutdentIcon, QuoteIcon, RedoIcon, RuleIcon, StrikeIcon, TableIcon, TaskListIcon, UnderlineIcon, UndoIcon, VideoIcon,
 } from './EditorIcons'
+import { useTranslation } from 'react-i18next'
 
 type RichTextEditor = ReturnType<typeof useRichTextEditor>
 
@@ -33,15 +34,11 @@ const ToolButton = ({ label, active, disabled, onClick, children }: ToolButtonPr
   </button>
 )
 
-const blockFormats: { value: BlockFormat; label: string }[] = [
-  { value: 'paragraph', label: 'Đoạn văn' },
-  { value: 'h2', label: 'Tiêu đề lớn' },
-  { value: 'h3', label: 'Tiêu đề vừa' },
-  { value: 'h4', label: 'Tiêu đề nhỏ' },
-  { value: 'codeBlock', label: 'Khối code' },
-]
+// Tên hiển thị nằm trong từ điển topics (editor.toolbar.<kiểu>).
+const blockFormats: BlockFormat[] = ['paragraph', 'h2', 'h3', 'h4', 'codeBlock']
 
 export const TopicEditorToolbar = ({ editor }: { editor: RichTextEditor }) => {
+  const { t } = useTranslation('topics')
   const imageInput = useRef<HTMLInputElement>(null)
   const videoInput = useRef<HTMLInputElement>(null)
   const { commands, state, html } = editor
@@ -55,39 +52,39 @@ export const TopicEditorToolbar = ({ editor }: { editor: RichTextEditor }) => {
   }
 
   return (
-    <div aria-label="Định dạng nội dung" className="rich-editor__toolbar" role="toolbar">
+    <div aria-label={t('editor.toolbar.label')} className="rich-editor__toolbar" role="toolbar">
       <select
-        aria-label="Kiểu đoạn"
+        aria-label={t('editor.toolbar.blockFormat')}
         className="rich-editor__format"
         disabled={locked}
         onChange={(event) => commands.setBlockFormat(event.target.value as BlockFormat)}
         value={state.blockFormat}
       >
-        {blockFormats.map((format) => <option key={format.value} value={format.value}>{format.label}</option>)}
+        {blockFormats.map((format) => <option key={format} value={format}>{t(`editor.toolbar.${format}`)}</option>)}
       </select>
       {state.isCodeBlock && !locked && <CodeLanguageSelect onChange={commands.setCodeLanguage} value={state.codeLanguage} />}
-      <ToolButton active={state.isBold} disabled={locked} label="In đậm" onClick={commands.toggleBold}><BoldIcon /></ToolButton>
-      <ToolButton active={state.isItalic} disabled={locked} label="In nghiêng" onClick={commands.toggleItalic}><ItalicIcon /></ToolButton>
-      <ToolButton active={state.isUnderline} disabled={locked} label="Gạch chân" onClick={commands.toggleUnderline}><UnderlineIcon /></ToolButton>
-      <ToolButton active={state.isStrike} disabled={locked} label="Gạch ngang" onClick={commands.toggleStrike}><StrikeIcon /></ToolButton>
-      <ToolButton active={state.isHighlight} disabled={locked} label="Tô sáng" onClick={commands.toggleHighlight}><HighlightIcon /></ToolButton>
+      <ToolButton active={state.isBold} disabled={locked} label={t('editor.toolbar.bold')} onClick={commands.toggleBold}><BoldIcon /></ToolButton>
+      <ToolButton active={state.isItalic} disabled={locked} label={t('editor.toolbar.italic')} onClick={commands.toggleItalic}><ItalicIcon /></ToolButton>
+      <ToolButton active={state.isUnderline} disabled={locked} label={t('editor.toolbar.underline')} onClick={commands.toggleUnderline}><UnderlineIcon /></ToolButton>
+      <ToolButton active={state.isStrike} disabled={locked} label={t('editor.toolbar.strike')} onClick={commands.toggleStrike}><StrikeIcon /></ToolButton>
+      <ToolButton active={state.isHighlight} disabled={locked} label={t('editor.toolbar.highlight')} onClick={commands.toggleHighlight}><HighlightIcon /></ToolButton>
       <span aria-hidden="true" className="rich-editor__divider" />
-      <ToolButton active={state.isOrderedList} disabled={locked} label="Danh sách đánh số" onClick={commands.toggleOrderedList}><OrderedListIcon /></ToolButton>
-      <ToolButton active={state.isBulletList} disabled={locked} label="Danh sách chấm" onClick={commands.toggleBulletList}><BulletListIcon /></ToolButton>
-      <ToolButton active={state.isTaskList} disabled={locked} label="Danh sách có ô tích" onClick={commands.toggleTaskList}><TaskListIcon /></ToolButton>
-      <ToolButton disabled={locked || !state.canOutdent} label="Bỏ thụt lề" onClick={commands.outdent}><OutdentIcon /></ToolButton>
-      <ToolButton disabled={locked || !state.canIndent} label="Thụt lề (mục con)" onClick={commands.indent}><IndentIcon /></ToolButton>
-      <ToolButton active={state.isQuote} disabled={locked} label="Trích dẫn" onClick={commands.toggleQuote}><QuoteIcon /></ToolButton>
+      <ToolButton active={state.isOrderedList} disabled={locked} label={t('editor.toolbar.orderedList')} onClick={commands.toggleOrderedList}><OrderedListIcon /></ToolButton>
+      <ToolButton active={state.isBulletList} disabled={locked} label={t('editor.toolbar.bulletList')} onClick={commands.toggleBulletList}><BulletListIcon /></ToolButton>
+      <ToolButton active={state.isTaskList} disabled={locked} label={t('editor.toolbar.taskList')} onClick={commands.toggleTaskList}><TaskListIcon /></ToolButton>
+      <ToolButton disabled={locked || !state.canOutdent} label={t('editor.toolbar.outdent')} onClick={commands.outdent}><OutdentIcon /></ToolButton>
+      <ToolButton disabled={locked || !state.canIndent} label={t('editor.toolbar.indent')} onClick={commands.indent}><IndentIcon /></ToolButton>
+      <ToolButton active={state.isQuote} disabled={locked} label={t('editor.toolbar.quote')} onClick={commands.toggleQuote}><QuoteIcon /></ToolButton>
       <span aria-hidden="true" className="rich-editor__divider" />
-      <ToolButton active={state.isLink} disabled={locked} label="Chèn link" onClick={commands.editLink}><LinkIcon /></ToolButton>
-      <ToolButton disabled={locked} label="Chèn ảnh" onClick={() => imageInput.current?.click()}><ImageIcon /></ToolButton>
-      <ToolButton disabled={locked} label="Chèn video" onClick={() => videoInput.current?.click()}><VideoIcon /></ToolButton>
-      <ToolButton disabled={locked || state.isTable || state.isCodeBlock} label="Chèn bảng" onClick={commands.table.insert}><TableIcon /></ToolButton>
-      <ToolButton disabled={locked} label="Đường kẻ ngang" onClick={commands.insertRule}><RuleIcon /></ToolButton>
-      <ToolButton active={html.isOpen} label="Sửa mã HTML" onClick={html.toggle}><CodeIcon /></ToolButton>
+      <ToolButton active={state.isLink} disabled={locked} label={t('editor.toolbar.link')} onClick={commands.editLink}><LinkIcon /></ToolButton>
+      <ToolButton disabled={locked} label={t('editor.toolbar.image')} onClick={() => imageInput.current?.click()}><ImageIcon /></ToolButton>
+      <ToolButton disabled={locked} label={t('editor.toolbar.video')} onClick={() => videoInput.current?.click()}><VideoIcon /></ToolButton>
+      <ToolButton disabled={locked || state.isTable || state.isCodeBlock} label={t('editor.toolbar.table')} onClick={commands.table.insert}><TableIcon /></ToolButton>
+      <ToolButton disabled={locked} label={t('editor.toolbar.rule')} onClick={commands.insertRule}><RuleIcon /></ToolButton>
+      <ToolButton active={html.isOpen} label={t('editor.toolbar.html')} onClick={html.toggle}><CodeIcon /></ToolButton>
       <span aria-hidden="true" className="rich-editor__divider" />
-      <ToolButton disabled={locked || !state.canUndo} label="Hoàn tác (Ctrl+Z)" onClick={commands.undo}><UndoIcon /></ToolButton>
-      <ToolButton disabled={locked || !state.canRedo} label="Làm lại (Ctrl+Y)" onClick={commands.redo}><RedoIcon /></ToolButton>
+      <ToolButton disabled={locked || !state.canUndo} label={t('editor.toolbar.undo')} onClick={commands.undo}><UndoIcon /></ToolButton>
+      <ToolButton disabled={locked || !state.canRedo} label={t('editor.toolbar.redo')} onClick={commands.redo}><RedoIcon /></ToolButton>
       <input accept={getMediaAccept('image')} hidden onChange={pickFile('image')} ref={imageInput} type="file" />
       <input accept={getMediaAccept('video')} hidden onChange={pickFile('video')} ref={videoInput} type="file" />
     </div>

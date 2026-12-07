@@ -2,6 +2,7 @@ import { ApiError, apiRequest } from '../../../shared/api/client'
 import type { TopicTag } from '../../topics/types/topics'
 import { hasPaging, isRecord } from '../../../shared/api/guards'
 import type { BookmarkStatus, SavedTopic, SavedTopicPage } from '../types/bookmarks'
+import i18n from '../../../shared/i18n/i18n'
 
 const isTag = (value: unknown): value is TopicTag =>
   isRecord(value) &&
@@ -11,7 +12,7 @@ const isTag = (value: unknown): value is TopicTag =>
 
 const parseStatus = (data: unknown): BookmarkStatus => {
   if (!isRecord(data) || typeof data.count !== 'number' || data.count < 0 || typeof data.hasBookmark !== 'boolean') {
-    throw new ApiError(500, 'Dữ liệu Lưu bài từ API không đúng định dạng.')
+    throw new ApiError(500, i18n.t('interactions:errors.bookmark'))
   }
   return data as unknown as BookmarkStatus
 }
@@ -46,4 +47,4 @@ export const getPersonalTopicPage = async (path: string, errorText: string, sign
 }
 
 export const getSavedTopics = (page: number, pageSize: number, signal?: AbortSignal): Promise<SavedTopicPage> =>
-  getPersonalTopicPage(`/api/bookmarks?page=${page}&pageSize=${pageSize}`, 'Danh sách bài đã lưu từ API không đúng định dạng.', signal)
+  getPersonalTopicPage(`/api/bookmarks?page=${page}&pageSize=${pageSize}`, i18n.t('interactions:errors.savedList'), signal)

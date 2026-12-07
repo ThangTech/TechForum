@@ -1,6 +1,9 @@
+import { useTranslation } from 'react-i18next'
+
 // Ngôn ngữ cho khối code, trùng tên với các ngôn ngữ trang đã nạp để tô màu (utils/codeHighlight.ts).
 const languages = [
-  { value: '', label: 'Tự nhận diện' },
+  // Chữ của lựa chọn trống lấy từ từ điển (editor.autoDetect).
+  { value: '', label: '' },
   { value: 'csharp', label: 'C#' },
   { value: 'javascript', label: 'JavaScript' },
   { value: 'typescript', label: 'TypeScript' },
@@ -19,13 +22,16 @@ interface CodeLanguageSelectProps {
 }
 
 // Chỉ hiện khi con trỏ nằm trong khối code.
-export const CodeLanguageSelect = ({ value, onChange }: CodeLanguageSelectProps) => (
-  <select
-    aria-label="Ngôn ngữ của khối code"
-    className="rich-editor__format"
-    onChange={(event) => onChange(event.target.value)}
-    value={languages.some((language) => language.value === value) ? value : ''}
-  >
-    {languages.map((language) => <option key={language.value} value={language.value}>{language.label}</option>)}
-  </select>
-)
+export const CodeLanguageSelect = ({ value, onChange }: CodeLanguageSelectProps) => {
+  const { t } = useTranslation('topics')
+  return (
+    <select
+      aria-label={t('editor.codeLanguage')}
+      className="rich-editor__format"
+      onChange={(event) => onChange(event.target.value)}
+      value={languages.some((language) => language.value === value) ? value : ''}
+    >
+      {languages.map((language) => <option key={language.value} value={language.value}>{language.label || t('editor.autoDetect')}</option>)}
+    </select>
+  )
+}

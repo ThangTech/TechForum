@@ -1,13 +1,14 @@
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { appRoutes } from '../../app/appRoutes'
 import { useAuth } from '../../features/auth/hooks/authState'
 import { useCategories } from '../../features/catalog/hooks/categories'
 import { useTags } from '../../features/catalog/hooks/tags'
 import { BackToTopButton } from './BackToTopButton'
-import { contactEmail, exploreLinks, getAccountLinks, takeFirst, toTopicList, type FooterLink } from './footerLogic'
+import { contactEmail, exploreLinks, getAccountLinks, takeFirst, toTopicList, type FooterLabelledLink, type FooterLink } from './footerLogic'
 
 const linkSx = {
   color: 'var(--color-footer-muted)',
@@ -29,7 +30,7 @@ const FooterColumn = ({ title, children }: { title: string; children: ReactNode 
   </Box>
 )
 
-const LinkList = ({ links }: { links: FooterLink[] }) => (
+const LinkList = ({ links }: { links: FooterLabelledLink[] }) => (
   <Box component="ul" sx={{ display: 'grid', gap: 1.25, m: 0, p: 0, listStyle: 'none' }}>
     {links.map((link) => (
       <li key={link.to}><Box component={Link} sx={linkSx} to={link.to}>{link.label}</Box></li>
@@ -40,7 +41,10 @@ const LinkList = ({ links }: { links: FooterLink[] }) => (
 // The footer: who we are, the main places of the site, the pages of the member, and the categories and tags
 // that exist right now. A link with a "#id" takes the visitor to that part of the page (see ScrollManager).
 export const SiteFooter = () => {
+  const { t } = useTranslation('layout')
   const { user } = useAuth()
+  const withLabels = (links: FooterLink[]): FooterLabelledLink[] =>
+    links.map((link) => ({ label: t(`footer.links.${link.key}`), to: link.to }))
   const categories = takeFirst(useCategories().data, 8)
   const tags = takeFirst(useTags().data, 12)
 
@@ -59,7 +63,7 @@ export const SiteFooter = () => {
             {/* On a phone the first and the last block take the whole width; the two link columns stand side by side. */}
             <Box sx={{ gridColumn: { xs: '1 / -1', md: 'auto' } }}>
               <Box
-                aria-label="TechForum - trang chủ"
+                aria-label={t('footer.homeLabel')}
                 component={Link}
                 sx={{ color: 'var(--color-on-footer)', fontFamily: 'var(--font-heading)', fontSize: '1.5rem', fontWeight: 750, letterSpacing: '-0.03em', textDecoration: 'none', '&:focus-visible': { outlineColor: 'var(--color-footer-accent)' } }}
                 to={appRoutes.home}
@@ -67,29 +71,29 @@ export const SiteFooter = () => {
                 Tech<Box component="span" sx={{ color: 'var(--color-footer-accent)' }}>Forum</Box>
               </Box>
               <Typography sx={{ mt: 1.5, color: 'var(--color-footer-muted)', fontSize: '0.9rem', lineHeight: 1.7, maxWidth: 360 }}>
-                Cộng đồng công nghệ Việt: nơi kiến thức được sẻ chia, câu hỏi được trả lời và mọi người cùng học hỏi.
+                {t('footer.about')}
               </Typography>
               <Box
                 aria-hidden="true"
                 component="code"
                 sx={{ display: 'inline-block', mt: 2, px: 1.5, py: 0.75, border: 1, borderColor: 'var(--color-footer-border)', borderRadius: '6px', color: 'var(--color-footer-accent)', fontFamily: 'var(--font-mono)', fontSize: '0.8125rem' }}
               >
-                {'> học · chia sẻ · làm chủ công nghệ'}<span className="footer-cursor" />
+                {t('footer.motto')}<span className="footer-cursor" />
               </Box>
             </Box>
 
-            <FooterColumn title="Khám phá"><LinkList links={exploreLinks} /></FooterColumn>
+            <FooterColumn title={t('footer.explore')}><LinkList links={withLabels(exploreLinks)} /></FooterColumn>
 
-            <FooterColumn title={user ? 'Của bạn' : 'Tham gia'}><LinkList links={getAccountLinks(Boolean(user))} /></FooterColumn>
+            <FooterColumn title={user ? t('footer.yours') : t('footer.join')}><LinkList links={withLabels(getAccountLinks(Boolean(user)))} /></FooterColumn>
 
             <Box sx={{ display: 'grid', gap: 3, alignContent: 'start', gridColumn: { xs: '1 / -1', md: 'auto' } }}>
               {categories.length > 0 && (
-                <FooterColumn title="Chuyên mục">
+                <FooterColumn title={t('footer.categories')}>
                   <LinkList links={categories.map((category) => ({ label: category.name, to: toTopicList(appRoutes.articles, `categoryId=${category.id}`) }))} />
                 </FooterColumn>
               )}
               {tags.length > 0 && (
-                <FooterColumn title="Thẻ phổ biến">
+                <FooterColumn title={t('footer.popularTags')}>
                   <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
                     {tags.map((tag) => (
                       <Box
@@ -134,13 +138,13 @@ export const SiteFooter = () => {
               fontSize: '0.8125rem',
             }}
           >
-            <span>© {new Date().getFullYear()} TechForum · Nơi kiến thức được sẻ chia</span>
+            <span>{t('footer.copyright', { year: new Date().getFullYear() })}</span>
             <span>
-              Liên hệ:{' '}
+              {t('footer.contact')}{' '}
               <Box component="a" href={`mailto:${contactEmail}`} sx={{ ...linkSx, fontSize: 'inherit' }}>{contactEmail}</Box>
             </span>
-            <Box component={Link} sx={{ ...linkSx, fontSize: 'inherit' }} to={appRoutes.privacy}>Chính sách bảo mật</Box>
-            <Box component={Link} sx={{ ...linkSx, fontSize: 'inherit' }} to={appRoutes.terms}>Điều khoản sử dụng</Box>
+            <Box component={Link} sx={{ ...linkSx, fontSize: 'inherit' }} to={appRoutes.privacy}>{t('footer.privacy')}</Box>
+            <Box component={Link} sx={{ ...linkSx, fontSize: 'inherit' }} to={appRoutes.terms}>{t('footer.terms')}</Box>
           </Box>
         </div>
       </Box>

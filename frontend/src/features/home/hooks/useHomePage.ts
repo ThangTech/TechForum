@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import { ApiError } from '../../../shared/api/client'
 import { usePageParam } from '../../../shared/hooks/usePageParam'
@@ -26,6 +27,7 @@ export interface HomePageOptions {
 // The lists of posts (home, articles, questions, discussions, search): the tab, the filters of the address, the list
 // itself, the categories and tags of the filters, and the highlights shown above the first page.
 export const useHomePage = ({ fixedType, sort, showHighlights = false }: HomePageOptions) => {
+  const { t } = useTranslation('home')
   const [searchParams, setSearchParams] = useSearchParams()
   const location = useLocation()
   const currentPath = location.pathname
@@ -125,7 +127,7 @@ export const useHomePage = ({ fixedType, sort, showHighlights = false }: HomePag
     tags,
     tagsPanel: panelOf(tagsQuery),
     categoriesPanel: panelOf(categoriesQuery),
-    highlights: { data: highlightsQuery.data ?? null, ...panelOf(highlightsQuery, 'Không thể tải câu hỏi nổi bật.') },
+    highlights: { data: highlightsQuery.data ?? null, ...panelOf(highlightsQuery, t('errors.highlights')) },
     topics,
     topicError,
     areTopicsLoading,

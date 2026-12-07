@@ -1,6 +1,7 @@
 import { ApiError, apiRequest } from '../../../shared/api/client'
 import { isRecord } from '../../../shared/api/guards'
 import type { RankedAuthor, RankedTopic, Ranking, RankingPeriod } from '../types/rankings'
+import i18n from '../../../shared/i18n/i18n'
 
 const periods: readonly string[] = ['day', 'week', 'month', 'all']
 
@@ -34,7 +35,7 @@ const readRanking = <T>(data: unknown, isItem: (value: unknown) => value is T): 
     typeof data.generatedAtUtc !== 'string' ||
     !Array.isArray(data.items) || !data.items.every(isItem)
   ) {
-    throw new ApiError(500, 'Dữ liệu bảng xếp hạng không đúng định dạng.')
+    throw new ApiError(500, i18n.t('rankings:errors.ranking'))
   }
   return data as unknown as Ranking<T>
 }

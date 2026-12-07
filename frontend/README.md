@@ -76,6 +76,7 @@ src/
   app/                  App.tsx (router, tải lười khu quản trị), appRoutes.ts, CSS toàn trang
   shared/               chỉ những thứ nhiều module dùng
     api/                client.ts (axios: timeout, interceptor gắn token và làm mới phiên), guards.ts, problemMessage.ts, fieldErrors.ts, media.ts
+    i18n/               i18next: i18n.ts (cấu hình, đổi ngôn ngữ), resources.ts, locales/vi và locales/en theo module, format.ts (số, ngày)
     types/              type của client và media
     query/              queryClient, isInitialLoading, getErrorMessage
     hooks/              usePageParam, useListParams, useActionFeedback, useDebounce
@@ -89,7 +90,7 @@ src/
     types/              type bám theo DTO của backend
     hooks/              hook lấy/ghi dữ liệu (TanStack Query) và hook của từng trang (useXxxPage)
     components/         phần giao diện của module
-    pages/              trang theo route: chỉ gọi hook của trang rồi vẽ giao diện
+    pages/              trang theo route: chỉ gọi hook của trang (và useTranslation lấy chữ) rồi vẽ giao diện
     utils/              hàm thuần (không React) của module, có test
     store/              (chỉ auth) store Zustand
   __tests__/            mọi file test, xếp theo đúng cây thư mục của mã (src/features/x/utils/a.ts → src/__tests__/features/x/utils/a.test.ts)
@@ -328,6 +329,26 @@ Trạng thái giao diện dùng chung nằm trong store Zustand:
   khi đóng nó phải đưa người dùng về trang chủ.
 - Trạng thái chỉ một component dùng (menu đang mở, nội dung ô tìm kiếm, tour hướng dẫn) vẫn dùng
   `useState`/`useRef` tại chỗ, không đưa vào store.
+
+## Tiếng Việt và tiếng Anh (i18next)
+
+Mọi trang, trừ khu quản trị, có hai ngôn ngữ. Nút đổi ngôn ngữ nằm trên header; lựa chọn lưu trong `localStorage`
+(`techforum-language`), mặc định tiếng Việt.
+
+- Thư viện **i18next** + **react-i18next**. Chữ hiển thị nằm trong từ điển `src/shared/i18n/locales/vi/<module>.ts` và
+  `locales/en/<module>.ts` (mỗi module một namespace: `home`, `topics`, `auth`...). Bản tiếng Anh khai báo kiểu `typeof` bản
+  tiếng Việt, nên thiếu hay thừa khóa là `tsc` báo lỗi; khóa trong `t('...')` cũng được kiểm tra kiểu.
+- Component gọi `useTranslation('<namespace>')`; muốn dùng khóa của namespace khác thì khai báo cả hai, ví dụ
+  `useTranslation(['home', 'common'])` rồi `t('common:retry')`. Code không phải React (hook, hàm tiện ích, thông báo lỗi)
+  dùng `i18n.t('<namespace>:<khóa>')`.
+- Số nhiều dùng hậu tố `_one` / `_other` trong cả hai từ điển và gọi `t('khóa', { count })`.
+- Số và ngày định dạng qua `src/shared/i18n/format.ts` (`formatNumber`, `formatDate`, `formatDateTime`) theo ngôn ngữ đang chọn.
+- Trang Chính sách bảo mật và Điều khoản sử dụng là văn bản dài nên giữ nguyên trong `features/legal/content/`
+  (`legalContent.ts` và `legalContentEn.ts`); sửa bản này thì sửa cả bản kia.
+- Đổi ngôn ngữ thì `<html lang>`, tiêu đề trang đổi theo và React Query tải lại dữ liệu, để câu do API trả về (lỗi,
+  thông báo, huy hiệu) cũng đổi ngôn ngữ.
+- axios gửi header `Accept-Language` theo ngôn ngữ đang chọn; riêng `/api/admin*` luôn gửi `vi`. Khu quản trị được bọc
+  trong một bản i18next cố định tiếng Việt, nên vẫn là tiếng Việt khi trang ngoài đang là tiếng Anh.
 
 ## Kiểm tra
 

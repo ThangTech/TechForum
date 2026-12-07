@@ -2,6 +2,7 @@ import { Plugin, PluginKey, type EditorState } from '@tiptap/pm/state'
 import { Decoration, DecorationSet } from '@tiptap/pm/view'
 import { Extension } from '@tiptap/react'
 import type { EditorMediaKind } from './editorMedia'
+import i18n from '../../../shared/i18n/i18n'
 
 type PlaceholderAction =
   | { add: { id: string; pos: number; previewUrl: string; kind: EditorMediaKind } }
@@ -24,7 +25,7 @@ const createPreview = (kind: EditorMediaKind, previewUrl: string) => () => {
   const label = document.createElement('span')
   label.className = 'rich-editor__uploading-label'
   label.innerHTML = '<span class="rich-editor__spinner" aria-hidden="true"></span>'
-  label.append(kind === 'image' ? 'Đang tải ảnh lên…' : 'Đang tải video lên…')
+  label.append(i18n.t(kind === 'image' ? 'topics:editor.uploadingImage' : 'topics:editor.uploadingVideo'))
   box.append(media, label)
   return box
 }

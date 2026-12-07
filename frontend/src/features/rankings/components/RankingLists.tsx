@@ -4,19 +4,26 @@ import { HeatIcon } from '../../../shared/components/StatIcons'
 import { formatCompactCount } from '../../../shared/utils/formatCounts'
 import { UserAvatar } from '../../members/components/UserAvatar'
 import type { RankedAuthor, RankedTopic } from '../types/rankings'
+import { useTranslation } from 'react-i18next'
 
 // Ba hạng đầu có màu riêng giống bục trao giải.
-const RankNumber = ({ rank }: { rank: number }) => (
-  <span className={`ranking-row__rank${rank <= 3 ? ` ranking-row__rank--top${rank}` : ''}`}>
-    <span className="sr-only">Hạng </span>{rank}
-  </span>
-)
+const RankNumber = ({ rank }: { rank: number }) => {
+  const { t } = useTranslation('rankings')
+  return (
+    <span className={`ranking-row__rank${rank <= 3 ? ` ranking-row__rank--top${rank}` : ''}`}>
+      <span className="sr-only">{t('list.rank')}</span>{rank}
+    </span>
+  )
+}
 
-const Heat = ({ value }: { value: number }) => (
-  <span className="ranking-row__heat" title="Độ hot trong khoảng thời gian đã chọn">
-    <HeatIcon />{formatCompactCount(value)}<span className="sr-only"> điểm độ hot</span>
-  </span>
-)
+const Heat = ({ value }: { value: number }) => {
+  const { t } = useTranslation('rankings')
+  return (
+    <span className="ranking-row__heat" title={t('list.heatTitle')}>
+      <HeatIcon />{formatCompactCount(value)}<span className="sr-only"> {t('list.heatUnit')}</span>
+    </span>
+  )
+}
 
 interface TopicRankingListProps {
   items: RankedTopic[]
@@ -24,44 +31,50 @@ interface TopicRankingListProps {
   compact?: boolean
 }
 
-export const TopicRankingList = ({ items, compact = false }: TopicRankingListProps) => (
-  <ol className={`ranking-list${compact ? ' ranking-list--compact' : ''}`}>
-    {items.map((item) => (
-      <li className="ranking-row" key={item.id}>
-        <RankNumber rank={item.rank} />
-        <div className="ranking-row__body">
-          <Link className="ranking-row__title" to={appRoutes.topic(item.id)}>{item.title}</Link>
-          {!compact && (
-            <p className="ranking-row__meta">
-              <span>{item.type === 'Question' ? 'Câu hỏi' : 'Bài viết'}</span>
-              <span>{item.category.name}</span>
-              <Link to={appRoutes.member(item.author.id)}>{item.author.displayName}</Link>
-              <span>{formatCompactCount(item.viewCount)} lượt đọc</span>
-              {item.answerCount > 0 && <span>{formatCompactCount(item.answerCount)} trả lời</span>}
-            </p>
-          )}
-        </div>
-        <Heat value={item.heat} />
-      </li>
-    ))}
-  </ol>
-)
+export const TopicRankingList = ({ items, compact = false }: TopicRankingListProps) => {
+  const { t } = useTranslation(['rankings', 'topics'])
+  return (
+    <ol className={`ranking-list${compact ? ' ranking-list--compact' : ''}`}>
+      {items.map((item) => (
+        <li className="ranking-row" key={item.id}>
+          <RankNumber rank={item.rank} />
+          <div className="ranking-row__body">
+            <Link className="ranking-row__title" to={appRoutes.topic(item.id)}>{item.title}</Link>
+            {!compact && (
+              <p className="ranking-row__meta">
+                <span>{item.type === 'Question' ? t('topics:types.question') : t('topics:types.article')}</span>
+                <span>{item.category.name}</span>
+                <Link to={appRoutes.member(item.author.id)}>{item.author.displayName}</Link>
+                <span>{t('list.views', { count: item.viewCount, value: formatCompactCount(item.viewCount) })}</span>
+                {item.answerCount > 0 && <span>{t('list.answers', { count: item.answerCount, value: formatCompactCount(item.answerCount) })}</span>}
+              </p>
+            )}
+          </div>
+          <Heat value={item.heat} />
+        </li>
+      ))}
+    </ol>
+  )
+}
 
-export const AuthorRankingList = ({ items }: { items: RankedAuthor[] }) => (
-  <ol className="ranking-list">
-    {items.map((item) => (
-      <li className="ranking-row" key={item.id}>
-        <RankNumber rank={item.rank} />
-        <UserAvatar avatarUrl={item.avatarUrl} displayName={item.displayName} />
-        <div className="ranking-row__body">
-          <Link className="ranking-row__title" to={appRoutes.member(item.id)}>{item.displayName}</Link>
-          <p className="ranking-row__meta">
-            <span>{formatCompactCount(item.reputation)} danh tiếng</span>
-            <span>{formatCompactCount(item.followerCount)} người theo dõi</span>
-          </p>
-        </div>
-        <Heat value={item.heat} />
-      </li>
-    ))}
-  </ol>
-)
+export const AuthorRankingList = ({ items }: { items: RankedAuthor[] }) => {
+  const { t } = useTranslation('rankings')
+  return (
+    <ol className="ranking-list">
+      {items.map((item) => (
+        <li className="ranking-row" key={item.id}>
+          <RankNumber rank={item.rank} />
+          <UserAvatar avatarUrl={item.avatarUrl} displayName={item.displayName} />
+          <div className="ranking-row__body">
+            <Link className="ranking-row__title" to={appRoutes.member(item.id)}>{item.displayName}</Link>
+            <p className="ranking-row__meta">
+              <span>{t('list.reputation', { value: formatCompactCount(item.reputation) })}</span>
+              <span>{t('list.followers', { count: item.followerCount, value: formatCompactCount(item.followerCount) })}</span>
+            </p>
+          </div>
+          <Heat value={item.heat} />
+        </li>
+      ))}
+    </ol>
+  )
+}

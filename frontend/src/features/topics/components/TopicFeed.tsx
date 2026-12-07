@@ -9,6 +9,7 @@ import { Panel } from '../../../shared/components/Panel'
 import { PanelList } from '../../../shared/components/PanelList'
 import { TopicSummaryItem } from './TopicSummaryItem'
 import { showsScore } from '../../home/utils/feedLogic'
+import { useTranslation } from 'react-i18next'
 
 interface TopicFeedProps {
   data: TopicPage | null
@@ -39,43 +40,39 @@ export const TopicFeed = ({
   loginUrl = '/login',
   onShowLatest,
 }: TopicFeedProps) => {
+  const { t } = useTranslation(['topics', 'common', 'home'])
+  const emptyKey = feed === 'following' || feed === 'weekly' || feed === 'top' ? feed : 'other'
   return (
   <Stack aria-labelledby="topic-feed-title" component="section" data-tour="content-feed" spacing={1.5}>
     <Stack direction="row" sx={{ alignItems: 'baseline', justifyContent: 'space-between', gap: 2 }}>
       <Typography component="h2" id="topic-feed-title" sx={{ color: 'var(--color-heading)', fontSize: '1.25rem', fontWeight: 700 }}>
-        {selectedType === 'article' ? 'Bài viết' : selectedType === 'question' ? 'Câu hỏi' : 'Bài viết và câu hỏi'}
+        {selectedType === 'article' ? t('home:filters.article') : selectedType === 'question' ? t('home:filters.question') : t('types.both')}
       </Typography>
-      {isDiscussion && <Typography color="text.secondary" sx={{ fontSize: '0.8125rem' }}>Đang có trao đổi</Typography>}
+      {isDiscussion && <Typography color="text.secondary" sx={{ fontSize: '0.8125rem' }}>{t('feed.discussing')}</Typography>}
     </Stack>
 
     {isLoading && (
       <Box className="surface-card" role="status" sx={{ p: 4, textAlign: 'center' }}>
-        <Typography color="text.secondary" variant="body2">Đang tải nội dung…</Typography>
+        <Typography color="text.secondary" variant="body2">{t('feed.loading')}</Typography>
       </Box>
     )}
     {!isLoading && requiresLogin && (
       <Stack className="surface-card" spacing={1.5} sx={{ p: 3, alignItems: 'center', textAlign: 'center' }}>
-        <Typography color="text.secondary" variant="body2">Đăng nhập để xem nội dung từ những tác giả bạn đang theo dõi.</Typography>
-        <Button component={Link} to={loginUrl} variant="contained">Đăng nhập</Button>
+        <Typography color="text.secondary" variant="body2">{t('feed.loginHint')}</Typography>
+        <Button component={Link} to={loginUrl} variant="contained">{t('feed.signIn')}</Button>
       </Stack>
     )}
     {!isLoading && !requiresLogin && error && (
       <Stack className="surface-card" role="alert" spacing={2} sx={{ p: 4, alignItems: 'center', textAlign: 'center' }}>
         <Typography color="error" variant="body2">{error}</Typography>
-        <Button onClick={onRetry} variant="outlined">Thử lại</Button>
+        <Button onClick={onRetry} variant="outlined">{t('common:retry')}</Button>
       </Stack>
     )}
     {!isLoading && !requiresLogin && !error && data?.items.length === 0 && (
       <Stack className="surface-card" spacing={1.5} sx={{ p: 3, alignItems: 'center', textAlign: 'center' }}>
-        <Typography color="text.secondary" variant="body2">{feed === 'following'
-          ? 'Chưa có nội dung phù hợp từ những người bạn đang theo dõi. Hãy theo dõi tác giả trên trang cá nhân hoặc thử bỏ bớt bộ lọc.'
-          : feed === 'weekly'
-            ? 'Chưa có nội dung phù hợp nhận tương tác trong 7 ngày qua.'
-            : feed === 'top'
-              ? 'Chưa có bài nào trong khoảng thời gian này. Thử chọn "Mọi thời đại".'
-              : 'Không tìm thấy nội dung phù hợp.'}</Typography>
+        <Typography color="text.secondary" variant="body2">{t(`feed.empty.${emptyKey}`)}</Typography>
         {feed !== 'latest' && (
-          <MuiLink component="button" onClick={onShowLatest} sx={{ fontWeight: 600 }} type="button" underline="always">Xem Mới nhất</MuiLink>
+          <MuiLink component="button" onClick={onShowLatest} sx={{ fontWeight: 600 }} type="button" underline="always">{t('feed.showLatest')}</MuiLink>
         )}
         {data.totalItems > 0 && (
           <MuiLink
@@ -84,7 +81,7 @@ export const TopicFeed = ({
             sx={{ fontWeight: 600 }}
             type="button"
             underline="always"
-          >Về trang cuối có nội dung</MuiLink>
+          >{t('feed.lastPage')}</MuiLink>
         )}
       </Stack>
     )}
@@ -109,16 +106,16 @@ export const TopicFeed = ({
           </PanelList>
         </Panel>
         <Stack
-          aria-label="Phân trang nội dung"
+          aria-label={t('feed.pagination')}
           className="surface-card"
           component="nav"
           direction="row"
           sx={{ p: 2, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 1.5, color: 'text.secondary', fontSize: '0.875rem' }}
         >
-          <span>Trang {data.page} / {Math.max(data.totalPages, 1)} · {data.totalItems} nội dung</span>
+          <span>{t('feed.position', { page: data.page, totalPages: Math.max(data.totalPages, 1), count: data.totalItems })}</span>
           <Stack direction="row" spacing={1}>
-            <Button disabled={data.page <= 1} onClick={() => onPageChange(data.page - 1)} variant="outlined">Trang trước</Button>
-            <Button disabled={data.page >= data.totalPages} onClick={() => onPageChange(data.page + 1)} variant="outlined">Trang sau</Button>
+            <Button disabled={data.page <= 1} onClick={() => onPageChange(data.page - 1)} variant="outlined">{t('common:pager.previous')}</Button>
+            <Button disabled={data.page >= data.totalPages} onClick={() => onPageChange(data.page + 1)} variant="outlined">{t('common:pager.next')}</Button>
           </Stack>
         </Stack>
       </>

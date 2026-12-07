@@ -2,9 +2,11 @@ import Box from '@mui/material/Box'
 import MuiLink from '@mui/material/Link'
 import Skeleton from '@mui/material/Skeleton'
 import Typography from '@mui/material/Typography'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import type { TopicSummary } from '../../topics/types/topics'
 import { toMediaUrl } from '../../../shared/api/media'
+import { formatDate as formatLocalDate } from '../../../shared/i18n/format'
 import { appRoutes } from '../../../app/appRoutes'
 import { isInitialLoading } from '../../../shared/query/status'
 import { hashId } from '../../../shared/utils/ids'
@@ -21,7 +23,7 @@ const fallbackGradients = [
   'linear-gradient(135deg, #0369a1, #22d3ee)',
 ]
 
-const formatDate = (value: string) => new Intl.DateTimeFormat('vi-VN', { dateStyle: 'medium' }).format(new Date(value))
+const formatDate = (value: string) => formatLocalDate(value, { dateStyle: 'medium' })
 
 const gridSx = {
   display: 'grid',
@@ -79,6 +81,7 @@ const NewsCard = ({ topic }: { topic: TopicSummary }) => (
 // "Tin công nghệ": the newest articles of the site with their pictures. It is extra information, so when
 // the articles cannot be loaded or there are none, the block is left out instead of showing an error.
 export const TechNewsSection = () => {
+  const { t } = useTranslation('home')
   const newsQuery = useTopicFeed('latest', { page: 1, pageSize: NEWS_COUNT, type: 'Article' })
   const topics = newsQuery.data?.items ?? []
 
@@ -95,7 +98,7 @@ export const TechNewsSection = () => {
   return (
     <Box aria-labelledby="tech-news-title" component="section" sx={{ mb: 3 }}>
       <Typography component="h2" id="tech-news-title" sx={{ mb: 1.5, color: 'var(--color-heading)', fontSize: '1.125rem', fontWeight: 700 }}>
-        Tin công nghệ
+        {t('news.title')}
       </Typography>
       <Box sx={gridSx}>
         {topics.map((topic) => <NewsCard key={topic.id} topic={topic} />)}

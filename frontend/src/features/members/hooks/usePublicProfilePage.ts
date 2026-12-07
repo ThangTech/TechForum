@@ -6,6 +6,7 @@ import { isInitialLoading } from '../../../shared/query/status'
 import { useAuth } from '../../auth/hooks/authState'
 import { openAuthDialog } from '../../auth/store/authDialogStore'
 import { usePublicProfile, useToggleFollow } from './profiles'
+import i18n from '../../../shared/i18n/i18n'
 
 // The public profile of a member: the profile itself, and following or unfollowing them (a guest is asked to log in).
 export const usePublicProfilePage = () => {
@@ -20,7 +21,7 @@ export const usePublicProfilePage = () => {
   const requestError = profileQuery.error
   const isNotFound = !isValidId || (requestError instanceof ApiError && requestError.status === 404)
   const loadError = requestError instanceof ApiError && requestError.status === 404
-    ? 'Tài khoản có thể đã bị xóa hoặc đường dẫn không đúng.'
+    ? i18n.t('members:profile.notFound')
     : getErrorMessage(requestError)
 
   const toggleFollow = async () => {
@@ -33,7 +34,7 @@ export const usePublicProfilePage = () => {
     try {
       await followMutation.mutateAsync(profile.isFollowedByViewer)
     } catch (error) {
-      setFollowError(error instanceof Error ? error.message : 'Không thể cập nhật theo dõi.')
+      setFollowError(error instanceof Error ? error.message : i18n.t('members:profile.followError'))
     }
   }
 
@@ -41,8 +42,8 @@ export const usePublicProfilePage = () => {
     profile,
     isOwnProfile: Boolean(profile && user?.id === profile.id),
     isLoading: isValidId && isInitialLoading(profileQuery),
-    error: isValidId ? loadError : 'Đường dẫn hồ sơ không hợp lệ.',
-    notFoundTitle: isNotFound ? 'Không tìm thấy thành viên' : null,
+    error: isValidId ? loadError : i18n.t('members:profile.invalidId'),
+    notFoundTitle: isNotFound ? i18n.t('members:profile.notFoundTitle') : null,
     retry: () => void profileQuery.refetch(),
     follow: { toggle: toggleFollow, isBusy: followMutation.isPending, error: followError },
   }

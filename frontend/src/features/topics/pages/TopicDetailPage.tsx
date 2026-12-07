@@ -23,15 +23,15 @@ import { usePageMeta } from '../../../shared/hooks/usePageMeta'
 import { useTopicDetailPage } from '../hooks/useTopicDetailPage'
 import { useState } from 'react'
 import '../styles/topicReading.css'
+import { useTranslation } from 'react-i18next'
+import { formatDate } from '../../../shared/i18n/format'
 
 const discussionId = 'discussion'
 
-const formatDateTime = (value: string) => new Intl.DateTimeFormat('vi-VN', {
-  dateStyle: 'long',
-  timeStyle: 'short',
-}).format(new Date(value))
+const formatDateTime = (value: string) => formatDate(value, { dateStyle: 'long', timeStyle: 'short' })
 
 export const TopicDetailPage = () => {
+  const { t } = useTranslation('topics')
   const { topic, readingContent, isLoading, error, notFoundTitle, retry, isTopicReady, isOwnTopic, pendingMediaCount, isAwaitingReview, wasUpdatedAfterPublication } =
     useTopicDetailPage()
   usePageMeta(topic?.title, topic?.summary)
@@ -40,12 +40,12 @@ export const TopicDetailPage = () => {
   const listRoute = topic?.type === 'question' ? appRoutes.questions : appRoutes.articles
   const breadcrumbs: BreadcrumbItem[] = topic
     ? [
-        { label: 'Trang chủ', to: appRoutes.home },
-        { label: topic.type === 'question' ? 'Hỏi đáp' : 'Bài viết', to: listRoute },
+        { label: t('detail.home'), to: appRoutes.home },
+        { label: topic.type === 'question' ? t('detail.questions') : t('detail.articles'), to: listRoute },
         { label: topic.category.name, to: `${listRoute}?categoryId=${topic.category.id}` },
         { label: topic.title },
       ]
-    : [{ label: 'Trang chủ', to: appRoutes.home }]
+    : [{ label: t('detail.home'), to: appRoutes.home }]
 
   return (
     <main className="main-area" id="main-content">
@@ -56,7 +56,7 @@ export const TopicDetailPage = () => {
           <AsyncStatePanel
             error={error}
             isLoading={isLoading}
-            loadingText="Đang tải nội dung…"
+            loadingText={t('feed.loading')}
             notFoundTitle={notFoundTitle}
             onRetry={retry}
           />
@@ -70,10 +70,10 @@ export const TopicDetailPage = () => {
                 <Box component="header" sx={{ p: { xs: 3, sm: 4 }, borderBottom: 1, borderColor: 'divider' }}>
                   <Stack direction="row" sx={{ flexWrap: 'wrap', alignItems: 'center', gap: 1, fontSize: '0.75rem' }}>
                     <TopicTypeBadge type={topic.type} />
-                    {topic.isPinned && <Typography color="primary" component="span" sx={{ fontSize: 'inherit', fontWeight: 600 }}>Đã ghim</Typography>}
-                    {topic.isDiscussionLocked && <Typography color="text.secondary" component="span" sx={{ fontSize: 'inherit', fontWeight: 600 }}>Đã khóa thảo luận</Typography>}
+                    {topic.isPinned && <Typography color="primary" component="span" sx={{ fontSize: 'inherit', fontWeight: 600 }}>{t('detail.pinned')}</Typography>}
+                    {topic.isDiscussionLocked && <Typography color="text.secondary" component="span" sx={{ fontSize: 'inherit', fontWeight: 600 }}>{t('summary.locked')}</Typography>}
                     {isOwnTopic && (
-                      <MuiLink component={Link} sx={{ ml: 'auto', fontSize: 'inherit', fontWeight: 600 }} to={appRoutes.editTopic(topic.id)} underline="hover">Chỉnh sửa nội dung</MuiLink>
+                      <MuiLink component={Link} sx={{ ml: 'auto', fontSize: 'inherit', fontWeight: 600 }} to={appRoutes.editTopic(topic.id)} underline="hover">{t('detail.edit')}</MuiLink>
                     )}
                   </Stack>
                   <Typography
@@ -113,10 +113,10 @@ export const TopicDetailPage = () => {
                     >{topic.category.name}</MuiLink>
                   </Stack>
                   <Stack direction="row" sx={{ mt: 1.5, flexWrap: 'wrap', alignItems: 'center', columnGap: 2, rowGap: 1, color: 'text.secondary', fontSize: '0.75rem' }}>
-                    <span className="topic-stat" title="Lượt xem"><ViewIcon />{topic.viewCount}<span className="sr-only"> lượt xem</span></span>
-                    <span title="Thời gian ước tính tùy theo nội dung và tốc độ đọc.">Khoảng {Math.max(1, readingContent.readingMinutes)} phút đọc</span>
+                    <span className="topic-stat" title={t('stats.views')}><ViewIcon />{topic.viewCount}<span className="sr-only"> {t('stats.viewsUnit')}</span></span>
+                    <span title={t('detail.readingTimeTitle')}>{t('detail.readingTime', { count: Math.max(1, readingContent.readingMinutes) })}</span>
                     {wasUpdatedAfterPublication && topic.updatedAtUtc && (
-                      <time dateTime={topic.updatedAtUtc}>Cập nhật {formatDateTime(topic.updatedAtUtc)}</time>
+                      <time dateTime={topic.updatedAtUtc}>{t('detail.updated', { time: formatDateTime(topic.updatedAtUtc) })}</time>
                     )}
                   </Stack>
                   {topic.tags.length > 0 && (
@@ -139,14 +139,12 @@ export const TopicDetailPage = () => {
 
                 {isOwnTopic && isAwaitingReview && (
                   <Alert severity="info" sx={{ mx: { xs: 3, sm: 4 }, mt: 3 }}>
-                    Bài đang chờ kiểm duyệt ảnh hoặc video nên mới chỉ bạn xem được. Bài sẽ hiện cho mọi người khi
-                    được duyệt; bạn sẽ nhận thông báo khi có kết quả.
+                    {t('detail.awaitingReview')}
                   </Alert>
                 )}
                 {isOwnTopic && !isAwaitingReview && pendingMediaCount > 0 && (
                   <Alert severity="info" sx={{ mx: { xs: 3, sm: 4 }, mt: 3 }}>
-                    {pendingMediaCount === 1 ? 'Một ảnh hoặc video mới' : `${pendingMediaCount} ảnh, video mới`} trong bài đang chờ duyệt.
-                    Bạn vẫn xem được, người khác sẽ thấy sau khi được duyệt.
+                    {t('detail.pendingMedia', { count: pendingMediaCount })}
                   </Alert>
                 )}
                 <RichHtml
@@ -184,7 +182,7 @@ export const TopicDetailPage = () => {
               </>}
             </div>
             {/* Cột phải trên màn rộng: tác giả, rồi mục lục và bài liên quan bám theo khi cuộn. Màn hẹp thì ẩn. */}
-            <aside aria-label="Tác giả và bài liên quan" className="topic-reading-sidebar">
+            <aside aria-label={t('detail.sidebar')} className="topic-reading-sidebar">
               <AuthorCard authorId={topic.author.id} authorName={topic.author.displayName} key={`author-${topic.id}`} />
               <div className="topic-reading-sidebar__sticky">
                 <ReadingTableOfContents headings={readingContent.headings} key={`toc-${topic.id}`} variant="desktop" />

@@ -1,4 +1,5 @@
 import type { GoogleIdentityApi } from '../types/google'
+import i18n from '../../../shared/i18n/i18n'
 
 const scriptUrl = 'https://accounts.google.com/gsi/client'
 
@@ -23,12 +24,12 @@ export const loadGoogleIdentity = (): Promise<GoogleIdentityApi> => {
       script.defer = true
       script.onload = () => {
         if (window.google?.accounts?.id) resolve(window.google.accounts.id)
-        else reject(new Error('Không tải được đăng nhập Google.'))
+        else reject(new Error(i18n.t('auth:google.scriptError')))
       }
       script.onerror = () => {
         // Cho phép thử lại ở lần sau (ví dụ mạng chập chờn).
         loading = null
-        reject(new Error('Không tải được đăng nhập Google.'))
+        reject(new Error(i18n.t('auth:google.scriptError')))
       }
       document.head.appendChild(script)
     })

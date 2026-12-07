@@ -23,7 +23,7 @@ describe('exploreLinks', () => {
   })
 
   it('sends the search link to the search box of the header and the others to pages of the site', () => {
-    const search = exploreLinks.find((link) => link.label === 'Tìm kiếm')
+    const search = exploreLinks.find((link) => link.key === 'search')
     expect(search?.to).toBe('#header-search')
     expect(exploreLinks.filter((link) => link !== search).every((link) => link.to.startsWith('/'))).toBe(true)
   })
@@ -31,7 +31,7 @@ describe('exploreLinks', () => {
 
 describe('the guide link', () => {
   it('opens the home page with the guide started', () => {
-    const guide = exploreLinks.find((link) => link.label === 'Hướng dẫn sử dụng')
+    const guide = exploreLinks.find((link) => link.key === 'guide')
     expect(guide?.to).toBe('/?tour=1')
   })
 })

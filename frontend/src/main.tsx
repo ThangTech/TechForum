@@ -5,6 +5,8 @@ import GlobalStyles from '@mui/material/GlobalStyles'
 import 'intro.js/introjs.css'
 import './app/index.css'
 import './app/intro-overrides.css'
+// i18n khởi tạo trước mọi thứ khác: cả API client lẫn giao diện đều lấy câu chữ từ từ điển.
+import './shared/i18n/i18n.ts'
 import App from './app/App.tsx'
 import { initializeSession } from './features/auth/api/session.ts'
 import { AppErrorBoundary } from './shared/components/AppErrorBoundary.tsx'

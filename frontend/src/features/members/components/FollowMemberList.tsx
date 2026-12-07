@@ -8,14 +8,17 @@ import { appRoutes } from '../../../app/appRoutes'
 import { EmptyPanel } from '../../../shared/components/EmptyPanel'
 import { Panel } from '../../../shared/components/Panel'
 import { PanelList } from '../../../shared/components/PanelList'
+import { useTranslation } from 'react-i18next'
+import { currentLocale } from '../../../shared/i18n/format'
 
 interface FollowMemberListProps {
   members: FollowMember[]
 }
 
 export const FollowMemberList = ({ members }: FollowMemberListProps) => {
+  const { t } = useTranslation('members')
   if (members.length === 0) {
-    return <EmptyPanel>Chưa có thành viên nào trong danh sách này.</EmptyPanel>
+    return <EmptyPanel>{t('followList.empty')}</EmptyPanel>
   }
 
   return (
@@ -39,7 +42,7 @@ export const FollowMemberList = ({ members }: FollowMemberListProps) => {
                   fontWeight: 800,
                 }}
               >
-                {member.displayName.slice(0, 1).toLocaleUpperCase('vi-VN')}
+                {member.displayName.slice(0, 1).toLocaleUpperCase(currentLocale())}
               </Box>
               <Box sx={{ minWidth: 0 }}>
                 <MuiLink
@@ -59,7 +62,7 @@ export const FollowMemberList = ({ members }: FollowMemberListProps) => {
                     {member.bio}
                   </Typography>
                 )}
-                <Typography color="text.secondary" sx={{ mt: 1, fontSize: '0.75rem' }}>{member.publishedTopicCount} nội dung công khai</Typography>
+                <Typography color="text.secondary" sx={{ mt: 1, fontSize: '0.75rem' }}>{t('followList.topics', { count: member.publishedTopicCount })}</Typography>
               </Box>
             </Stack>
           </Box>

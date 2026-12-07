@@ -3,6 +3,7 @@ import { isTopicSummary } from '../../topics/api/topics'
 
 import { hasPaging, isRecord } from '../../../shared/api/guards'
 import type { FollowMemberPage, FollowStatus, MemberAnswer, MemberAnswerPage, PublicProfile, SkillTag } from '../types/profiles'
+import i18n from '../../../shared/i18n/i18n'
 export const getPublicProfile = async (
   userId: string,
   signal?: AbortSignal,
@@ -33,7 +34,7 @@ export const getPublicProfile = async (
     !Array.isArray(data.recentTopics) ||
     !data.recentTopics.every(isTopicSummary)
   ) {
-    throw new ApiError(500, 'Dữ liệu hồ sơ từ API không đúng định dạng.')
+    throw new ApiError(500, i18n.t('members:errors.profile'))
   }
 
   return data as unknown as PublicProfile
@@ -60,7 +61,7 @@ export const getMemberAnswers = async (
   const params = new URLSearchParams({ page: String(options.page), pageSize: String(options.pageSize), sort: options.sort })
   const data: unknown = await apiRequest(`/api/profiles/${encodeURIComponent(userId)}/answers?${params.toString()}`, { signal })
   if (!isRecord(data) || !Array.isArray(data.items) || !data.items.every(isMemberAnswer) || !hasPaging(data)) {
-    throw new ApiError(500, 'Danh sách câu trả lời từ API không đúng định dạng.')
+    throw new ApiError(500, i18n.t('members:errors.answers'))
   }
   return data as unknown as MemberAnswerPage
 }
@@ -70,7 +71,7 @@ const isSkillTag = (value: unknown): value is SkillTag =>
 
 const parseSkillTags = (data: unknown): SkillTag[] => {
   if (!Array.isArray(data) || !data.every(isSkillTag)) {
-    throw new ApiError(500, 'Danh sách kỹ năng từ API không đúng định dạng.')
+    throw new ApiError(500, i18n.t('members:errors.skills'))
   }
   return data
 }
@@ -85,7 +86,7 @@ export const saveMySkills = async (tagIds: string[]): Promise<SkillTag[]> =>
 
 const parseFollowStatus =(data: unknown): FollowStatus => {
   if (!isRecord(data) || typeof data.isFollowing !== 'boolean' || typeof data.followerCount !== 'number')
-    throw new ApiError(500, 'Trạng thái theo dõi không đúng định dạng.')
+    throw new ApiError(500, i18n.t('members:errors.followStatus'))
   return data as unknown as FollowStatus
 }
 
@@ -109,7 +110,7 @@ export const getFollowMembers = async (
     isRecord(item) && typeof item.id === 'string' && typeof item.displayName === 'string' &&
     (item.bio === null || typeof item.bio === 'string') && typeof item.publishedTopicCount === 'number' &&
     typeof item.followedAtUtc === 'string') || !hasPaging(data)) {
-    throw new ApiError(500, 'Danh sách theo dõi không đúng định dạng.')
+    throw new ApiError(500, i18n.t('members:errors.followList'))
   }
   return data as unknown as FollowMemberPage
 }

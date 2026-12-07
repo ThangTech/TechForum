@@ -3,6 +3,7 @@ import { ApiError, apiRequest } from '../../../shared/api/client'
 import type { DraftSnapshot } from '../utils/draftSnapshot'
 import { isRecord } from '../../../shared/api/guards'
 import type { Draft } from '../types/drafts'
+import i18n from '../../../shared/i18n/i18n'
 
 const parseDraft = (data: unknown): Draft => {
   if (
@@ -21,7 +22,7 @@ const parseDraft = (data: unknown): Draft => {
       typeof item.contentType === 'string') ||
     typeof data.updatedAtUtc !== 'string'
   ) {
-    throw new ApiError(500, 'Dữ liệu bản nháp từ API không đúng định dạng.')
+    throw new ApiError(500, i18n.t('topics:errors.drafts'))
   }
   return data as unknown as Draft
 }

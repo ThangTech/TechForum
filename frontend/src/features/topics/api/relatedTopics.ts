@@ -2,6 +2,7 @@ import { ApiError, apiRequest } from '../../../shared/api/client'
 
 import { isRecord } from '../../../shared/api/guards'
 import type { RelatedTopic } from '../types/relatedTopics'
+import i18n from '../../../shared/i18n/i18n'
 
 const isRelatedTopic = (value: unknown): value is RelatedTopic =>
   isRecord(value) &&
@@ -26,7 +27,7 @@ const isRelatedTopic = (value: unknown): value is RelatedTopic =>
 export const getRelatedTopics = async (topicId: string, signal?: AbortSignal): Promise<RelatedTopic[]> => {
   const data: unknown = await apiRequest(`/api/topics/${topicId}/related`, { signal })
   if (!Array.isArray(data) || data.length > 5 || !data.every(isRelatedTopic)) {
-    throw new ApiError(500, 'Danh sách nội dung liên quan từ API không đúng định dạng.')
+    throw new ApiError(500, i18n.t('topics:errors.related'))
   }
 
   return data

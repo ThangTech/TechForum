@@ -1,3 +1,5 @@
+import i18n from '../i18n/i18n'
+import { viCommon } from '../i18n/locales/vi/common'
 import type { ProblemLike } from '../types/problemMessage'
 
 // The titles that ASP.NET gives by itself when nobody wrote another one.
@@ -22,21 +24,16 @@ const englishDefaultTitles = new Set([
 // The messages that the framework writes for a field ("The Title field is required.", "The JSON value could not be converted...").
 const frameworkMessagePattern = /^(The .+ field|The JSON value|A non-empty request body|The request field|The value '|Unexpected character|Failed to read)/
 
-const statusMessages: Record<number, string> = {
-  400: 'Dữ liệu gửi lên chưa hợp lệ. Vui lòng kiểm tra lại.',
-  401: 'Bạn cần đăng nhập để thực hiện thao tác này.',
-  403: 'Bạn không có quyền thực hiện thao tác này.',
-  404: 'Không tìm thấy nội dung.',
-  405: 'Thao tác này không được hỗ trợ.',
-  409: 'Dữ liệu bị xung đột. Vui lòng tải lại trang rồi thử lại.',
-  413: 'Dữ liệu gửi lên quá lớn.',
-  415: 'Định dạng dữ liệu gửi lên không được hỗ trợ.',
-  422: 'Dữ liệu gửi lên chưa hợp lệ. Vui lòng kiểm tra lại.',
-  429: 'Bạn gửi quá nhiều yêu cầu. Vui lòng thử lại sau.',
-  500: 'Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau.',
-  502: 'Máy chủ chưa phản hồi. Vui lòng thử lại sau.',
-  503: 'Máy chủ đang bận. Vui lòng thử lại sau.',
-  504: 'Máy chủ phản hồi quá chậm. Vui lòng thử lại sau.',
+// Câu theo mã lỗi khi API không gửi câu nào dùng được (nằm trong từ điển common, theo ngôn ngữ đang chọn).
+type KnownStatus = keyof typeof viCommon.errors.status
+
+const isKnownStatus = (code: string): code is KnownStatus => code in viCommon.errors.status
+
+const statusMessage = (status: number): string => {
+  const code = String(status)
+  return isKnownStatus(code)
+    ? i18n.t(`common:errors.status.${code}`)
+    : i18n.t('common:errors.otherStatus', { status })
 }
 
 const isUsable = (text: string | undefined): text is string => {
@@ -52,5 +49,5 @@ export const getProblemMessage = (problem: ProblemLike | null | undefined, statu
   const fieldError = getFirstFieldError(problem?.errors)
   if (fieldError) return fieldError.trim()
   if (isUsable(problem?.title)) return problem.title.trim()
-  return statusMessages[status] ?? `API trả về mã lỗi ${status}.`
+  return statusMessage(status)
 }

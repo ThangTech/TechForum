@@ -1,0 +1,51 @@
+// Bình chọn, lưu bài, chia sẻ và trang nội dung đã lưu.
+export const viInteractions = {
+  vote: {
+    up: 'Bình chọn tốt',
+    upOff: 'Bỏ bình chọn tốt',
+    down: 'Bình chọn chưa tốt',
+    downOff: 'Bỏ bình chọn chưa tốt',
+    labelFor: '{{label}} cho {{subject}}',
+    groupFor: 'Bình chọn cho {{subject}}',
+    topicSubject: 'bài viết',
+    downHint: '{{label}}. Tốn 1 điểm danh tiếng của bạn (hoàn lại khi bỏ phiếu). Cần tài khoản từ 7 ngày hoặc có từ 50 điểm danh tiếng.',
+    scoreHidden: 'Điểm được ẩn trong 2 giờ đầu sau khi đăng để mọi người đánh giá khách quan',
+    score: 'Điểm: {{score}}',
+    new: 'Mới',
+    ownTopic: 'Bạn không thể bình chọn bài viết của chính mình',
+    error: 'Không thể bình chọn lúc này.',
+  },
+  bookmark: {
+    save: 'Lưu bài',
+    unsave: 'Bỏ lưu bài',
+    saved: 'Đã lưu bài. Xem lại trong mục Đã lưu.',
+    removed: 'Đã bỏ lưu bài.',
+    error: 'Không thể cập nhật bài đã lưu.',
+    countError: 'Không tải được số lượt lưu. Bấm để thử lại.',
+  },
+  rail: {
+    label: 'Tương tác với bài',
+    discussion: 'Đến phần thảo luận',
+    share: 'Chia sẻ',
+    report: 'Báo cáo bài viết',
+  },
+  share: {
+    copied: 'Đã sao chép liên kết của bài.',
+    error: 'Không thể chia sẻ hoặc sao chép liên kết.',
+  },
+  saved: {
+    title: 'Nội dung đã lưu',
+    eyebrow: 'Thư viện cá nhân',
+    description: 'Các bài viết và câu hỏi bạn muốn đọc lại.',
+    dateLabel: 'Lưu',
+    emptyTitle: 'Bạn chưa lưu nội dung nào',
+    loadError: 'Không thể tải danh sách đã lưu.',
+    loading: 'Đang tải nội dung đã lưu…',
+    pagination: 'Phân trang nội dung đã lưu',
+  },
+  errors: {
+    bookmark: 'Dữ liệu Lưu bài từ API không đúng định dạng.',
+    savedList: 'Danh sách bài đã lưu từ API không đúng định dạng.',
+    vote: 'Dữ liệu bình chọn từ API không đúng định dạng.',
+  },
+}

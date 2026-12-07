@@ -1,4 +1,5 @@
 import axios, { AxiosError, type InternalAxiosRequestConfig } from 'axios'
+import i18n, { currentLanguage } from '../i18n/i18n'
 import { isRecord } from './guards'
 import { getProblemMessage } from './problemMessage'
 import type { ApiAuthHandlers, ApiRequestOptions, ProblemDetails } from '../types/client'
@@ -75,14 +76,17 @@ const toApiError = (error: unknown): unknown => {
   }
 
   if (error.code === AxiosError.ETIMEDOUT) {
-    return new ApiError(0, 'Máy chủ phản hồi quá lâu. Vui lòng thử lại sau ít phút.')
+    return new ApiError(0, i18n.t('common:errors.timeout'))
   }
 
-  return new ApiError(0, 'Không thể kết nối tới TechForum. Vui lòng thử lại.')
+  return new ApiError(0, i18n.t('common:errors.network'))
 }
 
-// Gắn access token hiện tại. Lần gửi lại sau khi làm mới đã có token mới sẵn.
+// Gắn ngôn ngữ đang chọn (API trả câu báo lỗi theo ngôn ngữ này) và access token hiện tại.
+// Lần gửi lại sau khi làm mới đã có token mới sẵn.
 apiClient.interceptors.request.use(async (config) => {
+  // Khu quản trị không dịch nên luôn nhận câu tiếng Việt.
+  config.headers.set('Accept-Language', config.url?.startsWith('/api/admin') ? 'vi' : currentLanguage())
   if (config.skipAuth || config.authRetried || !authHandlers) return config
 
   const accessToken = await authHandlers.getAccessToken()

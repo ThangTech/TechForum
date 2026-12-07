@@ -8,6 +8,7 @@ import type {
 } from '../types/auth'
 import { ApiError, apiRequest, UPLOAD_TIMEOUT_MS } from '../../../shared/api/client'
 import type { ApiRequestOptions } from '../../../shared/types/client'
+import i18n from '../../../shared/i18n/i18n'
 
 const isCurrentUser = (value: unknown): value is CurrentUser => {
   if (typeof value !== 'object' || value === null) {
@@ -48,7 +49,7 @@ const requestUser = async (path: string, init?: ApiRequestOptions): Promise<Curr
   const data: unknown = await apiRequest(path, init)
 
   if (!isCurrentUser(data)) {
-    throw new ApiError(500, 'Dữ liệu tài khoản từ API không đúng định dạng.')
+    throw new ApiError(500, i18n.t('auth:errors.account'))
   }
 
   return data
@@ -59,7 +60,7 @@ const requestSession = async (path: string, init: ApiRequestOptions): Promise<Au
   const data: unknown = await apiRequest(path, { ...init, skipAuth: true })
 
   if (!isAuthSession(data)) {
-    throw new ApiError(500, 'Dữ liệu phiên đăng nhập từ API không đúng định dạng.')
+    throw new ApiError(500, i18n.t('auth:errors.session'))
   }
 
   return data

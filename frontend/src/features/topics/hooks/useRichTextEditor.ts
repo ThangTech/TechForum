@@ -15,6 +15,7 @@ import {
 } from '../utils/editorMedia'
 import { Video } from '../utils/editorVideo'
 import { addPlaceholderMeta, findPlaceholder, UploadPlaceholder } from '../utils/uploadPlaceholder'
+import i18n from '../../../shared/i18n/i18n'
 
 export type BlockFormat = 'paragraph' | 'h2' | 'h3' | 'h4' | 'codeBlock'
 
@@ -41,10 +42,8 @@ interface LinkDraft {
   needsText: boolean
 }
 
-const uploadFallback = {
-  image: 'Không thể tải ảnh lên. Hãy kiểm tra định dạng và dung lượng tệp.',
-  video: 'Không thể tải video lên. Hãy kiểm tra định dạng và dung lượng tệp.',
-}
+const uploadFallback = (kind: 'image' | 'video') =>
+  i18n.t(kind === 'image' ? 'topics:editor.uploadImageError' : 'topics:editor.uploadVideoError')
 
 const getBlockFormat = (editor: Editor): BlockFormat => {
   if (editor.isActive('codeBlock')) return 'codeBlock'
@@ -120,8 +119,8 @@ export const useRichTextEditor = ({
   onMediaChange,
   onUploadStateChange,
   characterLimit = MAX_CONTENT_CHARACTERS,
-  placeholder = 'Viết điều gì đó...',
-  label = 'Nội dung',
+  placeholder = i18n.t('topics:editor.placeholder'),
+  label = i18n.t('topics:editor.content'),
 }: RichTextEditorOptions) => {
   const [uploadedMedia] = useState(() => new Map(initialMedia.map((media) => [media.link, media])))
   const [uploadError, setUploadError] = useState<string | null>(null)
@@ -170,7 +169,8 @@ export const useRichTextEditor = ({
       TaskItem.configure({
         nested: true,
         // Nhãn cho trình đọc màn hình: chỉ lấy chữ của chính mục này, không lấy các mục con.
-        a11y: { checkboxLabel: (node, checked) => `${checked ? 'Đã xong' : 'Chưa xong'}: ${node.firstChild?.textContent || 'mục trống'}` },
+        a11y: { checkboxLabel: (node, checked) =>
+          `${i18n.t(checked ? 'topics:editor.taskDone' : 'topics:editor.taskTodo')}: ${node.firstChild?.textContent || i18n.t('topics:editor.emptyItem')}` },
       }),
       Image,
       ...(allowVideo ? [Video] : []),
@@ -228,11 +228,11 @@ export const useRichTextEditor = ({
       editor.chain().insertContentAt(pos, node).run()
       if (media.pendingReview) {
         setUploadNotice(kind === 'video'
-          ? 'Video sẽ được kiểm duyệt (thường dưới một phút sau khi đăng) rồi mới hiện cho mọi người.'
-          : 'Chưa kiểm tra được ảnh này tự động, nên bài sẽ chờ kiểm duyệt trước khi hiện cho mọi người.')
+          ? i18n.t('topics:editor.videoReview')
+          : i18n.t('topics:editor.imageReview'))
       }
     } catch (requestError) {
-      setUploadError(getActionError(requestError, uploadFallback[kind]))
+      setUploadError(getActionError(requestError, uploadFallback(kind)))
     } finally {
       if (!editor.isDestroyed) editor.view.dispatch(editor.state.tr.setMeta(...addPlaceholderMeta({ remove: { id } })))
       URL.revokeObjectURL(previewUrl)
@@ -243,7 +243,7 @@ export const useRichTextEditor = ({
   useEffect(() => {
     uploadFileRef.current = (file) => {
       const kind = getMediaKind(file)
-      if (kind === 'video' && !allowVideo) setUploadError('Câu trả lời chỉ chèn được ảnh. Video hãy đăng trong bài viết.')
+      if (kind === 'video' && !allowVideo) setUploadError(i18n.t('topics:editor.answerNoVideo'))
       else if (kind) void uploadFile(kind, file)
     }
   }, [allowVideo, uploadFile])
@@ -277,7 +277,7 @@ export const useRichTextEditor = ({
       return null
     }
     const href = normalizeLinkUrl(input)
-    if (!href) return 'Link phải bắt đầu bằng http:// hoặc https://.'
+    if (!href) return i18n.t('topics:editor.linkInvalid')
     const needsText = linkDraft?.needsText ?? false
     setLinkDraft(null)
     if (needsText) {

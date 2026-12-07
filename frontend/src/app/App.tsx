@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react'
+import { I18nextProvider, useTranslation } from 'react-i18next'
 import { BrowserRouter, Route, Routes, Navigate } from 'react-router-dom'
 import { NotFoundPage } from './NotFoundPage'
 import { ProtectedRoute } from '../features/auth/components/ProtectedRoute'
@@ -23,6 +24,7 @@ import { MyReportsPage } from '../features/reports/pages/MyReportsPage'
 import { ForgotPasswordPage } from '../features/auth/pages/ForgotPasswordPage'
 import { ResetPasswordPage } from '../features/auth/pages/ResetPasswordPage'
 import { VerifyEmailPage } from '../features/auth/pages/VerifyEmailPage'
+import i18n from '../shared/i18n/i18n'
 import { appRoutes } from './appRoutes'
 
 // Trang chính sách ít người mở, nên chỉ tải khi cần.
@@ -47,28 +49,32 @@ const AdminReportsPage = lazy(() => import('../features/admin/pages/AdminReports
 const AdminTagsPage = lazy(() => import('../features/admin/pages/AdminTagsPage').then((module) => ({ default: module.AdminTagsPage })))
 const AdminTopicsPage = lazy(() => import('../features/admin/pages/AdminTopicsPage').then((module) => ({ default: module.AdminTopicsPage })))
 
+// Khu quản trị không dịch: luôn tiếng Việt, kể cả khi người dùng đang xem trang ở tiếng Anh.
+const vietnameseI18n = i18n.cloneInstance({ lng: 'vi' })
+
 const App = () => {
+  const { t } = useTranslation(['home', 'layout'])
   return (
     <BrowserRouter>
       <ScrollManager />
       <Routes>
         <Route element={<SiteLayout />}>
-          <Route index element={<HomePage fixedType="Article" showHighlights showTour title="Bài viết công nghệ" description="Kiến thức và kinh nghiệm thực tế được chia sẻ bởi cộng đồng TechForum." />} />
+          <Route index element={<HomePage fixedType="Article" showHighlights showTour title={t('home:pages.home.title')} description={t('home:pages.home.description')} />} />
           <Route
             path="search"
-            element={<HomePage title="Tìm kiếm nội dung" description="Tìm bài viết và câu hỏi công khai trong cộng đồng TechForum." />}
+            element={<HomePage title={t('home:pages.search.title')} description={t('home:pages.search.description')} />}
           />
           <Route
             path="articles"
-            element={<HomePage fixedType="Article" title="Bài viết công nghệ" description="Kiến thức và kinh nghiệm thực tế được chia sẻ bởi cộng đồng." />}
+            element={<HomePage fixedType="Article" title={t('home:pages.articles.title')} description={t('home:pages.articles.description')} />}
           />
           <Route
             path="questions"
-            element={<HomePage fixedType="Question" title="Hỏi đáp công nghệ" description="Tìm câu hỏi đang cần sự đóng góp từ cộng đồng TechForum." />}
+            element={<HomePage fixedType="Question" title={t('home:pages.questions.title')} description={t('home:pages.questions.description')} />}
           />
           <Route
             path="discussions"
-            element={<HomePage sort="discussion" title="Thảo luận đang diễn ra" description="Các bài viết và câu hỏi đã có phản hồi, sắp xếp theo hoạt động thảo luận mới nhất." />}
+            element={<HomePage sort="discussion" title={t('home:pages.discussions.title')} description={t('home:pages.discussions.description')} />}
           />
           <Route path="topics/:id" element={<TopicDetailPage />} />
           <Route path="members/:userId" element={<PublicProfilePage />} />
@@ -78,7 +84,7 @@ const App = () => {
             path="write"
             element={
               <ProtectedRoute>
-                <Suspense fallback={<div className="route-status">Đang tải trình soạn thảo…</div>}>
+                <Suspense fallback={<div className="route-status">{t('layout:loading.editor')}</div>}>
                   <WriteTopicPage />
                 </Suspense>
               </ProtectedRoute>
@@ -88,7 +94,7 @@ const App = () => {
             path="topics/:id/edit"
             element={
               <ProtectedRoute>
-                <Suspense fallback={<div className="route-status">Đang tải trình chỉnh sửa…</div>}>
+                <Suspense fallback={<div className="route-status">{t('layout:loading.editTopic')}</div>}>
                   <WriteTopicPage />
                 </Suspense>
               </ProtectedRoute>
@@ -124,7 +130,7 @@ const App = () => {
             path="creator"
             element={
               <ProtectedRoute>
-                <Suspense fallback={<div className="route-status">Đang tải trung tâm sáng tác…</div>}>
+                <Suspense fallback={<div className="route-status">{t('layout:loading.creator')}</div>}>
                   <CreatorCenterPage />
                 </Suspense>
               </ProtectedRoute>
@@ -142,9 +148,11 @@ const App = () => {
           path="admin"
           element={
             <ProtectedRoute requiredRole="Administrator">
-              <Suspense fallback={<div className="route-status">Đang tải khu quản trị…</div>}>
-                <AdminLayout />
-              </Suspense>
+              <I18nextProvider i18n={vietnameseI18n}>
+                <Suspense fallback={<div className="route-status">{t('layout:loading.admin')}</div>}>
+                  <AdminLayout />
+                </Suspense>
+              </I18nextProvider>
             </ProtectedRoute>
           }
         >

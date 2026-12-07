@@ -9,72 +9,73 @@ import background from '../../../assets/background.png'
 import { FormTextField } from '../../../shared/components/FormTextField'
 import { AuthPageLayout } from '../components/AuthPageLayout'
 import { useResetPasswordPage } from '../hooks/usePasswordRecovery'
-import { isStrongPassword, passwordRuleMessage } from '../utils/passwordRules'
+import { isStrongPassword } from '../utils/passwordRules'
+import { useTranslation } from 'react-i18next'
 
 export const ResetPasswordPage = () => {
+  const { t } = useTranslation('auth')
   const view = useResetPasswordPage()
 
   return (
     <AuthPageLayout
       image={background}
-      title="Tạo mật khẩu mới"
-      description="Dùng mật khẩu riêng cho TechForum và giữ liên kết khôi phục cho riêng bạn."
+      title={t('reset.title')}
+      description={t('reset.description')}
     >
       <meta name="referrer" content="no-referrer" />
       <div className="auth-form">
         <div>
-          <p className="eyebrow">Khôi phục tài khoản</p>
-          <h1>Đặt lại mật khẩu</h1>
+          <p className="eyebrow">{t('forgot.eyebrow')}</p>
+          <h1>{t('reset.heading')}</h1>
         </div>
         {view.isComplete ? (
           <>
             <Alert role="status" severity="success">
-              Đã đổi mật khẩu. Bạn có thể đăng nhập bằng mật khẩu mới. Các phiên đăng nhập trước đã mất hiệu
-              lực.
+              {t('reset.done')}
             </Alert>
             <MuiLink component={Link} sx={{ fontWeight: 600 }} to={appRoutes.login} underline="always">
-              Đăng nhập
+              {t('signIn')}
             </MuiLink>
           </>
         ) : !view.hasValidLink ? (
           <div role="alert">
-            <p>Liên kết khôi phục chưa hợp lệ.</p>
+            <p>{t('reset.invalidLink')}</p>
             <MuiLink component={Link} sx={{ fontWeight: 600 }} to={appRoutes.forgotPassword} underline="always">
-              Yêu cầu liên kết mới
+              {t('reset.requestNew')}
             </MuiLink>
           </div>
         ) : (
           <Stack component="form" noValidate onSubmit={view.submit} spacing={2.5}>
-            <Typography color="text.secondary" sx={{ wordBreak: 'break-all' }} variant="body2">Tài khoản: {view.email}</Typography>
-            <Typography color="text.secondary" variant="body2">{passwordRuleMessage}</Typography>
+            <Typography color="text.secondary" sx={{ wordBreak: 'break-all' }} variant="body2">{t('reset.account', { email: view.email })}</Typography>
+            <Typography color="text.secondary" variant="body2">{t('reset.rule')}</Typography>
             {view.error && <div className="form-alert" role="alert">{view.error}</div>}
             <FormTextField
               autoComplete="new-password"
               control={view.control}
-              label="Mật khẩu mới"
+              label={t('reset.newPassword')}
               name="password"
               required
               rules={{
-                required: 'Vui lòng nhập mật khẩu mới.',
-                validate: (value) => isStrongPassword(value) || passwordRuleMessage,
+                required: t('reset.newPasswordRequired'),
+                validate: (value) => isStrongPassword(value) || t('reset.rule'),
               }}
               type="password"
             />
             <FormTextField
               autoComplete="new-password"
               control={view.control}
-              label="Nhập lại mật khẩu"
+              label={t('reset.repeat')}
               name="confirmation"
               required
               rules={{
-                required: 'Vui lòng nhập lại mật khẩu.',
-                validate: (value, values) => value === values.password || 'Hai mật khẩu chưa khớp nhau.',
+                required: t('fields.repeatRequired'),
+                validate: (value, values) => value === values.password || t('reset.mismatch'),
               }}
               type="password"
             />
-            <Button loading={view.isSubmitting} type="submit" variant="contained" fullWidth>Lưu mật khẩu mới</Button>
+            <Button loading={view.isSubmitting} type="submit" variant="contained" fullWidth>{t('reset.submit')}</Button>
             <MuiLink component={Link} sx={{ fontSize: '0.875rem', fontWeight: 600 }} to={appRoutes.forgotPassword} underline="always">
-              Yêu cầu liên kết mới
+              {t('reset.requestNew')}
             </MuiLink>
           </Stack>
         )}

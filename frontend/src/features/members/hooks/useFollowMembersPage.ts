@@ -4,6 +4,7 @@ import { useListParams } from '../../../shared/hooks/useListParams'
 import { getErrorMessage } from '../../../shared/query/errorMessage'
 import { isInitialLoading } from '../../../shared/query/status'
 import { useFollowMembers, usePublicProfile } from './profiles'
+import i18n from '../../../shared/i18n/i18n'
 
 // The people who follow a member, or the people a member follows, page by page.
 export const useFollowMembersPage = (kind: 'followers' | 'following') => {
@@ -16,14 +17,14 @@ export const useFollowMembersPage = (kind: 'followers' | 'following') => {
 
   return {
     userId,
-    title: kind === 'followers' ? 'Người theo dõi' : 'Đang theo dõi',
-    memberName: profileQuery.data?.displayName ?? 'Hồ sơ',
+    title: kind === 'followers' ? i18n.t('members:follow.followers') : i18n.t('members:follow.following'),
+    memberName: profileQuery.data?.displayName ?? i18n.t('members:follow.profile'),
     data: membersQuery.data ?? null,
     isLoading: isInitialLoading(membersQuery),
-    notFoundTitle: requestError instanceof ApiError && requestError.status === 404 ? 'Không tìm thấy thành viên' : null,
+    notFoundTitle: requestError instanceof ApiError && requestError.status === 404 ? i18n.t('members:profile.notFoundTitle') : null,
     error: requestError instanceof ApiError && requestError.status === 404
-      ? 'Không tìm thấy hồ sơ thành viên này.'
-      : getErrorMessage(requestError, 'Không thể tải danh sách theo dõi.'),
+      ? i18n.t('members:follow.notFound')
+      : getErrorMessage(requestError, i18n.t('members:follow.loadError')),
     retry: () => void membersQuery.refetch(),
     changePage: list.changePage,
   }

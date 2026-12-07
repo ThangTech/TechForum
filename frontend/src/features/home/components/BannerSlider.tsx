@@ -3,6 +3,7 @@ import IconButton from '@mui/material/IconButton'
 import Skeleton from '@mui/material/Skeleton'
 import useMediaQuery from '@mui/material/useMediaQuery'
 import { useEffect, useState, type ReactNode, type TouchEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import type { Banner } from '../types/banners'
 import { toMediaUrl } from '../../../shared/api/media'
@@ -60,6 +61,7 @@ const PlayIcon = () => (
 // system asks for less motion they still change, only without the sliding effect.
 // Dots, arrows and a swipe on a touch screen move them by hand.
 export const BannerSlider = () => {
+  const { t } = useTranslation('home')
   const bannersQuery = useBanners()
   const banners = bannersQuery.data ?? []
   const count = banners.length
@@ -100,7 +102,7 @@ export const BannerSlider = () => {
 
   return (
     <Box
-      aria-label="Banner nổi bật"
+      aria-label={t('banners.label')}
       aria-roledescription="carousel"
       className="banner-slider"
       onBlurCapture={() => setIsPaused(false)}
@@ -150,10 +152,10 @@ export const BannerSlider = () => {
 
       {count > 1 && (
         <>
-          <IconButton aria-label="Banner trước" onClick={() => move(-1)} sx={arrowSx('left')}><Chevron direction="left" /></IconButton>
-          <IconButton aria-label="Banner sau" onClick={() => move(1)} sx={arrowSx('right')}><Chevron direction="right" /></IconButton>
+          <IconButton aria-label={t('banners.previous')} onClick={() => move(-1)} sx={arrowSx('left')}><Chevron direction="left" /></IconButton>
+          <IconButton aria-label={t('banners.next')} onClick={() => move(1)} sx={arrowSx('right')}><Chevron direction="right" /></IconButton>
           <IconButton
-            aria-label={isStopped ? 'Tiếp tục tự chuyển banner' : 'Tạm dừng tự chuyển banner'}
+            aria-label={isStopped ? t('banners.resume') : t('banners.pause')}
             onClick={() => setIsStopped((value) => !value)}
             sx={{ ...arrowSx('right'), top: 'auto', bottom: 6, right: 8, transform: 'none', width: 28, height: 28, opacity: isStopped ? 1 : 0 }}
           >
@@ -163,7 +165,7 @@ export const BannerSlider = () => {
             {banners.map((banner, position) => (
               <Box
                 aria-current={position === current}
-                aria-label={`Đến banner ${position + 1}: ${banner.title}`}
+                aria-label={t('banners.goTo', { position: position + 1, title: banner.title })}
                 component="button"
                 key={banner.id}
                 onClick={() => setIndex(position)}

@@ -1,3 +1,4 @@
+import i18n from '../i18n/i18n'
 import { ApiError, apiBaseUrl } from './client'
 import { isRecord } from './guards'
 import type { UploadedMedia } from '../types/media'
@@ -13,7 +14,7 @@ export const parseUploadedMedia = (response: unknown): UploadedMedia => {
     try {
       data = JSON.parse(response)
     } catch {
-      throw new ApiError(500, 'API upload trả về dữ liệu không hợp lệ.')
+      throw new ApiError(500, i18n.t('common:errors.uploadInvalid'))
     }
   }
 
@@ -24,7 +25,7 @@ export const parseUploadedMedia = (response: unknown): UploadedMedia => {
     typeof data.path !== 'string' ||
     !isMediaAddress(data.path)
   ) {
-    throw new ApiError(500, 'API upload trả về dữ liệu không đúng định dạng.')
+    throw new ApiError(500, i18n.t('common:errors.uploadShape'))
   }
 
   return { id: data.id, link: data.link, path: data.path, pendingReview: data.pendingReview === true }

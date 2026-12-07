@@ -9,6 +9,7 @@ import { getFieldError } from '../../../shared/api/fieldErrors'
 import { FormTextField } from '../../../shared/components/FormTextField'
 import { Panel } from '../../../shared/components/Panel'
 import { useToast } from '../../../shared/feedback/toastState'
+import { useTranslation } from 'react-i18next'
 
 interface ProfileFormValues {
   displayName: string
@@ -22,6 +23,7 @@ interface ProfileFormProps {
 }
 
 export const ProfileForm = ({ displayName, bio, onSave }: ProfileFormProps) => {
+  const { t } = useTranslation('members')
   const [error, setError] = useState<ApiError | null>(null)
   const { showToast } = useToast()
   const { control, handleSubmit, reset, formState: { isSubmitting } } = useForm<ProfileFormValues>({
@@ -35,11 +37,11 @@ export const ProfileForm = ({ displayName, bio, onSave }: ProfileFormProps) => {
       const trimmedBio = values.bio.trim()
       await onSave(values.displayName, trimmedBio || null)
       reset({ displayName: values.displayName.trim(), bio: trimmedBio })
-      showToast('Đã lưu hồ sơ.')
+      showToast(t('profileForm.saved'))
     } catch (requestError) {
       setError(requestError instanceof ApiError
         ? requestError
-        : new ApiError(0, 'Không thể cập nhật hồ sơ lúc này.'))
+        : new ApiError(0, t('profileForm.error')))
     }
   }
 
@@ -47,16 +49,16 @@ export const ProfileForm = ({ displayName, bio, onSave }: ProfileFormProps) => {
 
   return (
     <Panel component="form" noValidate onSubmit={handleSubmit(submitProfile)} sx={{ p: 3, overflow: 'visible' }}>
-      <Typography component="h2" sx={{ color: 'var(--color-heading)', fontSize: '1.25rem', fontWeight: 800 }}>Hồ sơ</Typography>
-      <Typography color="text.secondary" sx={{ mt: 1, lineHeight: '1.5rem' }} variant="body2">Tên này xuất hiện trên bài viết, câu trả lời và hồ sơ công khai.</Typography>
+      <Typography component="h2" sx={{ color: 'var(--color-heading)', fontSize: '1.25rem', fontWeight: 800 }}>{t('profileForm.title')}</Typography>
+      <Typography color="text.secondary" sx={{ mt: 1, lineHeight: '1.5rem' }} variant="body2">{t('profileForm.lead')}</Typography>
       <Box sx={{ mt: 2.5 }}>
         <FormTextField
           autoComplete="name"
           control={control}
-          label="Tên hiển thị"
+          label={t('profileForm.displayName')}
           name="displayName"
           required
-          rules={{ required: 'Vui lòng nhập tên hiển thị.' }}
+          rules={{ required: t('profileForm.displayNameRequired') }}
           serverError={displayNameError}
         />
       </Box>
@@ -64,18 +66,18 @@ export const ProfileForm = ({ displayName, bio, onSave }: ProfileFormProps) => {
         <FormTextField
           control={control}
           id="profile-bio"
-          label="Giới thiệu công khai"
+          label={t('profileForm.bio')}
           minRows={4}
           multiline
           name="bio"
-          placeholder="Chia sẻ ngắn về kinh nghiệm và lĩnh vực bạn quan tâm."
+          placeholder={t('profileForm.bioPlaceholder')}
           slotProps={{ htmlInput: { maxLength: 500 } }}
         />
         <Typography color="text.secondary" sx={{ mt: 0.5, textAlign: 'right', fontSize: '0.75rem' }}>{bioValue.length}/500</Typography>
       </Box>
       {error && !displayNameError && <Typography color="error" role="alert" sx={{ mt: 2 }} variant="body2">{error.message}</Typography>}
       <Stack direction="row" sx={{ mt: 2.5 }}>
-        <Button loading={isSubmitting} type="submit" variant="contained">Lưu hồ sơ</Button>
+        <Button loading={isSubmitting} type="submit" variant="contained">{t('profileForm.submit')}</Button>
       </Stack>
     </Panel>
   )

@@ -7,10 +7,12 @@ import { useToast } from '../../../shared/feedback/toastState'
 import { openAuthDialog } from '../../auth/store/authDialogStore'
 import { StarActionIcon } from '../../../shared/components/ActionIcons'
 import { RailButton } from './RailButton'
+import { useTranslation } from 'react-i18next'
 
 // Lưu bài để đọc lại (trang "Đã lưu"). Dùng hình ngôi sao như các trang đọc bài quen thuộc; đây là lưu bài, không phải
 // một kiểu chấm điểm, nên không đổi điểm hay danh tiếng của ai.
 export const BookmarkButton = ({ topicId }: { topicId: string }) => {
+  const { t } = useTranslation('interactions')
   const { user } = useAuth()
   const { showToast } = useToast()
   const statusQuery = useBookmarkStatus(topicId)
@@ -22,10 +24,10 @@ export const BookmarkButton = ({ topicId }: { topicId: string }) => {
     if (!status || toggleMutation.isPending) return
     try {
       await toggleMutation.mutateAsync(status.hasBookmark)
-      showToast(status.hasBookmark ? 'Đã bỏ lưu bài.' : 'Đã lưu bài. Xem lại trong mục Đã lưu.')
+      showToast(status.hasBookmark ? t('bookmark.removed') : t('bookmark.saved'))
     } catch (requestError) {
       if (requestError instanceof ApiError && requestError.status === 401) { openAuthDialog(); return }
-      showToast(getErrorMessage(requestError, 'Không thể cập nhật bài đã lưu.') ?? 'Không thể cập nhật bài đã lưu.', 'error')
+      showToast(getErrorMessage(requestError, t('bookmark.error')) ?? t('bookmark.error'), 'error')
     }
   }
 
@@ -33,9 +35,9 @@ export const BookmarkButton = ({ topicId }: { topicId: string }) => {
     <RailButton
       count={status?.count ?? 0}
       disabled={!status && !statusQuery.isError}
-      hint={statusQuery.isError ? 'Không tải được số lượt lưu. Bấm để thử lại.' : undefined}
+      hint={statusQuery.isError ? t('bookmark.countError') : undefined}
       icon={<StarActionIcon filled={status?.hasBookmark} size={20} />}
-      label={status?.hasBookmark ? 'Bỏ lưu bài' : 'Lưu bài'}
+      label={status?.hasBookmark ? t('bookmark.unsave') : t('bookmark.save')}
       loading={isInitialLoading(statusQuery) || toggleMutation.isPending}
       onClick={() => statusQuery.isError ? void statusQuery.refetch() : void toggle()}
       pressed={status?.hasBookmark ?? false}

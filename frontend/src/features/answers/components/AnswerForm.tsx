@@ -10,10 +10,10 @@ import { ProfanityNotice } from '../../moderation/components/ProfanityNotice'
 import { useContentCheck } from '../../moderation/hooks/moderation'
 import { useRichTextEditor } from '../../topics/hooks/useRichTextEditor'
 import { AnswerEditor } from './AnswerEditor'
+import { useTranslation } from 'react-i18next'
+import { defaultFieldLabels } from '../../moderation/utils/moderationNotice'
 
 // An answer has only its content, so the warning calls it "câu trả lời".
-const answerLabels = { title: 'tiêu đề', summary: 'tóm tắt', bodyHtml: 'câu trả lời' }
-
 interface AnswerFormProps {
   parentAnswer?: Answer
   topicId: string
@@ -22,32 +22,33 @@ interface AnswerFormProps {
 }
 
 export const AnswerForm = ({ parentAnswer, topicId, onCreated, onCancel }: AnswerFormProps) => {
+  const { t } = useTranslation(['answers', 'common'])
   const writes = useAnswerWrites()
   const [content, setContent] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   const contentCheck = useContentCheck({ bodyHtml: content })
-  const label = parentAnswer ? `Phản hồi ${parentAnswer.author.displayName}` : 'Câu trả lời của bạn'
+  const label = parentAnswer ? t('form.replyLabel', { name: parentAnswer.author.displayName }) : t('form.answerLabel')
   const editor = useRichTextEditor({
     value: '',
     onChange: setContent,
     mediaUsage: 'answer',
     characterLimit: 20_000,
     label,
-    placeholder: parentAnswer ? 'Viết phản hồi rõ ràng và tôn trọng cộng đồng…' : 'Chia sẻ câu trả lời rõ ràng và tôn trọng cộng đồng…',
+    placeholder: parentAnswer ? t('form.replyPlaceholder') : t('form.answerPlaceholder'),
   })
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (isSubmitting) return
     if (editor.isUploading) {
-      setError('Ảnh đang tải lên, chờ xong rồi gửi nhé.')
+      setError(t('form.uploadingSubmit'))
       return
     }
 
     if (!content.trim() || editor.editor.isEmpty) {
-      setError('Bạn chưa nhập nội dung trả lời.')
+      setError(t('form.empty'))
       return
     }
 
@@ -62,7 +63,7 @@ export const AnswerForm = ({ parentAnswer, topicId, onCreated, onCancel }: Answe
       setError(
         requestError instanceof ApiError
           ? requestError.message
-          : 'Không thể gửi câu trả lời lúc này.',
+          : t('form.submitError'),
       )
     } finally {
       setIsSubmitting(false)
@@ -79,11 +80,11 @@ export const AnswerForm = ({ parentAnswer, topicId, onCreated, onCancel }: Answe
       <AnswerEditor editor={editor} />
       <Stack direction="row" sx={{ mt: 1.5, justifyContent: 'flex-end' }}>
         <Stack direction="row" spacing={1}>
-          {onCancel && <Button disabled={isSubmitting} onClick={onCancel} type="button" variant="text">Hủy</Button>}
-          <Button disabled={isSubmitting || editor.isUploading} loading={isSubmitting} type="submit" variant="contained">{parentAnswer ? 'Gửi phản hồi' : 'Gửi câu trả lời'}</Button>
+          {onCancel && <Button disabled={isSubmitting} onClick={onCancel} type="button" variant="text">{t('common:confirm.cancel')}</Button>}
+          <Button disabled={isSubmitting || editor.isUploading} loading={isSubmitting} type="submit" variant="contained">{parentAnswer ? t('form.sendReply') : t('form.sendAnswer')}</Button>
         </Stack>
       </Stack>
-      <ProfanityNotice labels={answerLabels} result={contentCheck.result} />
+      <ProfanityNotice labels={{ ...defaultFieldLabels(), bodyHtml: t('form.bodyName') }} result={contentCheck.result} />
       {error && <Typography color="error" role="alert" sx={{ mt: 1.5 }} variant="body2">{error}</Typography>}
     </Box>
   )

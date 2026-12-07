@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { NavLink } from 'react-router-dom'
 import { useAuth } from '../../auth/hooks/authState'
 import { appRoutes } from '../../../app/appRoutes'
+import type { viHome } from '../../../shared/i18n/locales/vi/home'
 import {
   ActivityIcon,
   ArticleIcon,
@@ -14,30 +16,33 @@ import {
   StarNavIcon,
 } from '../../../shared/components/NavIcons'
 
+type ExploreKey = Exclude<keyof typeof viHome.explore, 'label' | 'title' | 'yours'>
+
 interface ExploreLink {
   to: string
-  label: string
+  // Tên câu trong từ điển home (explore.*).
+  key: ExploreKey
   icon: ReactNode
   // Trang chủ và /articles cùng hiển thị danh sách bài viết nên cùng được đánh dấu đang chọn.
   alsoActiveOn?: string
 }
 
 const exploreLinks: ExploreLink[] = [
-  { to: appRoutes.articles, label: 'Bài viết', icon: <ArticleIcon />, alsoActiveOn: appRoutes.home },
-  { to: appRoutes.questions, label: 'Hỏi đáp', icon: <QuestionIcon /> },
-  { to: appRoutes.discussions, label: 'Thảo luận', icon: <DiscussionIcon /> },
-  { to: appRoutes.communities, label: 'Cộng đồng', icon: <CommunityIcon /> },
-  { to: appRoutes.rankings, label: 'Bảng xếp hạng', icon: <RankingIcon /> },
+  { to: appRoutes.articles, key: 'articles', icon: <ArticleIcon />, alsoActiveOn: appRoutes.home },
+  { to: appRoutes.questions, key: 'questions', icon: <QuestionIcon /> },
+  { to: appRoutes.discussions, key: 'discussions', icon: <DiscussionIcon /> },
+  { to: appRoutes.communities, key: 'communities', icon: <CommunityIcon /> },
+  { to: appRoutes.rankings, key: 'rankings', icon: <RankingIcon /> },
 ]
 
 const memberLinks: ExploreLink[] = [
-  { to: appRoutes.saved, label: 'Đã lưu', icon: <StarNavIcon /> },
-  { to: appRoutes.activity, label: 'Hoạt động của tôi', icon: <ActivityIcon /> },
-  { to: appRoutes.myTopics, label: 'Nội dung của tôi', icon: <MyTopicsIcon /> },
-  { to: appRoutes.creator, label: 'Trung tâm sáng tác', icon: <CreatorIcon /> },
+  { to: appRoutes.saved, key: 'saved', icon: <StarNavIcon /> },
+  { to: appRoutes.activity, key: 'activity', icon: <ActivityIcon /> },
+  { to: appRoutes.myTopics, key: 'myTopics', icon: <MyTopicsIcon /> },
+  { to: appRoutes.creator, key: 'creator', icon: <CreatorIcon /> },
 ]
 
-const renderLinks = (links: ExploreLink[], currentPath: string) => links.map((link) => {
+const renderLinks = (links: ExploreLink[], currentPath: string, labelOf: (key: ExploreKey) => string) => links.map((link) => {
   const isCurrent = currentPath === link.to || currentPath === link.alsoActiveOn
   return (
     <li key={link.to}>
@@ -48,7 +53,7 @@ const renderLinks = (links: ExploreLink[], currentPath: string) => links.map((li
         to={link.to}
       >
         {link.icon}
-        <span>{link.label}</span>
+        <span>{labelOf(link.key)}</span>
       </NavLink>
     </li>
   )
@@ -59,16 +64,18 @@ interface ExploreNavProps {
 }
 
 export const ExploreNav = ({ currentPath }: ExploreNavProps) => {
+  const { t } = useTranslation('home')
   const { user } = useAuth()
+  const labelOf = (key: ExploreKey) => t(`explore.${key}`)
 
   return (
-    <nav aria-label="Khám phá TechForum" className="explore-nav">
-      <h2 className="sr-only">Khám phá</h2>
-      <ul>{renderLinks(exploreLinks, currentPath)}</ul>
+    <nav aria-label={t('explore.label')} className="explore-nav">
+      <h2 className="sr-only">{t('explore.title')}</h2>
+      <ul>{renderLinks(exploreLinks, currentPath, labelOf)}</ul>
       {user && (
         <>
-          <h2 className="explore-nav__title explore-nav__title--second">Của bạn</h2>
-          <ul>{renderLinks(memberLinks, currentPath)}</ul>
+          <h2 className="explore-nav__title explore-nav__title--second">{t('explore.yours')}</h2>
+          <ul>{renderLinks(memberLinks, currentPath, labelOf)}</ul>
         </>
       )}
     </nav>

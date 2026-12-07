@@ -1,11 +1,12 @@
 import { ApiError, apiRequest } from '../../../shared/api/client'
 import type { TopicEngagement } from '../types/engagements'
+import i18n from '../../../shared/i18n/i18n'
 
 const parseEngagement = (data: unknown): TopicEngagement => {
   if (typeof data !== 'object' || data === null ||
       typeof (data as Record<string, unknown>).viewCount !== 'number' ||
       typeof (data as Record<string, unknown>).shareCount !== 'number') {
-    throw new ApiError(500, 'Số liệu tương tác từ API không đúng định dạng.')
+    throw new ApiError(500, i18n.t('topics:errors.engagements'))
   }
   return data as TopicEngagement
 }

@@ -8,6 +8,7 @@ import { openAuthDialog } from '../../auth/store/authDialogStore'
 import { getAuthorSuggestions } from '../api/authorSuggestions'
 import { pickSuggestionGroup } from '../utils/suggestionGroups'
 import { useToggleFollow } from './profiles'
+import i18n from '../../../shared/i18n/i18n'
 
 const suggestionLimit = 12
 const groupSize = 3
@@ -74,7 +75,7 @@ export const useSuggestedAuthorFollow = (
       const status = await mutation.mutateAsync(isFollowing)
       onChange(authorId, status.isFollowing)
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Không thể cập nhật theo dõi.')
+      setError(caught instanceof Error ? caught.message : i18n.t('members:suggestions.followError'))
     }
   }
 

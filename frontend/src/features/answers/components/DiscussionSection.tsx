@@ -22,6 +22,7 @@ import { AnswerForm } from './LazyAnswerForms'
 import { AnswerList } from './AnswerList'
 import { isGuid } from '../../../shared/utils/ids'
 import { usePageParam } from '../../../shared/hooks/usePageParam'
+import { useTranslation } from 'react-i18next'
 
 interface DiscussionSectionProps {
   isLocked: boolean
@@ -48,6 +49,7 @@ export const DiscussionSection = ({
   sectionId,
   onTotalChange,
 }: DiscussionSectionProps) => {
+  const { t } = useTranslation('answers')
   const writes = useAnswerWrites()
   const { user } = useAuth()
   const location = useLocation()
@@ -71,7 +73,7 @@ export const DiscussionSection = ({
     requestError instanceof ApiError && requestError.status === 404
   const error = requestError === null
     ? null
-    : requestError instanceof ApiError ? requestError.message : 'Không thể tải câu trả lời lúc này.'
+    : requestError instanceof ApiError ? requestError.message : t('discussion.loadError')
   const totalItems = data?.totalItems
   useEffect(() => {
     if (totalItems !== undefined) onTotalChange?.(totalItems)
@@ -99,7 +101,7 @@ export const DiscussionSection = ({
         ...current,
         items: current.items.map((answer) => ({ ...answer, isAccepted: answer.id === answerId })),
       }))
-      setSuccessMessage('Đã cập nhật câu trả lời được chấp nhận.')
+      setSuccessMessage(t('discussion.accepted'))
     },
   })
   const acceptingAnswerId = acceptMutation.isPending ? acceptMutation.variables : null
@@ -139,7 +141,7 @@ export const DiscussionSection = ({
   const handleCreated = (answer: Answer) => {
     const nextTotalItems = (data?.totalItems ?? 0) + 1
     const lastPage = Math.max(1, Math.ceil(nextTotalItems / PAGE_SIZE))
-    setSuccessMessage(answer.parentAnswerId ? 'Phản hồi đã được đăng.' : 'Câu trả lời đã được đăng.')
+    setSuccessMessage(answer.parentAnswerId ? t('discussion.replyPosted') : t('discussion.answerPosted'))
     changePage(lastPage, answer.id)
     refreshAnswers()
   }
@@ -166,7 +168,7 @@ export const DiscussionSection = ({
       setActionError(
         requestError instanceof ApiError
           ? requestError.message
-          : 'Không thể chọn câu trả lời lúc này.',
+          : t('discussion.acceptError'),
       )
     }
   }
@@ -175,25 +177,27 @@ export const DiscussionSection = ({
     <Box aria-labelledby="discussion-title" component="section" id={sectionId} sx={{ mt: 4, scrollMarginTop: '24px' }}>
       <Stack direction="row" sx={{ mb: 2.5, flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: 1.5 }}>
         <Box>
-          <Typography sx={{ color: 'primary.main', fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase' }}>Thảo luận</Typography>
+          <Typography sx={{ color: 'primary.main', fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase' }}>{t('discussion.eyebrow')}</Typography>
           <Typography component="h2" id="discussion-title" sx={{ mt: 0.5, color: 'var(--color-heading)', fontSize: '1.5rem', fontWeight: 800 }}>
-            {data ? `${data.totalItems} ${topicType === 'question' ? 'câu trả lời và phản hồi' : 'phản hồi'}` : 'Trao đổi'}
+            {data
+              ? t(topicType === 'question' ? 'discussion.answers' : 'discussion.replies', { count: data.totalItems })
+              : t('discussion.fallbackTitle')}
           </Typography>
         </Box>
         <TextField
           fullWidth={false}
-          label="Sắp xếp phản hồi"
+          label={t('discussion.sort')}
           onChange={(event) => changeSort(readSort(event.target.value))}
           select
           size="small"
           sx={{ minWidth: 190 }}
           value={sort}
         >
-          <MenuItem value="oldest">Cũ nhất trước</MenuItem>
-          <MenuItem value="score">Điểm cao nhất</MenuItem>
+          <MenuItem value="oldest">{t('discussion.oldest')}</MenuItem>
+          <MenuItem value="score">{t('discussion.score')}</MenuItem>
         </TextField>
         {isLocked && (
-          <Chip label="Đã khóa thảo luận" size="small" sx={{ bgcolor: 'var(--color-loading)', color: 'text.secondary', fontWeight: 700 }} />
+          <Chip label={t('discussion.locked')} size="small" sx={{ bgcolor: 'var(--color-loading)', color: 'text.secondary', fontWeight: 700 }} />
         )}
       </Stack>
 
@@ -204,9 +208,9 @@ export const DiscussionSection = ({
           direction={{ xs: 'column', sm: 'row' }}
           sx={{ p: 2.5, gap: 2.5, alignItems: { sm: 'center' }, justifyContent: 'space-between', border: 1, borderColor: 'var(--color-primary-border)', borderRadius: 2, bgcolor: 'primary.light' }}
         >
-          <Typography sx={{ color: 'text.primary', fontSize: '0.875rem', lineHeight: '1.5rem' }}>Đăng nhập để đóng góp câu trả lời cho chủ đề này.</Typography>
+          <Typography sx={{ color: 'text.primary', fontSize: '0.875rem', lineHeight: '1.5rem' }}>{t('discussion.signInHint')}</Typography>
           <Box>
-            <Button onClick={() => openAuthDialog()} variant="contained">Viết câu trả lời</Button>
+            <Button onClick={() => openAuthDialog()} variant="contained">{t('discussion.write')}</Button>
           </Box>
         </Stack>
       )}
@@ -218,12 +222,12 @@ export const DiscussionSection = ({
         <AsyncStatePanel
           error={error}
           isLoading={isLoading}
-          loadingText="Đang tải câu trả lời…"
+          loadingText={t('discussion.loading')}
           onRetry={() => void answersQuery.refetch()}
         />
         {!isLoading && isTargetUnavailable && (
           <Box sx={{ mt: 1.5 }}>
-            <Button onClick={() => changePage(1)} variant="outlined">Xem các câu trả lời</Button>
+            <Button onClick={() => changePage(1)} variant="outlined">{t('discussion.showAll')}</Button>
           </Box>
         )}
         {!isLoading && !error && data && (
@@ -237,7 +241,7 @@ export const DiscussionSection = ({
               const lastPage = Math.max(1, Math.ceil((data.totalItems - 1) / PAGE_SIZE))
               changePage(Math.min(data.page, lastPage))
               refreshAnswers()
-              setSuccessMessage('Đã xóa câu trả lời.')
+              setSuccessMessage(t('discussion.deleted'))
             }}
             onLoginRequired={() => openAuthDialog()}
             onVoteChanged={(answerId, vote) => {
@@ -252,7 +256,7 @@ export const DiscussionSection = ({
             onReplyCreated={handleCreated}
             onUpdated={(updated) => {
               patchAnswers((current) => ({ ...current, items: current.items.map((answer) => answer.id === updated.id ? updated : answer) }))
-              setSuccessMessage('Đã cập nhật câu trả lời.')
+              setSuccessMessage(t('discussion.updated'))
             }}
           />
         )}

@@ -3,6 +3,7 @@ import Button from '@mui/material/Button'
 import Chip from '@mui/material/Chip'
 import Skeleton from '@mui/material/Skeleton'
 import Typography from '@mui/material/Typography'
+import { useTranslation } from 'react-i18next'
 import type { Category } from '../../catalog/types/categories'
 
 interface CategoryChipsProps {
@@ -27,9 +28,10 @@ const chipSx = (isSelected: boolean) => ({
 // A row of category buttons above the topic list: "Tất cả" and one button for each category.
 // It scrolls sideways when there are more buttons than the width allows.
 export const CategoryChips = ({ categories, error, isLoading, onRetry, selectedId, onSelect }: CategoryChipsProps) => {
+  const { t } = useTranslation(['home', 'common'])
   if (isLoading) {
     return (
-      <Box aria-label="Đang tải chuyên mục" role="status" sx={{ mb: 2, display: 'flex', gap: 1 }}>
+      <Box aria-label={t('categories.loading')} role="status" sx={{ mb: 2, display: 'flex', gap: 1 }}>
         {[72, 96, 88, 104].map((width) => <Skeleton height={32} key={width} sx={{ borderRadius: '6px' }} variant="rounded" width={width} />)}
       </Box>
     )
@@ -38,8 +40,8 @@ export const CategoryChips = ({ categories, error, isLoading, onRetry, selectedI
   if (error) {
     return (
       <Typography color="text.secondary" role="alert" sx={{ mb: 2 }} variant="body2">
-        Chưa tải được chuyên mục.{' '}
-        <Button onClick={onRetry} size="small" sx={{ verticalAlign: 'baseline' }} variant="text">Thử lại</Button>
+        {t('categories.error')}{' '}
+        <Button onClick={onRetry} size="small" sx={{ verticalAlign: 'baseline' }} variant="text">{t('common:retry')}</Button>
       </Typography>
     )
   }
@@ -48,14 +50,14 @@ export const CategoryChips = ({ categories, error, isLoading, onRetry, selectedI
 
   return (
     <Box
-      aria-label="Chuyên mục"
+      aria-label={t('categories.label')}
       component="nav"
       sx={{ mb: 2, display: 'flex', gap: 1, overflowX: 'auto', scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' } }}
     >
       <Chip
         aria-pressed={!selectedId}
         clickable
-        label="Tất cả"
+        label={t('categories.all')}
         onClick={() => onSelect()}
         sx={chipSx(!selectedId)}
       />

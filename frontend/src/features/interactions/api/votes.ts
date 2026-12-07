@@ -1,5 +1,6 @@
 import { ApiError, apiRequest } from '../../../shared/api/client'
 import type { VoteState } from '../types/votes'
+import i18n from '../../../shared/i18n/i18n'
 
 export const parseVoteState = (data: unknown): VoteState => {
   if (
@@ -7,7 +8,7 @@ export const parseVoteState = (data: unknown): VoteState => {
     typeof (data as Record<string, unknown>).score !== 'number' ||
     typeof (data as Record<string, unknown>).myVote !== 'number'
   ) {
-    throw new ApiError(500, 'Dữ liệu bình chọn từ API không đúng định dạng.')
+    throw new ApiError(500, i18n.t('interactions:errors.vote'))
   }
   const { score, myVote, scoreHidden } = data as VoteState
   return { score, myVote, scoreHidden: scoreHidden === true }

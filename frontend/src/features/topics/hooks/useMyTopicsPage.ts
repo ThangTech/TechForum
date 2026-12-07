@@ -5,6 +5,7 @@ import { isInitialLoading } from '../../../shared/query/status'
 import { readChoice } from '../../../shared/utils/searchParams'
 import type { OwnTopicStatus } from '../types/topics'
 import { useDeleteTopic, useMyTopics } from './topics'
+import i18n from '../../../shared/i18n/i18n'
 
 const PAGE_SIZE = 10
 
@@ -37,7 +38,7 @@ export const useMyTopicsPage = () => {
       await deleteMutation.mutateAsync(deletingId)
       setDeletingId(null)
     } catch (requestError) {
-      setDeleteError(requestError instanceof Error ? requestError.message : 'Không thể xóa nội dung.')
+      setDeleteError(requestError instanceof Error ? requestError.message : i18n.t('topics:myTopics.deleteError'))
     }
   }
 
@@ -48,7 +49,7 @@ export const useMyTopicsPage = () => {
     changePage: list.changePage,
     data: topicsQuery.data ?? null,
     isLoading: isInitialLoading(topicsQuery),
-    error: deleteError ?? getErrorMessage(topicsQuery.error, 'Không thể tải nội dung của bạn.'),
+    error: deleteError ?? getErrorMessage(topicsQuery.error, i18n.t('topics:myTopics.loadError')),
     retry: () => {
       setDeleteError(null)
       void topicsQuery.refetch()

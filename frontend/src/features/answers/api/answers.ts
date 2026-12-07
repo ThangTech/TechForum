@@ -2,6 +2,7 @@ import { ApiError, apiRequest } from '../../../shared/api/client'
 
 import { hasPaging, isRecord } from '../../../shared/api/guards'
 import type { Answer, AnswerPage, AnswerSort } from '../types/answers'
+import i18n from '../../../shared/i18n/i18n'
 
 const isAnswer = (value: unknown): value is Answer =>
   isRecord(value) &&
@@ -23,7 +24,7 @@ const isAnswer = (value: unknown): value is Answer =>
 
 const parseAnswer = (data: unknown): Answer => {
   if (!isAnswer(data)) {
-    throw new ApiError(500, 'Dữ liệu câu trả lời từ API không đúng định dạng.')
+    throw new ApiError(500, i18n.t('answers:errors.answer'))
   }
 
   return data
@@ -50,7 +51,7 @@ export const getAnswers = async (
     !data.items.every(isAnswer) ||
     !hasPaging(data)
   ) {
-    throw new ApiError(500, 'Danh sách câu trả lời từ API không đúng định dạng.')
+    throw new ApiError(500, i18n.t('answers:errors.answers'))
   }
 
   return data as unknown as AnswerPage

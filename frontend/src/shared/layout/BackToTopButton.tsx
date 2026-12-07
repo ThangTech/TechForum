@@ -1,6 +1,7 @@
 import IconButton from '@mui/material/IconButton'
 import Tooltip from '@mui/material/Tooltip'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { ArrowUpIcon } from '../components/ActionIcons'
 
 const SHOW_AFTER_PX = 480
@@ -8,6 +9,7 @@ const SHOW_AFTER_PX = 480
 // A round button at the bottom right that takes the visitor back to the top of a long page.
 // It only shows after some scrolling.
 export const BackToTopButton = () => {
+  const { t } = useTranslation('layout')
   const [isVisible, setIsVisible] = useState(false)
 
   useEffect(() => {
@@ -20,9 +22,9 @@ export const BackToTopButton = () => {
   if (!isVisible) return null
 
   return (
-    <Tooltip arrow placement="left" title="Lên đầu trang">
+    <Tooltip arrow placement="left" title={t('backToTop')}>
       <IconButton
-        aria-label="Lên đầu trang"
+        aria-label={t('backToTop')}
         className="back-to-top"
         onClick={() => window.scrollTo({ top: 0 })}
         sx={{

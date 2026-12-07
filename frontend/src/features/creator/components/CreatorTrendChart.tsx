@@ -1,7 +1,9 @@
 import { LineChart } from '@mui/x-charts/LineChart'
 import { useThemeMode } from '../../../shared/theme/themeModeState'
 import type { CreatorDay } from '../types/creator'
-import { creatorMetrics, fullDate, shortDate, type CreatorMetricInfo } from '../utils/creatorMetrics'
+import { fullDate, getCreatorMetrics, shortDate, type CreatorMetricInfo } from '../utils/creatorMetrics'
+import { useTranslation } from 'react-i18next'
+import { formatNumber } from '../../../shared/i18n/format'
 
 interface CreatorTrendChartProps {
   metric: CreatorMetricInfo
@@ -9,11 +11,11 @@ interface CreatorTrendChartProps {
   series: CreatorDay[]
 }
 
-const numberFormat = new Intl.NumberFormat('vi-VN')
-
 // Một đường duy nhất (số liệu đang chọn) theo ngày; tiêu đề đã gọi tên nên không cần chú thích màu.
 // Bảng số liệu từng ngày nằm ngay dưới cho người không xem được biểu đồ.
 export const CreatorTrendChart = ({ metric, days, series }: CreatorTrendChartProps) => {
+  const { t } = useTranslation('creator')
+  const creatorMetrics = getCreatorMetrics()
   const { colors } = useThemeMode()
   const values = series.map((day) => day[metric.key])
   const isQuiet = values.every((value) => value === 0)
@@ -24,12 +26,12 @@ export const CreatorTrendChart = ({ metric, days, series }: CreatorTrendChartPro
     <section aria-labelledby="creator-trend-title" className="creator-panel">
       <div className="creator-panel__header">
         <div>
-          <h2 id="creator-trend-title">{metric.label} theo ngày</h2>
+          <h2 id="creator-trend-title">{t('trend.title', { metric: metric.label })}</h2>
           <p>{metric.hint}</p>
         </div>
       </div>
       {isQuiet && (
-        <p className="creator-trend__quiet">Chưa có {metric.label.toLowerCase()} nào trong {days} ngày qua.</p>
+        <p className="creator-trend__quiet">{t('trend.quiet', { metric: metric.label.toLowerCase(), days })}</p>
       )}
       <div className="creator-trend__chart">
         <LineChart
@@ -43,7 +45,7 @@ export const CreatorTrendChart = ({ metric, days, series }: CreatorTrendChartPro
             area: true,
             showMark: false,
             curve: 'monotoneX',
-            valueFormatter: (value) => numberFormat.format(value ?? 0),
+            valueFormatter: (value) => formatNumber(value ?? 0),
           }]}
           // Vùng dưới đường chỉ tô nhạt để đường 2px là thứ người xem đọc.
           sx={{ '& .MuiLineChart-area': { fillOpacity: 0.12 } }}
@@ -58,12 +60,12 @@ export const CreatorTrendChart = ({ metric, days, series }: CreatorTrendChartPro
         />
       </div>
       <details className="creator-trend__table">
-        <summary>Xem số liệu từng ngày</summary>
+        <summary>{t('trend.daily')}</summary>
         <div className="creator-table-scroll">
           <table className="creator-table creator-table--compact">
             <thead>
               <tr>
-                <th scope="col">Ngày</th>
+                <th scope="col">{t('trend.date')}</th>
                 {creatorMetrics.map((info) => <th key={info.key} scope="col">{info.label}</th>)}
               </tr>
             </thead>
@@ -71,7 +73,7 @@ export const CreatorTrendChart = ({ metric, days, series }: CreatorTrendChartPro
               {[...series].reverse().map((day) => (
                 <tr key={day.date}>
                   <th scope="row">{fullDate(day.date)}</th>
-                  {creatorMetrics.map((info) => <td key={info.key}>{numberFormat.format(day[info.key])}</td>)}
+                  {creatorMetrics.map((info) => <td key={info.key}>{formatNumber(day[info.key])}</td>)}
                 </tr>
               ))}
             </tbody>

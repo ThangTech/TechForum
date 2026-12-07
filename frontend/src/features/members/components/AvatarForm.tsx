@@ -7,6 +7,7 @@ import { ApiError } from '../../../shared/api/client'
 import { Panel } from '../../../shared/components/Panel'
 import { useToast } from '../../../shared/feedback/toastState'
 import { UserAvatar } from './UserAvatar'
+import { useTranslation } from 'react-i18next'
 
 interface AvatarFormProps {
   avatarUrl: string | null
@@ -16,6 +17,7 @@ interface AvatarFormProps {
 }
 
 export const AvatarForm = ({ avatarUrl, displayName, onDelete, onUpload }: AvatarFormProps) => {
+  const { t } = useTranslation('members')
   const [isBusy, setIsBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const { showToast } = useToast()
@@ -26,8 +28,8 @@ export const AvatarForm = ({ avatarUrl, displayName, onDelete, onUpload }: Avata
     if (!file || isBusy) return
     setIsBusy(true)
     setError(null)
-    try { await onUpload(file); showToast('Đã đổi ảnh đại diện.') }
-    catch (requestError) { setError(requestError instanceof ApiError ? requestError.message : 'Không thể cập nhật avatar.') }
+    try { await onUpload(file); showToast(t('avatar.changed')) }
+    catch (requestError) { setError(requestError instanceof ApiError ? requestError.message : t('avatar.changeError')) }
     finally { setIsBusy(false) }
   }
 
@@ -35,8 +37,8 @@ export const AvatarForm = ({ avatarUrl, displayName, onDelete, onUpload }: Avata
     if (isBusy) return
     setIsBusy(true)
     setError(null)
-    try { await onDelete(); showToast('Đã xóa ảnh đại diện.') }
-    catch (requestError) { setError(requestError instanceof ApiError ? requestError.message : 'Không thể xóa avatar.') }
+    try { await onDelete(); showToast(t('avatar.deleted')) }
+    catch (requestError) { setError(requestError instanceof ApiError ? requestError.message : t('avatar.deleteError')) }
     finally { setIsBusy(false) }
   }
 
@@ -47,12 +49,12 @@ export const AvatarForm = ({ avatarUrl, displayName, onDelete, onUpload }: Avata
         <UserAvatar avatarUrl={avatarUrl} displayName={displayName} size="lg" />
         {/* The file input is hidden but still reachable with the keyboard; the button is the label of the input. */}
         <Button component="label" disabled={isBusy} variant="contained">
-          {isBusy ? 'Đang xử lý…' : 'Chọn ảnh'}
+          {isBusy ? t('avatar.busy') : t('avatar.choose')}
           <Box accept="image/png,image/jpeg,image/webp" className="sr-only" component="input" disabled={isBusy} onChange={(event: ChangeEvent<HTMLInputElement>) => void upload(event)} type="file" />
         </Button>
-        {avatarUrl && <Button disabled={isBusy} onClick={() => void remove()} variant="outlined">Xóa ảnh</Button>}
+        {avatarUrl && <Button disabled={isBusy} onClick={() => void remove()} variant="outlined">{t('avatar.remove')}</Button>}
       </Stack>
-      <Typography color="text.secondary" sx={{ mt: 1.5, fontSize: '0.75rem' }}>PNG, JPEG hoặc WebP; tối đa 2 MB. Nếu không có ảnh, TechForum dùng chữ cái đầu tên.</Typography>
+      <Typography color="text.secondary" sx={{ mt: 1.5, fontSize: '0.75rem' }}>{t('avatar.hint')}</Typography>
       {error && <Typography color="error" role="alert" sx={{ mt: 1.5 }} variant="body2">{error}</Typography>}
     </Panel>
   )

@@ -1,8 +1,10 @@
 import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
 import { useEmailVerificationBanner } from '../hooks/useEmailVerification'
+import { useTranslation } from 'react-i18next'
 
 export const EmailVerificationBanner = () => {
+  const { t } = useTranslation('auth')
   const view = useEmailVerificationBanner()
   if (!view.isVisible) return null
 
@@ -11,9 +13,9 @@ export const EmailVerificationBanner = () => {
       severity="warning"
       role="status"
       sx={{ borderRadius: 0, alignItems: 'center' }}
-      action={<Button color="inherit" loading={view.isSending} onClick={() => void view.resend()} size="small">Gửi lại email</Button>}
+      action={<Button color="inherit" loading={view.isSending} onClick={() => void view.resend()} size="small">{t('verification.resend')}</Button>}
     >
-      {view.message ?? view.error ?? `Email ${view.email} chưa được xác minh. Mở link trong email để bắt đầu đăng bài, trả lời và bình chọn.`}
+      {view.message ?? view.error ?? t('verification.banner', { email: view.email })}
     </Alert>
   )
 }

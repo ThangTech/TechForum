@@ -1,9 +1,11 @@
 import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { appRoutes } from '../../app/appRoutes'
 import { SearchIcon } from '../components/NavIcons'
 
 const HeaderSearchForm = ({ initialKeyword }: { initialKeyword: string }) => {
+  const { t } = useTranslation('layout')
   const navigate = useNavigate()
   const [keyword, setKeyword] = useState(initialKeyword)
 
@@ -16,14 +18,14 @@ const HeaderSearchForm = ({ initialKeyword }: { initialKeyword: string }) => {
 
   return (
     <form className="search-unavailable" data-tour="search" onSubmit={handleSearch} role="search">
-      <button aria-label="Tìm kiếm" className="search-unavailable__button" type="submit">
+      <button aria-label={t('search.submit')} className="search-unavailable__button" type="submit">
         <SearchIcon />
       </button>
-      <label className="sr-only" htmlFor="header-search">Tìm bài viết và câu hỏi</label>
+      <label className="sr-only" htmlFor="header-search">{t('search.label')}</label>
       <input
         id="header-search"
         onChange={(event) => setKeyword(event.target.value)}
-        placeholder="Tìm bài viết và câu hỏi"
+        placeholder={t('search.label')}
         value={keyword}
       />
     </form>

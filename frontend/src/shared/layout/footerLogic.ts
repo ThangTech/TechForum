@@ -1,6 +1,13 @@
 import { appRoutes } from '../../app/appRoutes'
+import type { viLayout } from '../i18n/locales/vi/layout'
 
+// key là tên câu trong từ điển layout (footer.links.*), nên chữ hiện theo ngôn ngữ đang chọn.
 export interface FooterLink {
+  key: keyof typeof viLayout.footer.links
+  to: string
+}
+
+export interface FooterLabelledLink {
   label: string
   to: string
 }
@@ -10,31 +17,31 @@ export interface FooterLink {
 export const contactEmail = 'contact@techforum.id.vn'
 
 export const exploreLinks: FooterLink[] = [
-  { label: 'Bài viết', to: appRoutes.articles },
-  { label: 'Hỏi đáp', to: appRoutes.questions },
-  { label: 'Thảo luận', to: appRoutes.discussions },
-  { label: 'Cộng đồng', to: appRoutes.communities },
+  { key: 'articles', to: appRoutes.articles },
+  { key: 'questions', to: appRoutes.questions },
+  { key: 'discussions', to: appRoutes.discussions },
+  { key: 'communities', to: appRoutes.communities },
   // Not a page: it takes the visitor to the search box in the header, wherever they are (the id is in HeaderSearch).
-  { label: 'Tìm kiếm', to: '#header-search' },
+  { key: 'search', to: '#header-search' },
   // Opens the home page and starts its short guide, for a guest and for a member.
-  { label: 'Hướng dẫn sử dụng', to: appRoutes.homeTour },
+  { key: 'guide', to: appRoutes.homeTour },
 ]
 
 // The "Của bạn" column: a member gets the pages of their own, a guest gets the way in.
 export const getAccountLinks = (isSignedIn: boolean): FooterLink[] =>
   isSignedIn
     ? [
-        { label: 'Viết bài mới', to: appRoutes.write },
-        { label: 'Nội dung của tôi', to: appRoutes.myTopics },
-        { label: 'Bài đã lưu', to: appRoutes.saved },
-        { label: 'Hoạt động', to: appRoutes.activity },
-        { label: 'Thông báo', to: appRoutes.notifications },
-        { label: 'Báo cáo của tôi', to: appRoutes.myReports },
+        { key: 'write', to: appRoutes.write },
+        { key: 'myTopics', to: appRoutes.myTopics },
+        { key: 'saved', to: appRoutes.saved },
+        { key: 'activity', to: appRoutes.activity },
+        { key: 'notifications', to: appRoutes.notifications },
+        { key: 'myReports', to: appRoutes.myReports },
       ]
     : [
-        { label: 'Đăng nhập', to: appRoutes.login },
-        { label: 'Đăng ký', to: appRoutes.register },
-        { label: 'Quên mật khẩu', to: appRoutes.forgotPassword },
+        { key: 'signIn', to: appRoutes.login },
+        { key: 'register', to: appRoutes.register },
+        { key: 'forgotPassword', to: appRoutes.forgotPassword },
       ]
 
 // A link to the list of a page: the list has the id "topic-list", so the page opens at the list and not at its title.

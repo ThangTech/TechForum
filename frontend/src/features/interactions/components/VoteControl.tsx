@@ -2,6 +2,7 @@ import Box from '@mui/material/Box'
 import ButtonBase from '@mui/material/ButtonBase'
 import Tooltip from '@mui/material/Tooltip'
 import { formatScore, type VoteDirection } from '../utils/voteLogic'
+import { useTranslation } from 'react-i18next'
 
 interface VoteControlProps {
   // What is voted for, for the labels read by screen readers ("bài viết", "câu trả lời").
@@ -27,18 +28,20 @@ const Arrow = ({ direction }: { direction: VoteDirection }) => (
 // rating: the votes decide the score and the reputation of the author. A pressed arrow is coloured; pressing it again
 // takes the vote back.
 export const VoteControl = ({ subject, score, scoreHidden = false, myVote, onVote, isBusy = false, disabledReason }: VoteControlProps) => {
+  const { t } = useTranslation('interactions')
   const isDisabled = isBusy || Boolean(disabledReason)
 
   const arrow = (direction: VoteDirection) => {
     const isOn = myVote === direction
-    const label = direction === 1
-      ? (isOn ? `Bỏ bình chọn tốt cho ${subject}` : `Bình chọn tốt cho ${subject}`)
-      : (isOn ? `Bỏ bình chọn chưa tốt cho ${subject}` : `Bình chọn chưa tốt cho ${subject}`)
+    const action = direction === 1
+      ? (isOn ? t('vote.upOff') : t('vote.up'))
+      : (isOn ? t('vote.downOff') : t('vote.down'))
+    const label = t('vote.labelFor', { label: action, subject })
     const onColor = direction === 1 ? 'success.main' : 'error.main'
     // A downvote costs the voter 1 reputation point and needs an older account or more reputation: the member is told
     // before pressing (the points come back when the vote is taken back).
     const hint = direction === -1 && !isOn
-      ? `${label}. Tốn 1 điểm danh tiếng của bạn (hoàn lại khi bỏ phiếu). Cần tài khoản từ 7 ngày hoặc có từ 50 điểm danh tiếng.`
+      ? t('vote.downHint', { label })
       : label
 
     return (
@@ -68,7 +71,7 @@ export const VoteControl = ({ subject, score, scoreHidden = false, myVote, onVot
 
   return (
     <Box
-      aria-label={`Bình chọn cho ${subject}`}
+      aria-label={t('vote.groupFor', { subject })}
       role="group"
       sx={{ display: 'inline-flex', alignItems: 'center', border: 1, borderColor: 'divider', borderRadius: '8px', px: 0.25 }}
     >
@@ -77,9 +80,9 @@ export const VoteControl = ({ subject, score, scoreHidden = false, myVote, onVot
         aria-live="polite"
         component="span"
         sx={{ minWidth: 34, textAlign: 'center', fontSize: '0.875rem', fontWeight: 700, fontVariantNumeric: 'tabular-nums', color: myVote === 1 ? 'success.main' : myVote === -1 ? 'error.main' : 'text.primary' }}
-        title={scoreHidden ? 'Điểm được ẩn trong 2 giờ đầu sau khi đăng để mọi người đánh giá khách quan' : `Điểm: ${score}`}
+        title={scoreHidden ? t('vote.scoreHidden') : t('vote.score', { score })}
       >
-        {scoreHidden ? 'Mới' : formatScore(score)}
+        {scoreHidden ? t('vote.new') : formatScore(score)}
       </Box>
       {arrow(-1)}
     </Box>

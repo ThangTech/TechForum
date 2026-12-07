@@ -8,60 +8,62 @@ import { formatCompactCount, formatTimeAgo } from '../../../shared/utils/formatC
 import { TopicSummaryItem } from '../../topics/components/TopicSummaryItem'
 import { useProfileContent, type ProfileSort, type ProfileTab } from '../hooks/profileContent'
 import type { MemberAnswer, PublicProfile } from '../types/profiles'
+import { useTranslation } from 'react-i18next'
+import { formatDateTime } from '../../../shared/i18n/format'
 
-const tabs: [ProfileTab, string][] = [['articles', 'Bài viết'], ['questions', 'Câu hỏi'], ['answers', 'Câu trả lời']]
-const sorts: [ProfileSort, string][] = [['latest', 'Mới nhất'], ['top', 'Nổi bật']]
+// Tên tab và cách sắp xếp nằm trong từ điển members (profileContent.tabs, profileContent.sorts).
+const tabs: ProfileTab[] = ['articles', 'questions', 'answers']
+const sorts: ProfileSort[] = ['latest', 'top']
 
-const emptyText = (tab: ProfileTab, isOwnProfile: boolean) => {
-  const what = tab === 'articles' ? 'bài viết' : tab === 'questions' ? 'câu hỏi' : 'câu trả lời'
-  return isOwnProfile ? `Bạn chưa có ${what} công khai.` : `Thành viên chưa có ${what} công khai.`
+const AnswerItem = ({ answer }: { answer: MemberAnswer }) => {
+  const { t } = useTranslation(['members', 'topics'])
+  return (
+    <li className="profile-answer">
+      <Link className="profile-answer__topic" to={`${appRoutes.topic(answer.topicId)}#answer-${answer.id}`}>
+        {answer.isReply ? t('profileContent.replyIn') : t('profileContent.answerTo')}{answer.topicTitle}
+      </Link>
+      {answer.excerpt && <p className="profile-answer__excerpt">{answer.excerpt}</p>}
+      <div className="profile-answer__meta">
+        <time dateTime={answer.createdAtUtc} title={formatDateTime(answer.createdAtUtc)}>
+          {formatTimeAgo(answer.createdAtUtc)}
+        </time>
+        <span title={answer.scoreHidden ? t('topics:stats.scoreHiddenTitle') : t('topics:stats.score')}>
+          ▲ {answer.scoreHidden ? '•' : formatCompactCount(answer.score)}<span className="sr-only"> {t('topics:stats.scoreUnit')}</span>
+        </span>
+        {answer.isAccepted && <span className="profile-answer__accepted">{t('profileContent.accepted')}</span>}
+      </div>
+    </li>
+  )
 }
-
-const AnswerItem = ({ answer }: { answer: MemberAnswer }) => (
-  <li className="profile-answer">
-    <Link className="profile-answer__topic" to={`${appRoutes.topic(answer.topicId)}#answer-${answer.id}`}>
-      {answer.isReply ? 'Phản hồi trong: ' : 'Trả lời: '}{answer.topicTitle}
-    </Link>
-    {answer.excerpt && <p className="profile-answer__excerpt">{answer.excerpt}</p>}
-    <div className="profile-answer__meta">
-      <time dateTime={answer.createdAtUtc} title={new Date(answer.createdAtUtc).toLocaleString('vi-VN')}>
-        {formatTimeAgo(answer.createdAtUtc)}
-      </time>
-      <span title={answer.scoreHidden ? 'Điểm được ẩn trong 2 giờ đầu' : 'Điểm bình chọn'}>
-        ▲ {answer.scoreHidden ? '•' : formatCompactCount(answer.score)}<span className="sr-only"> điểm</span>
-      </span>
-      {answer.isAccepted && <span className="profile-answer__accepted">✓ Được chấp nhận</span>}
-    </div>
-  </li>
-)
 
 // Phần nội dung của trang cá nhân: tab Bài viết / Câu hỏi / Câu trả lời (kèm số lượng), sắp xếp Mới nhất / Nổi bật
 // và nút Xem thêm.
 export const ProfileContent = ({ profile, isOwnProfile }: { profile: PublicProfile; isOwnProfile: boolean }) => {
+  const { t } = useTranslation(['members', 'common'])
   const content = useProfileContent(profile)
-  const error = content.error ? getErrorMessage(content.error, 'Không thể tải nội dung.') : null
+  const error = content.error ? getErrorMessage(content.error, t('profileContent.loadError')) : null
   const isEmpty = !content.isLoading && !error && content.topics.length === 0 && content.answers.length === 0
 
   return (
-    <section aria-label="Nội dung của thành viên" className="profile-content">
+    <section aria-label={t('profileContent.label')} className="profile-content">
       <Tabs
-        aria-label="Loại nội dung"
+        aria-label={t('profileContent.typeLabel')}
         onChange={(_, value: ProfileTab) => content.changeTab(value)}
         sx={{ px: 1, borderBottom: 1, borderColor: 'divider' }}
         value={content.tab}
         variant="scrollable"
       >
-        {tabs.map(([value, label]) => (
+        {tabs.map((value) => (
           <Tab
             key={value}
-            label={<span>{label} <span className="profile-content__count">{formatCompactCount(content.counts[value])}</span></span>}
+            label={<span>{t(`profileContent.tabs.${value}`)} <span className="profile-content__count">{formatCompactCount(content.counts[value])}</span></span>}
             sx={{ minWidth: { xs: 0, sm: 90 }, px: { xs: 1.5, sm: 2 }, color: 'text.secondary', '&.Mui-selected': { color: 'primary.main' } }}
             value={value}
           />
         ))}
       </Tabs>
-      <div aria-label="Sắp xếp" className="profile-content__sorts" role="group">
-        {sorts.map(([value, label]) => (
+      <div aria-label={t('profileContent.sortLabel')} className="profile-content__sorts" role="group">
+        {sorts.map((value) => (
           <button
             aria-pressed={content.sort === value}
             className="profile-content__sort"
@@ -69,24 +71,24 @@ export const ProfileContent = ({ profile, isOwnProfile }: { profile: PublicProfi
             onClick={() => content.changeSort(value)}
             type="button"
           >
-            {label}
+            {t(`profileContent.sorts.${value}`)}
           </button>
         ))}
       </div>
 
-      {content.isLoading && <p className="profile-content__state" role="status">Đang tải…</p>}
+      {content.isLoading && <p className="profile-content__state" role="status">{t('profileContent.loading')}</p>}
       {error && (
         <p className="profile-content__state">
           {error}{' '}
-          <button className="side-panel__retry" onClick={content.retry} type="button">Thử lại</button>
+          <button className="side-panel__retry" onClick={content.retry} type="button">{t('common:retry')}</button>
         </p>
       )}
       {isEmpty && (
         <div className="profile-content__state">
-          <p>{emptyText(content.tab, isOwnProfile)}</p>
+          <p>{t(isOwnProfile ? 'profileContent.emptyOwn' : 'profileContent.emptyOther', { what: t(`profileContent.what.${content.tab}`) })}</p>
           {isOwnProfile && content.tab !== 'answers' && (
             <Button component={Link} sx={{ mt: 1.5 }} to={`${appRoutes.write}?type=${content.tab === 'questions' ? 'question' : 'article'}`} variant="contained">
-              {content.tab === 'questions' ? 'Đặt câu hỏi' : 'Viết bài'}
+              {content.tab === 'questions' ? t('profileContent.ask') : t('profileContent.write')}
             </Button>
           )}
         </div>
@@ -107,7 +109,7 @@ export const ProfileContent = ({ profile, isOwnProfile }: { profile: PublicProfi
       )}
       {content.hasMore && (
         <div className="profile-content__more">
-          <Button loading={content.isLoadingMore} onClick={content.loadMore} variant="outlined">Xem thêm</Button>
+          <Button loading={content.isLoadingMore} onClick={content.loadMore} variant="outlined">{t('profileContent.more')}</Button>
         </div>
       )}
     </section>

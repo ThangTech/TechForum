@@ -9,25 +9,27 @@ import { RankingRules } from '../components/RankingRules'
 import { useRankingsPage } from '../hooks/useRankingsPage'
 import { rankingPeriods } from '../utils/rankingLogic'
 import '../styles/rankings.css'
+import { useTranslation } from 'react-i18next'
 
 // Bảng xếp hạng: bài viết nổi bật (lọc theo chuyên mục) bên trái, tác giả nổi bật và cách tính điểm bên phải.
 export const RankingsPage = () => {
+  const { t } = useTranslation(['rankings', 'home', 'topics'])
   const view = useRankingsPage()
   const { topics, authors } = view
 
   const periodButtons = (
-    <div aria-label="Khoảng thời gian" className="ranking-pills" role="group">
-      {rankingPeriods.map(([value, label]) => (
+    <div aria-label={t('page.periodLabel')} className="ranking-pills" role="group">
+      {rankingPeriods.map((value) => (
         <button aria-pressed={view.period === value} className="ranking-pill" key={value} onClick={() => view.changePeriod(value)} type="button">
-          {label}
+          {t(`home:ranges.${value}`)}
         </button>
       ))}
     </div>
   )
 
   const categoryButtons = view.categories.length > 0 && (
-    <div aria-label="Chuyên mục" className="ranking-pills ranking-pills--scroll" role="group">
-      <button aria-pressed={!view.categoryId} className="ranking-pill" onClick={() => view.changeCategory(undefined)} type="button">Tổng hợp</button>
+    <div aria-label={t('page.categoryLabel')} className="ranking-pills ranking-pills--scroll" role="group">
+      <button aria-pressed={!view.categoryId} className="ranking-pill" onClick={() => view.changeCategory(undefined)} type="button">{t('page.allCategories')}</button>
       {view.categories.map((category) => (
         <button
           aria-pressed={view.categoryId === category.id}
@@ -44,19 +46,19 @@ export const RankingsPage = () => {
 
   return (
     <PageShell maxWidth={1120}>
-      <PageBreadcrumbs items={[{ label: 'Trang chủ', to: appRoutes.home }, { label: 'Bảng xếp hạng' }]} />
+      <PageBreadcrumbs items={[{ label: t('topics:detail.home'), to: appRoutes.home }, { label: t('page.breadcrumb') }]} />
       <Box sx={{ mt: 3 }}>
         <PageHeading
           actions={periodButtons}
-          description="Những bài được đọc, bình chọn, lưu và thảo luận nhiều nhất, cùng các tác giả có sức ảnh hưởng."
-          eyebrow="Bảng xếp hạng"
-          title="Nổi bật trong cộng đồng"
+          description={t('page.description')}
+          eyebrow={t('page.eyebrow')}
+          title={t('page.title')}
         />
       </Box>
 
       <div className="rankings-layout">
         <RankingCard
-          emptyText="Chưa có bài nào có hoạt động trong khoảng thời gian này."
+          emptyText={t('page.topicsEmpty')}
           error={topics.error}
           filters={categoryButtons}
           generatedAtUtc={topics.ranking?.generatedAtUtc ?? null}
@@ -64,7 +66,7 @@ export const RankingsPage = () => {
           isLoading={topics.isLoading}
           isUpdating={topics.isUpdating}
           onRetry={topics.retry}
-          title="Bài viết nổi bật"
+          title={t('page.topicsTitle')}
           titleId="topic-ranking-title"
         >
           <TopicRankingList items={topics.ranking?.items ?? []} />
@@ -72,14 +74,14 @@ export const RankingsPage = () => {
 
         <div className="rankings-side">
           <RankingCard
-            emptyText="Chưa có tác giả nào có hoạt động trong khoảng thời gian này."
+            emptyText={t('page.authorsEmpty')}
             error={authors.error}
             generatedAtUtc={null}
             isEmpty={authors.ranking?.items.length === 0}
             isLoading={authors.isLoading}
             isUpdating={authors.isUpdating}
             onRetry={authors.retry}
-            title="Tác giả nổi bật"
+            title={t('page.authorsTitle')}
             titleId="author-ranking-title"
           >
             <AuthorRankingList items={authors.ranking?.items ?? []} />

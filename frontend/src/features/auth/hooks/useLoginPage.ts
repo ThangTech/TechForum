@@ -7,6 +7,7 @@ import { getLoginNotice } from '../utils/passwordRules'
 import { getSafeReturnUrl } from '../utils/returnUrl'
 import { useAuth } from './authState'
 import { useGoogleSignIn } from './useGoogleSignIn'
+import i18n from '../../../shared/i18n/i18n'
 
 // The login page: the form, the message left by another page, and where to go after the login.
 export const useLoginPage = () => {
@@ -25,7 +26,7 @@ export const useLoginPage = () => {
       await login(values)
       navigate(returnUrl, { replace: true })
     } catch (requestError) {
-      setError(getActionError(requestError, 'Không thể đăng nhập lúc này. Vui lòng thử lại.'))
+      setError(getActionError(requestError, i18n.t('auth:login.error')))
     }
   })
 

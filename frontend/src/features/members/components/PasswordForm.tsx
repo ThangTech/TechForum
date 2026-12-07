@@ -7,6 +7,7 @@ import { ApiError } from '../../../shared/api/client'
 import { getFieldError } from '../../../shared/api/fieldErrors'
 import { FormTextField } from '../../../shared/components/FormTextField'
 import { Panel } from '../../../shared/components/Panel'
+import { useTranslation } from 'react-i18next'
 
 interface PasswordFormValues {
   currentPassword: string
@@ -21,6 +22,7 @@ interface PasswordFormProps {
 }
 
 export const PasswordForm = ({ hasPassword, onSave }: PasswordFormProps) => {
+  const { t } = useTranslation('members')
   const [error, setError] = useState<ApiError | null>(null)
   const [message, setMessage] = useState<string | null>(null)
   const { control, handleSubmit, reset, formState: { isSubmitting } } = useForm<PasswordFormValues>({
@@ -33,11 +35,11 @@ export const PasswordForm = ({ hasPassword, onSave }: PasswordFormProps) => {
     try {
       await onSave(currentPassword, newPassword)
       reset()
-      setMessage(hasPassword ? 'Đã đổi mật khẩu. Vui lòng đăng nhập lại.' : 'Đã đặt mật khẩu. Vui lòng đăng nhập lại.')
+      setMessage(hasPassword ? t('password.changed') : t('password.setDone'))
     } catch (requestError) {
       setError(requestError instanceof ApiError
         ? requestError
-        : new ApiError(0, hasPassword ? 'Không thể đổi mật khẩu lúc này.' : 'Không thể đặt mật khẩu lúc này.'))
+        : new ApiError(0, hasPassword ? t('password.changeError') : t('password.setError')))
     }
   }
 
@@ -46,20 +48,20 @@ export const PasswordForm = ({ hasPassword, onSave }: PasswordFormProps) => {
 
   return (
     <Panel component="form" noValidate onSubmit={handleSubmit(submitPassword)} sx={{ p: 3, overflow: 'visible' }}>
-      <Typography component="h2" sx={{ color: 'var(--color-heading)', fontSize: '1.25rem', fontWeight: 800 }}>{hasPassword ? 'Đổi mật khẩu' : 'Đặt mật khẩu'}</Typography>
+      <Typography component="h2" sx={{ color: 'var(--color-heading)', fontSize: '1.25rem', fontWeight: 800 }}>{hasPassword ? t('password.change') : t('password.set')}</Typography>
       <Typography color="text.secondary" sx={{ mt: 1, lineHeight: '1.5rem' }} variant="body2">
-        {!hasPassword && 'Tài khoản đang đăng nhập bằng Google và chưa có mật khẩu. Đặt mật khẩu để đăng nhập được cả bằng email. '}
-        Mật khẩu mới cần ít nhất 8 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt.
+        {!hasPassword && t('password.googleOnly')}
+        {t('password.rule')}
       </Typography>
       <Stack spacing={2} sx={{ mt: 2.5 }}>
         {hasPassword && (
           <FormTextField
             autoComplete="current-password"
             control={control}
-            label="Mật khẩu hiện tại"
+            label={t('password.current')}
             name="currentPassword"
             required
-            rules={{ required: 'Vui lòng nhập mật khẩu hiện tại.' }}
+            rules={{ required: t('password.currentRequired') }}
             serverError={currentPasswordError}
             type="password"
           />
@@ -67,22 +69,22 @@ export const PasswordForm = ({ hasPassword, onSave }: PasswordFormProps) => {
         <FormTextField
           autoComplete="new-password"
           control={control}
-          label="Mật khẩu mới"
+          label={t('password.new')}
           name="newPassword"
           required
-          rules={{ required: 'Vui lòng nhập mật khẩu mới.' }}
+          rules={{ required: t('password.newRequired') }}
           serverError={newPasswordError}
           type="password"
         />
         <FormTextField
           autoComplete="new-password"
           control={control}
-          label="Xác nhận mật khẩu mới"
+          label={t('password.confirm')}
           name="confirmation"
           required
           rules={{
-            required: 'Vui lòng nhập lại mật khẩu mới.',
-            validate: (value, values) => value === values.newPassword || 'Mật khẩu xác nhận chưa khớp.',
+            required: t('password.confirmRequired'),
+            validate: (value, values) => value === values.newPassword || t('password.mismatch'),
           }}
           type="password"
         />
@@ -90,7 +92,7 @@ export const PasswordForm = ({ hasPassword, onSave }: PasswordFormProps) => {
       {error && !currentPasswordError && !newPasswordError && <Typography color="error" role="alert" sx={{ mt: 2 }} variant="body2">{error.message}</Typography>}
       {message && <Typography color="success" role="status" sx={{ mt: 2 }} variant="body2">{message}</Typography>}
       <Stack direction="row" sx={{ mt: 2.5 }}>
-        <Button loading={isSubmitting} type="submit" variant="contained">{hasPassword ? 'Đổi mật khẩu' : 'Đặt mật khẩu'}</Button>
+        <Button loading={isSubmitting} type="submit" variant="contained">{hasPassword ? t('password.change') : t('password.set')}</Button>
       </Stack>
     </Panel>
   )

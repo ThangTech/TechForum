@@ -2,21 +2,23 @@ import { PageHeading } from '../../../shared/components/PageHeading'
 import { PageShell } from '../../../shared/components/PageShell'
 import { PersonalTopicList } from '../../topics/components/PersonalTopicList'
 import { useSavedTopicsPage } from '../hooks/useSavedTopicsPage'
+import { useTranslation } from 'react-i18next'
 
 export const SavedTopicsPage = () => {
+  const { t } = useTranslation('interactions')
   const { page, savedQuery, changePage } = useSavedTopicsPage()
 
   return (
     <PageShell maxWidth={1240}>
-      <PageHeading description="Các bài viết và câu hỏi bạn muốn đọc lại." eyebrow="Thư viện cá nhân" title="Nội dung đã lưu" />
+      <PageHeading description={t('saved.description')} eyebrow={t('saved.eyebrow')} title={t('saved.title')} />
       <PersonalTopicList
-        dateLabel="Lưu"
-        emptyTitle="Bạn chưa lưu nội dung nào"
-        errorText="Không thể tải danh sách đã lưu."
-        loadingText="Đang tải nội dung đã lưu…"
+        dateLabel={t('saved.dateLabel')}
+        emptyTitle={t('saved.emptyTitle')}
+        errorText={t('saved.loadError')}
+        loadingText={t('saved.loading')}
         onPageChange={changePage}
         page={page}
-        pagerLabel="Phân trang nội dung đã lưu"
+        pagerLabel={t('saved.pagination')}
         query={savedQuery}
       />
     </PageShell>

@@ -10,6 +10,7 @@ import type {
   CreatorTopicFilters,
   CreatorTopicPage,
 } from '../types/creator'
+import i18n from '../../../shared/i18n/i18n'
 
 const metricKeys: readonly CreatorMetricKey[] = ['viewCount', 'upvoteCount', 'bookmarkCount', 'answerCount', 'followerCount']
 
@@ -46,7 +47,7 @@ export const getCreatorOverview = async (days: CreatorRange, signal?: AbortSigna
     !isMetrics(data.previousPeriod) ||
     !Array.isArray(data.series) || !data.series.every(isDay)
   ) {
-    throw new ApiError(500, 'Dữ liệu trung tâm sáng tác không đúng định dạng.')
+    throw new ApiError(500, i18n.t('creator:errors.overview'))
   }
   return data as unknown as CreatorOverview
 }
@@ -60,7 +61,7 @@ export const getCreatorTopics = async (filters: CreatorTopicFilters, signal?: Ab
   })
   const data = await apiRequest<unknown>(`/api/creator/topics?${params}`, { signal })
   if (!isRecord(data) || !Array.isArray(data.items) || !data.items.every(isCreatorTopic) || !hasPaging(data)) {
-    throw new ApiError(500, 'Dữ liệu số liệu bài viết không đúng định dạng.')
+    throw new ApiError(500, i18n.t('creator:errors.topics'))
   }
   return data as unknown as CreatorTopicPage
 }

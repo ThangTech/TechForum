@@ -1,5 +1,7 @@
 import Avatar from '@mui/material/Avatar'
 import { toMediaUrl } from '../../../shared/api/media'
+import { useTranslation } from 'react-i18next'
+import { currentLocale } from '../../../shared/i18n/format'
 
 interface UserAvatarProps {
   avatarUrl: string | null
@@ -14,12 +16,13 @@ const avatarSizes = {
 }
 
 export const UserAvatar = ({ avatarUrl, displayName, size = 'sm' }: UserAvatarProps) => {
+  const { t } = useTranslation('members')
   const { size: pixels, fontSize } = avatarSizes[size]
-  const fallback = displayName.slice(0, 1).toLocaleUpperCase('vi-VN')
+  const fallback = displayName.slice(0, 1).toLocaleUpperCase(currentLocale())
 
   return avatarUrl ? (
     <Avatar
-      alt={`Avatar của ${displayName}`}
+      alt={t('avatar.alt', { name: displayName })}
       src={toMediaUrl(avatarUrl)}
       sx={{ width: pixels, height: pixels, flexShrink: 0, border: 1, borderColor: 'divider' }}
     />

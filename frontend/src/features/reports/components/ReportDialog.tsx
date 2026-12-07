@@ -9,6 +9,8 @@ import type { ReportReason, ReportTargetType } from '../types/reports'
 import { ApiError } from '../../../shared/api/client'
 import { DialogFrame } from '../../../shared/feedback/DialogFrame'
 import { useDiscardGuard } from '../../../shared/feedback/useDiscardGuard'
+import { useTranslation } from 'react-i18next'
+import { formatNumber } from '../../../shared/i18n/format'
 
 interface ReportDialogProps {
   isOpen: boolean
@@ -17,15 +19,11 @@ interface ReportDialogProps {
   targetType: ReportTargetType
 }
 
-const reasonOptions: { label: string; value: ReportReason }[] = [
-  { value: 'spam', label: 'Spam hoặc quảng cáo' },
-  { value: 'harassment', label: 'Quấy rối hoặc công kích' },
-  { value: 'misinformation', label: 'Thông tin sai lệch' },
-  { value: 'copyright', label: 'Vi phạm bản quyền' },
-  { value: 'other', label: 'Lý do khác' },
-]
+// Tên lý do nằm trong từ điển reports (reasons.*).
+const reasonOptions: ReportReason[] = ['spam', 'harassment', 'misinformation', 'copyright', 'other']
 
 export const ReportDialog = ({ isOpen, onClose, targetId, targetType }: ReportDialogProps) => {
+  const { t } = useTranslation(['reports', 'common'])
   const writes = useReportWrites()
   const [reason, setReason] = useState<ReportReason>('spam')
   const [details, setDetails] = useState('')
@@ -50,7 +48,7 @@ export const ReportDialog = ({ isOpen, onClose, targetId, targetType }: ReportDi
   const submit = async () => {
     const normalizedDetails = details.trim()
     if (reason === 'other' && !normalizedDetails) {
-      setError('Vui lòng mô tả lý do khác.')
+      setError(t('dialog.otherRequired'))
       return
     }
 
@@ -68,7 +66,7 @@ export const ReportDialog = ({ isOpen, onClose, targetId, targetType }: ReportDi
       setError(
         requestError instanceof ApiError
           ? requestError.message
-          : 'Không thể gửi báo cáo lúc này.',
+          : t('dialog.error'),
       )
     } finally {
       setIsSubmitting(false)
@@ -78,14 +76,14 @@ export const ReportDialog = ({ isOpen, onClose, targetId, targetType }: ReportDi
   if (isSubmitted) {
     return (
       <DialogFrame
-        actions={<Button onClick={close} variant="contained">Đóng</Button>}
+        actions={<Button onClick={close} variant="contained">{t('dialog.close')}</Button>}
         closeOnBackdropClick
         onClose={close}
         open={isOpen}
-        title="Đã gửi báo cáo"
+        title={t('dialog.sentTitle')}
       >
         <Typography color="text.secondary" sx={{ lineHeight: '1.5rem' }} variant="body2">
-          Báo cáo đang chờ quản trị viên xem xét. Cảm ơn bạn đã giúp giữ cộng đồng an toàn.
+          {t('dialog.sent')}
         </Typography>
       </DialogFrame>
     )
@@ -96,40 +94,40 @@ export const ReportDialog = ({ isOpen, onClose, targetId, targetType }: ReportDi
     <DialogFrame
       actions={
         <>
-          <Button disabled={isSubmitting} onClick={closeIfIdle} variant="outlined">Hủy</Button>
-          <Button disabled={isSubmitting} loading={isSubmitting} onClick={() => void submit()} variant="contained">{isSubmitting ? 'Đang gửi…' : 'Gửi báo cáo'}</Button>
+          <Button disabled={isSubmitting} onClick={closeIfIdle} variant="outlined">{t('common:confirm.cancel')}</Button>
+          <Button disabled={isSubmitting} loading={isSubmitting} onClick={() => void submit()} variant="contained">{isSubmitting ? t('dialog.sending') : t('dialog.send')}</Button>
         </>
       }
       error={error}
       onClose={closeIfIdle}
       open={isOpen}
-      title="Báo cáo nội dung"
+      title={t('dialog.title')}
     >
       <Typography color="text.secondary" sx={{ lineHeight: '1.5rem' }} variant="body2">
-        Chọn lý do phù hợp. Mỗi báo cáo sẽ được quản trị viên xem xét trước khi xử lý.
+        {t('dialog.lead')}
       </Typography>
       <Stack spacing={2} sx={{ mt: 2.5 }}>
         <TextField
           disabled={isSubmitting}
           id={`report-reason-${targetType}-${targetId}`}
-          label="Lý do"
+          label={t('dialog.reason')}
           onChange={(event) => setReason(event.target.value as ReportReason)}
           select
           value={reason}
         >
           {reasonOptions.map((option) => (
-            <MenuItem key={option.value} value={option.value}>{option.label}</MenuItem>
+            <MenuItem key={option} value={option}>{t(`reasons.${option}`)}</MenuItem>
           ))}
         </TextField>
         <TextField
           disabled={isSubmitting}
-          helperText={`${details.length}/1.000`}
+          helperText={`${details.length}/${formatNumber(1000)}`}
           id={`report-details-${targetType}-${targetId}`}
-          label={`Mô tả ${reason === 'other' ? '(bắt buộc)' : '(không bắt buộc)'}`}
+          label={reason === 'other' ? t('dialog.detailsRequired') : t('dialog.detailsOptional')}
           minRows={4}
           multiline
           onChange={(event) => setDetails(event.target.value)}
-          placeholder="Cung cấp thông tin giúp quản trị viên xác minh báo cáo"
+          placeholder={t('dialog.detailsPlaceholder')}
           slotProps={{ formHelperText: { sx: { textAlign: 'right' } }, htmlInput: { maxLength: 1000 }, inputLabel: { shrink: true } }}
           value={details}
         />

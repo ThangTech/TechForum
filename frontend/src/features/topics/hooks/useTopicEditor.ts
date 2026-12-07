@@ -12,6 +12,7 @@ import type { OwnTopic, TopicType } from '../types/topics'
 import type { DraftSnapshot } from '../utils/draftSnapshot'
 import { useDraftAutosave } from './useDraftAutosave'
 import { useSaveTopic } from './topics'
+import i18n from '../../../shared/i18n/i18n'
 
 export interface TopicEditorOptions {
   categories: Category[]
@@ -101,7 +102,7 @@ export const useTopicEditor = ({ categories, draft, editingId, existingTopic, re
         setSubmitError(requestError.message)
         setFieldErrors(requestError.fieldErrors)
       } else {
-        setSubmitError(requestError instanceof Error ? requestError.message : 'Không thể lưu nội dung.')
+        setSubmitError(requestError instanceof Error ? requestError.message : i18n.t('topics:write.saveError'))
       }
     }
   }

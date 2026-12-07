@@ -4,6 +4,7 @@ import { useCategories } from '../../catalog/hooks/categories'
 import { useTags } from '../../catalog/hooks/tags'
 import { useDraft } from './drafts'
 import { useMyTopicForEdit } from './topics'
+import i18n from '../../../shared/i18n/i18n'
 
 // What the write form needs before it can open: the categories, the tags, the automatic draft and, when editing, the
 // topic itself.
@@ -20,9 +21,9 @@ export const useWriteTopicForm = (id: string | undefined) => {
   const categories = categoriesQuery.data
   const tags = tagsQuery.data
   const existingTopic = topicQuery.data
-  const fallbackError = 'Không tải được dữ liệu biểu mẫu.'
+  const fallbackError = i18n.t('topics:write.loadError')
   const error = isEditing && !isEditingIdValid
-    ? 'Mã nội dung cần chỉnh sửa không hợp lệ.'
+    ? i18n.t('topics:write.invalidId')
     : getErrorMessage(categoriesQuery.error, fallbackError) ??
       getErrorMessage(tagsQuery.error, fallbackError) ??
       getErrorMessage(topicQuery.error, fallbackError)

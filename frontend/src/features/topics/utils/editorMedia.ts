@@ -1,39 +1,41 @@
+import { formatNumber } from '../../../shared/i18n/format'
+import i18n from '../../../shared/i18n/i18n'
+
 export type EditorMediaKind = 'image' | 'video'
 // Bài viết có ảnh và video; câu trả lời chỉ có ảnh.
 export type EditorMediaUsage = 'topic' | 'answer'
 
 // Giống giới hạn của API (/api/media/images và /api/media/videos), kiểm tra trước để khỏi tải tệp sai lên.
+// Tên loại tệp và lời khuyên nằm trong từ điển topics (media.image, media.video).
 const mediaRules = {
   image: {
     types: ['image/png', 'image/jpeg', 'image/gif', 'image/webp'],
-    typeNames: 'PNG, JPEG, GIF hoặc WebP',
     maxBytes: 5 * 1024 * 1024,
-    tooBigTip: 'Hãy thu nhỏ hoặc cắt bớt ảnh rồi thử lại.',
   },
   video: {
     types: ['video/mp4', 'video/webm'],
-    typeNames: 'MP4 hoặc WebM',
     maxBytes: 20 * 1024 * 1024,
-    tooBigTip: 'Hãy quay ở 720p, cắt ngắn video hoặc nhúng link YouTube.',
   },
 }
 
 // Giống Media:MaxVideoSeconds của API: đủ cho một đoạn quay màn hình mô tả lỗi.
 export const MAX_VIDEO_SECONDS = 120
 
-const formatMegabytes = (bytes: number) => `${(bytes / 1024 / 1024).toLocaleString('vi-VN', { maximumFractionDigits: 1 })} MB`
+const formatMegabytes = (bytes: number) => `${formatNumber(bytes / 1024 / 1024, { maximumFractionDigits: 1 })} MB`
 
 // "3 phút 20 giây", "45 giây".
 const formatDuration = (seconds: number) => {
   const whole = Math.round(seconds)
   const minutes = Math.floor(whole / 60)
   const rest = whole % 60
-  if (minutes === 0) return `${rest} giây`
-  return rest === 0 ? `${minutes} phút` : `${minutes} phút ${rest} giây`
+  const secondsText = i18n.t('topics:media.seconds', { count: rest })
+  if (minutes === 0) return secondsText
+  const minutesText = i18n.t('topics:media.minutes', { count: minutes })
+  return rest === 0 ? minutesText : `${minutesText} ${secondsText}`
 }
 
 export const describeTooLongVideo = (seconds: number) =>
-  `Video dài ${formatDuration(seconds)}, tối đa ${formatDuration(MAX_VIDEO_SECONDS)}. Hãy cắt ngắn video hoặc nhúng link YouTube.`
+  i18n.t('topics:media.tooLong', { duration: formatDuration(seconds), max: formatDuration(MAX_VIDEO_SECONDS) })
 
 export const MAX_CONTENT_CHARACTERS = 100000
 
@@ -49,10 +51,15 @@ export const getMediaKind = (file: File): EditorMediaKind | null => {
 // Câu báo lỗi khi tệp không đúng loại hoặc quá lớn (nói rõ tệp nặng bao nhiêu), null khi tệp dùng được.
 export const checkMediaFile = (kind: EditorMediaKind, file: File): string | null => {
   const rule = mediaRules[kind]
-  const name = kind === 'image' ? 'Ảnh' : 'Video'
-  if (!rule.types.includes(file.type)) return `${name} phải là ${rule.typeNames}.`
+  const name = i18n.t(`topics:media.${kind}.name`)
+  if (!rule.types.includes(file.type)) return i18n.t('topics:media.wrongType', { name, types: i18n.t(`topics:media.${kind}.types`) })
   if (file.size > rule.maxBytes) {
-    return `${name} nặng ${formatMegabytes(file.size)}, tối đa ${formatMegabytes(rule.maxBytes)}. ${rule.tooBigTip}`
+    return i18n.t('topics:media.tooBig', {
+      name,
+      size: formatMegabytes(file.size),
+      max: formatMegabytes(rule.maxBytes),
+      tip: i18n.t(`topics:media.${kind}.tooBigTip`),
+    })
   }
   return null
 }

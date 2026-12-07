@@ -7,6 +7,7 @@ import type { RegisterFormValues } from '../types/authForms'
 import { getSafeReturnUrl } from '../utils/returnUrl'
 import { useAuth } from './authState'
 import { useGoogleSignIn } from './useGoogleSignIn'
+import i18n from '../../../shared/i18n/i18n'
 
 // The register page: the form, the errors of each field sent back by the API, and where to go after.
 export const useRegisterPage = () => {
@@ -29,7 +30,7 @@ export const useRegisterPage = () => {
       navigate(returnUrl, { replace: true })
     } catch (requestError) {
       if (requestError instanceof ApiError) setApiError(requestError)
-      else setClientError('Không thể đăng ký lúc này. Vui lòng thử lại.')
+      else setClientError(i18n.t('auth:signup.error'))
     }
   })
 

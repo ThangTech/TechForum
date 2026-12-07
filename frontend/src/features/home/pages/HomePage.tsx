@@ -7,6 +7,7 @@ import Tab from '@mui/material/Tab'
 import Tabs from '@mui/material/Tabs'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
+import { useTranslation } from 'react-i18next'
 import type { TopicType, TopicFeedMode } from '../../topics/types/topics'
 import { useHomePage } from '../hooks/useHomePage'
 import { TagPanel } from '../components/TagPanel'
@@ -20,7 +21,7 @@ import { HomeTour } from '../components/HomeTour'
 import { QuestionHighlightsPanel } from '../../topics/components/QuestionHighlightsPanel'
 import { RankingPreviewPanel } from '../../rankings/components/RankingPreviewPanel'
 import { AuthorSuggestionsPanel } from '../../members/components/AuthorSuggestionsPanel'
-import { describeFeed, feedTabs, parseRange, topRanges } from '../utils/feedLogic'
+import { describeFeed, feedLabel, feedTabs, parseRange, rangeLabel, topRanges } from '../utils/feedLogic'
 
 interface HomePageProps {
   fixedType?: 'Article' | 'Question'
@@ -34,12 +35,13 @@ interface HomePageProps {
 
 export const HomePage = ({
   fixedType,
-  title = 'Cùng học hỏi, chia sẻ và làm chủ công nghệ.',
-  description = 'Khám phá các bài viết và câu hỏi mới nhất từ cộng đồng TechForum.',
+  title,
+  description,
   sort,
   showTour = false,
   showHighlights = false,
 }: HomePageProps) => {
+  const { t } = useTranslation('home')
   const {
     currentPath,
     feed,
@@ -71,13 +73,13 @@ export const HomePage = ({
     <main className="main-area" id="main-content">
       {showTour && <HomeTour />}
       <div className="page-content">
-        <HomeHero title={title} description={description} />
+        <HomeHero title={title ?? t('pages.fallback.title')} description={description ?? t('pages.fallback.description')} />
 
         <div className="content-grid">
-          <aside className="browse-filters" aria-label="Lọc nội dung">
+          <aside className="browse-filters" aria-label={t('filters.label')}>
             <ExploreNav currentPath={currentPath} />
             <details open={areFiltersOpen} onToggle={(event) => setAreFiltersOpen(event.currentTarget.open)}>
-              <summary>Lọc theo thẻ</summary>
+              <summary>{t('filters.byTag')}</summary>
               <TagPanel tags={tags} error={tagsPanel.error}
                 isLoading={tagsPanel.isLoading}
                 onRetry={tagsPanel.retry}
@@ -104,16 +106,16 @@ export const HomePage = ({
             />
             {!sort && (
               <Tabs
-                aria-label="Bảng tin cộng đồng"
+                aria-label={t('filters.feed')}
                 onChange={(_, value: TopicFeedMode) => updateSearchParams({ feed: value === 'latest' ? undefined : value, page: undefined })}
                 sx={{ mb: 2, borderBottom: 1, borderColor: 'divider' }}
                 value={feed}
                 variant="fullWidth"
               >
-                {feedTabs.map(([value, label]) => (
+                {feedTabs.map((value) => (
                   <Tab
                     key={value}
-                    label={label}
+                    label={feedLabel(value)}
                     sx={{ color: 'text.secondary', '&.Mui-selected': { color: 'primary.main' } }}
                     value={value}
                   />
@@ -122,12 +124,12 @@ export const HomePage = ({
             )}
             <Stack direction="row" sx={{ alignItems: 'center', flexWrap: 'wrap', gap: 1.5, mb: 1.5 }}>
               <Typography color="text.secondary" variant="body2">{sort === 'discussion'
-                ? 'Theo phản hồi mới nhất (gồm chỉnh sửa)'
+                ? t('filters.discussionOrder')
                 : describeFeed(feed, range)}</Typography>
               {feed === 'top' && (
                 <TextField
                   fullWidth={false}
-                  label="Khoảng thời gian"
+                  label={t('filters.range')}
                   onChange={(event) => updateSearchParams({ range: parseRange(event.target.value), page: undefined })}
                   select
                   size="small"
@@ -135,13 +137,13 @@ export const HomePage = ({
                   sx={{ minWidth: 170 }}
                   value={range}
                 >
-                  {topRanges.map(([value, label]) => <MenuItem key={value} value={value}>{label}</MenuItem>)}
+                  {topRanges.map((value) => <MenuItem key={value} value={value}>{rangeLabel(value)}</MenuItem>)}
                 </TextField>
               )}
               {!fixedType && (
                 <TextField
                   fullWidth={false}
-                  label="Loại nội dung"
+                  label={t('filters.type')}
                   onChange={(event) => updateSearchParams({ type: event.target.value, questionStatus: undefined, page: undefined })}
                   select
                   size="small"
@@ -149,15 +151,15 @@ export const HomePage = ({
                   sx={{ minWidth: 160 }}
                   value={selectedType ?? ''}
                 >
-                  <MenuItem value="">Tất cả</MenuItem>
-                  <MenuItem value="Article">Bài viết</MenuItem>
-                  <MenuItem value="Question">Câu hỏi</MenuItem>
+                  <MenuItem value="">{t('filters.all')}</MenuItem>
+                  <MenuItem value="Article">{t('filters.article')}</MenuItem>
+                  <MenuItem value="Question">{t('filters.question')}</MenuItem>
                 </TextField>
               )}
               {selectedType !== 'Article' && (
                 <TextField
                   fullWidth={false}
-                  label="Trạng thái hỏi đáp"
+                  label={t('filters.questionStatus')}
                   onChange={(event) => updateSearchParams({ questionStatus: event.target.value, page: undefined })}
                   select
                   size="small"
@@ -165,20 +167,20 @@ export const HomePage = ({
                   sx={{ minWidth: 230, maxWidth: '100%' }}
                   value={questionStatus ?? ''}
                 >
-                  <MenuItem value="">Tất cả</MenuItem>
-                  <MenuItem value="unanswered">Chưa có trả lời</MenuItem>
-                  <MenuItem value="unsolved">Có trả lời, chưa giải quyết</MenuItem>
-                  <MenuItem value="solved">Đã giải quyết</MenuItem>
+                  <MenuItem value="">{t('filters.all')}</MenuItem>
+                  <MenuItem value="unanswered">{t('filters.unanswered')}</MenuItem>
+                  <MenuItem value="unsolved">{t('filters.unsolved')}</MenuItem>
+                  <MenuItem value="solved">{t('filters.solved')}</MenuItem>
                 </TextField>
               )}
             </Stack>
             {(categoryId || tagId || keyword || questionStatus) && (
-              <Stack aria-label="Bộ lọc đang áp dụng" direction="row" sx={{ alignItems: 'center', flexWrap: 'wrap', gap: 1, mb: 1.5 }}>
-                {keyword && <Typography component="span" variant="body2">Từ khóa: “{keyword}”</Typography>}
+              <Stack aria-label={t('filters.active')} direction="row" sx={{ alignItems: 'center', flexWrap: 'wrap', gap: 1, mb: 1.5 }}>
+                {keyword && <Typography component="span" variant="body2">{t('filters.keyword', { keyword })}</Typography>}
                 {categoryId && (
                   <Chip
                     clickable
-                    label={`Bỏ chuyên mục: ${categories.find((item) => item.id === categoryId)?.name ?? categoryId}`}
+                    label={t('filters.removeCategory', { name: categories.find((item) => item.id === categoryId)?.name ?? categoryId })}
                     onClick={() => updateSearchParams({ categoryId: undefined, page: undefined })}
                     onDelete={() => updateSearchParams({ categoryId: undefined, page: undefined })}
                     size="small"
@@ -188,7 +190,7 @@ export const HomePage = ({
                 {tagId && (
                   <Chip
                     clickable
-                    label={`Bỏ thẻ: ${tags.find((item) => item.id === tagId)?.name ?? tagId}`}
+                    label={t('filters.removeTag', { name: tags.find((item) => item.id === tagId)?.name ?? tagId })}
                     onClick={() => updateSearchParams({ tagId: undefined, page: undefined })}
                     onDelete={() => updateSearchParams({ tagId: undefined, page: undefined })}
                     size="small"
@@ -198,7 +200,7 @@ export const HomePage = ({
                 {questionStatus && (
                   <Chip
                     clickable
-                    label="Bỏ trạng thái hỏi đáp"
+                    label={t('filters.removeQuestionStatus')}
                     onClick={() => updateSearchParams({ questionStatus: undefined, page: undefined })}
                     onDelete={() => updateSearchParams({ questionStatus: undefined, page: undefined })}
                     size="small"
@@ -209,7 +211,7 @@ export const HomePage = ({
                   onClick={() => updateSearchParams({ keyword: undefined, categoryId: undefined, tagId: undefined, questionStatus: undefined, page: undefined })}
                   size="small"
                   sx={{ textDecoration: 'underline' }}
-                >Xóa bộ lọc</Button>
+                >{t('filters.clear')}</Button>
               </Stack>
             )}
           <TopicFeed
@@ -229,7 +231,7 @@ export const HomePage = ({
           />
           </Box>
 
-          <aside className="browse-questions" aria-label="Nổi bật trong cộng đồng">
+          <aside className="browse-questions" aria-label={t('filters.highlights')}>
             <RankingPreviewPanel />
             <AuthorSuggestionsPanel />
             <QuestionHighlightsPanel

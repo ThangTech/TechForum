@@ -4,6 +4,7 @@ import TextField from '@mui/material/TextField'
 import { useState, type FormEvent } from 'react'
 import type { TopicType } from '../types/topics'
 import { Panel } from '../../../shared/components/Panel'
+import { useTranslation } from 'react-i18next'
 
 interface OwnTopicFiltersProps {
   initialKeyword: string
@@ -16,6 +17,7 @@ export const OwnTopicFilters = ({
   initialType,
   onApply,
 }: OwnTopicFiltersProps) => {
+  const { t } = useTranslation('topics')
   const [keyword, setKeyword] = useState(initialKeyword)
   const [type, setType] = useState<TopicType | ''>(initialType ?? '')
 
@@ -33,22 +35,22 @@ export const OwnTopicFilters = ({
       <TextField
         id="my-topic-keyword"
         onChange={(event) => setKeyword(event.target.value)}
-        placeholder="Tìm theo tiêu đề hoặc tóm tắt"
-        slotProps={{ htmlInput: { 'aria-label': 'Tìm nội dung của tôi' } }}
+        placeholder={t('own.searchPlaceholder')}
+        slotProps={{ htmlInput: { 'aria-label': t('own.searchLabel') } }}
         value={keyword}
       />
       <TextField
         id="my-topic-type"
         onChange={(event) => setType(event.target.value as TopicType | '')}
         select
-        slotProps={{ select: { displayEmpty: true }, htmlInput: { 'aria-label': 'Loại nội dung' } }}
+        slotProps={{ select: { displayEmpty: true }, htmlInput: { 'aria-label': t('own.typeLabel') } }}
         value={type}
       >
-        <MenuItem value="">Tất cả loại</MenuItem>
-        <MenuItem value="article">Bài viết</MenuItem>
-        <MenuItem value="question">Câu hỏi</MenuItem>
+        <MenuItem value="">{t('own.allTypes')}</MenuItem>
+        <MenuItem value="article">{t('types.article')}</MenuItem>
+        <MenuItem value="question">{t('types.question')}</MenuItem>
       </TextField>
-      <Button type="submit" variant="contained">Lọc nội dung</Button>
+      <Button type="submit" variant="contained">{t('own.filter')}</Button>
     </Panel>
   )
 }

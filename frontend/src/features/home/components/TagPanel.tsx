@@ -5,6 +5,7 @@ import MuiLink from '@mui/material/Link'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import type { Tag } from '../../catalog/types/tags'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { appRoutes } from '../../../app/appRoutes'
 
@@ -20,14 +21,15 @@ interface TagPanelProps {
 const messageSx = { p: 2.5, color: 'text.secondary', fontSize: '0.875rem', lineHeight: '1.5rem' } as const
 
 export const TagPanel = ({ tags, isLoading, error, onRetry, selectedId, onSelect }: TagPanelProps) => {
+  const { t } = useTranslation(['home', 'common'])
   return (
     <Box aria-labelledby="tag-title" className="surface-card" component="section">
       <Box sx={{ px: 2, py: 1.75, borderBottom: 1, borderColor: 'divider' }}>
         <Typography component="h2" id="tag-title" sx={{ color: 'var(--color-heading)', fontSize: '0.95rem', fontWeight: 700 }}>
-          Thẻ công nghệ
+          {t('tags.title')}
         </Typography>
         <Typography sx={{ mt: 0.5, color: 'text.secondary', fontSize: '0.75rem', lineHeight: '1.25rem' }}>
-          Các thẻ đang được sử dụng trên TechForum.
+          {t('tags.description')}
         </Typography>
         <MuiLink
           component={Link}
@@ -35,19 +37,19 @@ export const TagPanel = ({ tags, isLoading, error, onRetry, selectedId, onSelect
           to={appRoutes.communities}
           underline="hover"
         >
-          Xem tất cả cộng đồng →
+          {t('tags.allCommunities')}
         </MuiLink>
       </Box>
 
-      {isLoading && <Box role="status" sx={messageSx}>Đang tải thẻ…</Box>}
+      {isLoading && <Box role="status" sx={messageSx}>{t('tags.loading')}</Box>}
       {!isLoading && error && (
         <Stack role="alert" spacing={1.5} sx={{ ...messageSx, alignItems: 'flex-start' }}>
           <Typography sx={{ m: 0, fontSize: 'inherit' }}>{error}</Typography>
-          <Button variant="outlined" onClick={onRetry}>Thử lại</Button>
+          <Button variant="outlined" onClick={onRetry}>{t('common:retry')}</Button>
         </Stack>
       )}
       {!isLoading && !error && tags.length === 0 && (
-        <Box sx={messageSx}>Chưa có thẻ đang hoạt động.</Box>
+        <Box sx={messageSx}>{t('tags.empty')}</Box>
       )}
       {!isLoading && !error && tags.length > 0 && (
         <Stack component="ul" direction="row" sx={{ m: 0, p: 2, flexWrap: 'wrap', gap: 1, listStyle: 'none' }}>

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { appRoutes } from '../../../app/appRoutes'
 import { getActionError } from '../../../shared/hooks/useActionFeedback'
 import { useAuth } from '../../auth/hooks/authState'
+import i18n from '../../../shared/i18n/i18n'
 
 // The account page: the signed-in member, the saves of the forms (avatar, profile, password) and the logout.
 export const useAccountPage = () => {
@@ -19,7 +20,7 @@ export const useAccountPage = () => {
       await logout()
       navigate('/', { replace: true })
     } catch (requestError) {
-      setLogoutError(getActionError(requestError, 'Không thể đăng xuất lúc này.'))
+      setLogoutError(getActionError(requestError, i18n.t('members:menu.logoutError')))
     } finally {
       setIsLoggingOut(false)
     }
@@ -32,9 +33,9 @@ export const useAccountPage = () => {
     setIsEverywhereBusy(true)
     try {
       await logoutEverywhere()
-      navigate(appRoutes.login, { replace: true, state: { notice: 'Đã đăng xuất khỏi mọi thiết bị. Vui lòng đăng nhập lại.' } })
+      navigate(appRoutes.login, { replace: true, state: { notice: i18n.t('members:account.loggedOutEverywhere') } })
     } catch (requestError) {
-      setLogoutError(getActionError(requestError, 'Không thể đăng xuất khỏi mọi thiết bị lúc này.'))
+      setLogoutError(getActionError(requestError, i18n.t('members:account.everywhereError')))
     } finally {
       setIsEverywhereBusy(false)
     }
@@ -64,13 +65,13 @@ export const useAccountPage = () => {
       replace: true,
       state: {
         notice: hasPassword
-          ? 'Đã đổi mật khẩu. Vui lòng đăng nhập lại bằng mật khẩu mới.'
-          : 'Đã đặt mật khẩu. Giờ bạn đăng nhập được bằng email và mật khẩu hoặc bằng Google.',
+          ? i18n.t('members:password.changedNotice')
+          : i18n.t('members:password.setNotice'),
       },
     })
   }
 
-  const signInMethods = [hasPassword ? 'Email và mật khẩu' : null, user?.isGoogleLinked ? 'Google' : null]
+  const signInMethods = [hasPassword ? i18n.t('members:account.emailPassword') : null, user?.isGoogleLinked ? 'Google' : null]
     .filter((method) => method !== null)
     .join(', ')
 
