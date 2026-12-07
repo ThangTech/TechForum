@@ -2,6 +2,9 @@ export const appLanguages = ['vi', 'en'] as const
 
 export type AppLanguage = (typeof appLanguages)[number]
 
+// Tên ngôn ngữ viết bằng chính ngôn ngữ đó, nên không dịch.
+export const languageNames: Record<AppLanguage, string> = { vi: 'Tiếng Việt', en: 'English' }
+
 // Locale cho Intl (ngày giờ, số) của từng ngôn ngữ.
 const intlLocales: Record<AppLanguage, string> = { vi: 'vi-VN', en: 'en-US' }
 

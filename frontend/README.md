@@ -332,8 +332,9 @@ Trạng thái giao diện dùng chung nằm trong store Zustand:
 
 ## Tiếng Việt và tiếng Anh (i18next)
 
-Mọi trang, trừ khu quản trị, có hai ngôn ngữ. Nút đổi ngôn ngữ nằm trên header; lựa chọn lưu trong `localStorage`
-(`techforum-language`), mặc định tiếng Việt.
+Mọi trang, trừ khu quản trị, có hai ngôn ngữ. Menu chọn ngôn ngữ trên header (`shared/layout/LanguageMenu.tsx`) có cờ
+Việt Nam và cờ Anh vẽ bằng SVG (`LanguageFlag.tsx`, vì Windows không hiện emoji cờ); điện thoại hẹp chỉ hiện cờ. Lựa chọn
+lưu trong `localStorage` (`techforum-language`), mặc định tiếng Việt.
 
 - Thư viện **i18next** + **react-i18next**. Chữ hiển thị nằm trong từ điển `src/shared/i18n/locales/vi/<module>.ts` và
   `locales/en/<module>.ts` (mỗi module một namespace: `home`, `topics`, `auth`...). Bản tiếng Anh khai báo kiểu `typeof` bản

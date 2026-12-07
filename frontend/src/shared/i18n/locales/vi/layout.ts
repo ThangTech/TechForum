@@ -33,9 +33,8 @@ export const viLayout = {
     toLight: 'Chuyển sang giao diện sáng',
     toDark: 'Chuyển sang giao diện tối',
   },
-  // Nhãn của nút đổi ngôn ngữ được viết bằng chính ngôn ngữ sẽ chuyển sang.
   language: {
-    switchTo: 'Chuyển sang tiếng Việt',
+    current: 'Ngôn ngữ: {{name}}. Chọn ngôn ngữ khác',
   },
   backToTop: 'Lên đầu trang',
   footer: {

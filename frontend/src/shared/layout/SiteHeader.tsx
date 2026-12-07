@@ -6,7 +6,7 @@ import { appRoutes } from '../../app/appRoutes'
 import { NotificationLink } from '../../features/notifications/components/NotificationLink'
 import { createAuthUrl } from '../../features/auth/utils/returnUrl'
 import { HeaderSearch } from './HeaderSearch'
-import { LanguageToggle } from './LanguageToggle'
+import { LanguageMenu } from './LanguageMenu'
 import { ThemeModeToggle } from './ThemeModeToggle'
 
 const AccountMenu = lazy(() => import('../../features/members/components/AccountMenu').then((module) => ({
@@ -61,7 +61,7 @@ export const SiteHeader = () => {
               <NavLink className="header-register" to={createAuthUrl(appRoutes.register, returnUrl)}>{t('header.register')}</NavLink>
             </>
           )}
-          <LanguageToggle />
+          <LanguageMenu />
           <ThemeModeToggle />
         </div>
       </div>

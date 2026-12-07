@@ -35,7 +35,7 @@ export const enLayout: typeof viLayout = {
     toDark: 'Switch to dark mode',
   },
   language: {
-    switchTo: 'Switch to English',
+    current: 'Language: {{name}}. Choose another language',
   },
   backToTop: 'Back to top',
   footer: {
