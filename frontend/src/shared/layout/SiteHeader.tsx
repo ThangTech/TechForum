@@ -41,11 +41,13 @@ export const SiteHeader = () => {
 
         <HeaderSearch />
 
+        {/* Nút Viết là một ô riêng của header: máy tính đặt nó cạnh nhóm tài khoản, điện thoại đưa nó xuống
+            cùng hàng với menu Bài viết, Hỏi đáp... để hàng trên không bị tràn xuống dòng. */}
+        <span className="header-write">
+          <Suspense fallback={<span className="account-loading">…</span>}><WriteMenu /></Suspense>
+        </span>
+
         <div className="account-actions" data-tour="account">
-          {/* Khách chưa dùng được nút Viết: trên điện thoại ẩn nó để có chỗ cho nút Đăng ký. */}
-          <span className={user ? 'header-write' : 'header-write header-write--guest'}>
-            <Suspense fallback={<span className="account-loading">…</span>}><WriteMenu /></Suspense>
-          </span>
           {isLoading ? (
             <span className="account-loading" role="status">{t('header.checkingSession')}</span>
           ) : user ? (

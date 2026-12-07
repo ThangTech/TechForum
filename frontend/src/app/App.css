@@ -43,7 +43,7 @@
 .header-bar {
   min-height: 68px;
   display: grid;
-  grid-template-columns: auto auto minmax(160px, 1fr) auto;
+  grid-template-columns: auto auto minmax(160px, 1fr) auto auto;
   align-items: center;
   gap: 20px;
 }
@@ -132,6 +132,13 @@
   align-items: center;
   justify-content: flex-end;
   gap: 14px;
+}
+
+/* Nút Viết là ô riêng của lưới header; lề âm giữ khoảng cách tới nhóm tài khoản như các nút trong nhóm. */
+.header-write {
+  display: flex;
+  align-items: center;
+  margin-right: -6px;
 }
 
 .account-loading {
@@ -916,7 +923,7 @@
 
 @media (max-width: 980px) {
   .header-bar {
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: auto 1fr auto auto;
     gap: 16px;
     padding-block: 12px;
   }
@@ -935,7 +942,7 @@
   }
 
   .header-bar {
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 12px;
   }
 
@@ -946,18 +953,34 @@
     min-height: 40px;
   }
 
-  .account-actions {
-    grid-column: 2;
+  .header-bar .brand {
+    grid-column: 1;
     grid-row: 1;
+  }
+
+  /* Logo và nhóm tài khoản cùng nằm trên cả hàng đầu, nên cột 2 chỉ rộng bằng nút Viết ở hàng menu.
+     Nhóm tài khoản chừa chỗ cho logo; nếu vẫn chật thì xuống dòng chứ không đè lên logo. */
+  .account-actions {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    justify-self: end;
     gap: 8px;
-    min-width: 0;
+    max-width: calc(100% - 96px);
     flex-wrap: wrap;
   }
 
+  /* Điện thoại: hàng trên chỉ còn logo và nhóm tài khoản, nút Viết xuống cuối hàng menu. */
   .primary-nav {
-    grid-column: 1 / -1;
+    grid-column: 1;
     grid-row: 2;
+    gap: 16px;
     padding-block: 4px;
+  }
+
+  .header-write {
+    grid-column: 2;
+    grid-row: 2;
+    margin-right: 0;
   }
 
   .content-grid {
@@ -1000,8 +1023,22 @@
     gap: 4px;
   }
 
-  .header-write--guest {
-    display: none;
+  /* Hàng menu chật: thu khoảng cách giữa các mục và cho nút Viết gọn lại để đủ chỗ cho bốn mục chính. */
+  .primary-nav {
+    gap: 12px;
+  }
+
+  .primary-nav a {
+    font-size: 0.85rem;
+  }
+
+  .header-write .MuiButton-root {
+    min-width: 0;
+    padding: 5px 10px;
+  }
+
+  .header-write .MuiButton-startIcon {
+    margin-right: 4px;
   }
 
   .header-register {
