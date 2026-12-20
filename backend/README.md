@@ -699,6 +699,19 @@ bài, nếu không là "Viết về #A, #B" (hai thẻ hợp nhất). Không g�
 bị khóa. Thiếu chỗ (thành viên mới, khách) thì lấy thêm từ bảng xếp hạng tác giả tháng này ("Nổi bật trong tháng")
 rồi mọi thời đại ("Tác giả nổi bật"). Output cache công khai chỉ áp dụng cho khách; thành viên luôn nhận kết quả riêng.
 
+## Gợi ý câu hỏi tương tự
+
+`GET /api/similar-questions?title=...` (cần đăng nhập): tối đa 5 câu hỏi công khai có tiêu đề giống, gồm
+`{ id, title, answerCount, isSolved }`. Trang đặt câu hỏi gọi khi người viết ngừng gõ.
+
+1. `QuestionTitleWords` tách tiêu đề thành các từ đã bỏ dấu và bỏ những từ câu nào cũng có ("là gì", "như thế nào"...).
+   Tên công nghệ như `c#`, `asp.net` giữ nguyên một từ.
+2. Database lấy 50 câu hỏi chứa nhiều từ đó nhất (cột `SearchText`).
+3. `SimilarQuestionService` chỉ giữ câu có tiêu đề trùng ít nhất 2 từ và ít nhất một nửa số từ đang gõ, rồi xếp theo số từ
+   trùng, câu đã có lời giải, số câu trả lời.
+
+Đây là so từ, không phải AI: "lỗi CORS" và "bị chặn khác domain" cùng nghĩa nhưng không trùng từ nên không được gợi ý.
+
 ## Trung tâm sáng tác
 
 Cần đăng nhập; mỗi thành viên chỉ xem số liệu nội dung của chính mình (không có output cache).

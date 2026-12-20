@@ -155,6 +155,8 @@ Các route chính:
 - `/register`: đăng ký thành viên và tự tạo phiên.
 - `/account`: route riêng tư, cập nhật avatar tùy chọn, tên hiển thị/giới thiệu
   công khai, đổi mật khẩu và đăng xuất. Avatar lỗi/không có ảnh dùng chữ cái đầu.
+- `/write?type=question`: đặt câu hỏi. Gõ tiêu đề từ 10 ký tự thì hiện các câu hỏi tương tự (`SimilarQuestions`), mở ở tab
+  mới để không mất phần đang viết. Bài viết và lúc sửa câu hỏi thì không gợi ý.
 - `/notifications`: thông báo riêng của tài khoản, hiển thị số chưa đọc thật trên header (xem mục Thông báo realtime).
 - `/activity`: lịch sử nội dung và câu trả lời công khai của tài khoản hiện tại.
 - `/skills/:tagId`: thống kê nội dung và thành viên sử dụng một kỹ năng/thẻ.

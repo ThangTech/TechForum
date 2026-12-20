@@ -319,6 +319,11 @@ export const enTopics: typeof viTopics = {
     invalidId: 'The id of the content to edit is not valid.',
     saveError: 'Could not save the content.',
   },
+  similar: {
+    title: 'Someone may have asked this already',
+    hint: 'Have a look at these before you post. Links open in a new tab, so what you are writing stays here.',
+    newTab: '(opens in a new tab)',
+  },
   profanity: {
     title: 'title',
     summary: 'summary',
@@ -333,6 +338,7 @@ export const enTopics: typeof viTopics = {
     engagements: 'The interaction numbers from the API have an unexpected format.',
     highlights: 'The featured question data has an unexpected format.',
     related: 'The related content list from the API has an unexpected format.',
+    similar: 'The list of similar questions from the API has the wrong format.',
     topics: 'The topic data from the API has an unexpected format.',
     detail: 'The content details from the API have an unexpected format.',
     own: 'The personal content data from the API has an unexpected format.',

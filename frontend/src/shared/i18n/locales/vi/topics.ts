@@ -319,6 +319,11 @@ export const viTopics = {
     invalidId: 'Mã nội dung cần chỉnh sửa không hợp lệ.',
     saveError: 'Không thể lưu nội dung.',
   },
+  similar: {
+    title: 'Có thể đã có người hỏi câu này',
+    hint: 'Xem thử các câu tương tự trước khi đăng. Liên kết mở ở tab mới, phần bạn đang viết vẫn còn.',
+    newTab: '(mở tab mới)',
+  },
   profanity: {
     title: 'tiêu đề',
     summary: 'tóm tắt',
@@ -333,6 +338,7 @@ export const viTopics = {
     engagements: 'Số liệu tương tác từ API không đúng định dạng.',
     highlights: 'Dữ liệu câu hỏi nổi bật không đúng định dạng.',
     related: 'Danh sách nội dung liên quan từ API không đúng định dạng.',
+    similar: 'Danh sách câu hỏi tương tự từ API không đúng định dạng.',
     topics: 'Dữ liệu chủ đề từ API không đúng định dạng.',
     detail: 'Chi tiết nội dung từ API không đúng định dạng.',
     own: 'Dữ liệu nội dung cá nhân từ API không đúng định dạng.',

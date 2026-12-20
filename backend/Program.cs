@@ -190,6 +190,8 @@ builder.Services.AddScoped<ITopicSearchBackfillRepository, TopicSearchBackfillRe
 builder.Services.AddHostedService<TopicSearchBackfillService>();
 builder.Services.AddScoped<IRelatedTopicRepository, RelatedTopicRepository>();
 builder.Services.AddScoped<IRelatedTopicService, RelatedTopicService>();
+builder.Services.AddScoped<ISimilarQuestionRepository, SimilarQuestionRepository>();
+builder.Services.AddScoped<ISimilarQuestionService, SimilarQuestionService>();
 builder.Services.AddScoped<ITopicEngagementRepository, TopicEngagementRepository>();
 builder.Services.AddScoped<ITopicEngagementService, TopicEngagementService>();
 builder.Services.AddScoped<ISitemapRepository, SitemapRepository>();

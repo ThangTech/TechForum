@@ -11,6 +11,7 @@ import { AsyncStatePanel } from '../../../shared/feedback/AsyncStatePanel'
 import { ProfanityNotice } from '../../moderation/components/ProfanityNotice'
 import { TopicCreatedPanel } from '../components/TopicCreatedPanel'
 import { TopicEditorField } from '../components/TopicEditorField'
+import { SimilarQuestions } from '../components/SimilarQuestions'
 import { TopicMetadataFields, TopicTitleField } from '../components/TopicMetadataFields'
 import { WritingTips } from '../components/WritingTips'
 import { useTopicEditor, type TopicEditorOptions } from '../hooks/useTopicEditor'
@@ -126,6 +127,7 @@ const WriteTopicEditor = (options: TopicEditorOptions) => {
                   files that are still uploading. */}
               <div aria-labelledby="write-tab-edit" className="write-panel" hidden={preview.isOpen} id="write-edit-panel" role="tabpanel">
                 <TopicTitleField error={editor.errors.title?.[0]} onTitleChange={fields.setTitle} title={fields.title} />
+                {fields.type === 'question' && !editor.isEditing && <SimilarQuestions title={fields.title} />}
                 <TopicEditorField
                   error={editor.errors.bodyHtml?.[0] || editor.errors.mediaIds?.[0]}
                   initialMedia={fields.media}
