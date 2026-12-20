@@ -16,6 +16,12 @@ public interface IAdminAccountService
         string administratorId,
         SetAccountLockRequest request,
         CancellationToken cancellationToken);
+    // Cấm thành viên đăng bài trong một thời hạn, hoặc gỡ lệnh cấm.
+    Task<Result<AdminAccountDto>> SetMutedAsync(
+        string targetUserId,
+        string administratorId,
+        SetAccountMuteRequest request,
+        CancellationToken cancellationToken);
     Task<Result<AdminAccountDto>> SetRoleAsync(
         string targetUserId,
         string administratorId,

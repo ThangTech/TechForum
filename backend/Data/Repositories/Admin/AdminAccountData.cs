@@ -7,9 +7,10 @@ public sealed record AdminAccountData(
     bool IsAdministrator,
     int TopicCount,
     int AnswerCount,
-    int ViolationCount);
+    int ViolationCount,
+    Punishment? ActiveMute = null);
 
-public sealed record AdminAccountFilter(string? Keyword, bool? IsLocked, bool? IsAdministrator, bool UnverifiedOnly);
+public sealed record AdminAccountFilter(string? Keyword, bool? IsLocked, bool? IsAdministrator, bool UnverifiedOnly, bool MutedOnly);
 
 public sealed record AdminAccountPage(
     IReadOnlyList<AdminAccountData> Items,

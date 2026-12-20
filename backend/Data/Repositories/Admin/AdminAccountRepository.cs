@@ -30,6 +30,12 @@ public sealed class AdminAccountRepository : IAdminAccountRepository
         {
             query = query.Where(user => !user.EmailConfirmed);
         }
+        if (filter.MutedOnly)
+        {
+            query = query.Where(user => dbContext.Punishments.Any(item =>
+                item.UserId == user.Id && item.ActionType == PunishmentType.Mute &&
+                item.EndedAtUtc == null && (item.ExpiresAtUtc == null || item.ExpiresAtUtc > now)));
+        }
         if (isLocked.HasValue)
         {
             query = isLocked.Value
@@ -56,17 +62,17 @@ public sealed class AdminAccountRepository : IAdminAccountRepository
                 .OrderByDescending(user => user.CreatedAtUtc)
                 .ThenBy(user => user.Id)
                 .Skip((page - 1) * pageSize)
-                .Take(pageSize))
+                .Take(pageSize), now)
             .ToListAsync(cancellationToken);
         return new AdminAccountPage(items, totalItems);
     }
 
-    public Task<AdminAccountData?> GetDataAsync(string id, CancellationToken cancellationToken)
+    public Task<AdminAccountData?> GetDataAsync(string id, DateTimeOffset now, CancellationToken cancellationToken)
     {
-        return Project(dbContext.Users.AsNoTracking().Where(user => user.Id == id)).SingleOrDefaultAsync(cancellationToken);
+        return Project(dbContext.Users.AsNoTracking().Where(user => user.Id == id), now).SingleOrDefaultAsync(cancellationToken);
     }
 
-    private IQueryable<AdminAccountData> Project(IQueryable<ApplicationUser> users)
+    private IQueryable<AdminAccountData> Project(IQueryable<ApplicationUser> users, DateTimeOffset now)
     {
         return users.Select(user => new AdminAccountData(
             user,
@@ -81,7 +87,12 @@ public sealed class AdminAccountRepository : IAdminAccountRepository
                      (report.Answer != null && report.Answer.AuthorId == user.Id)))
                 .Select(report => report.TopicId ?? report.AnswerId)
                 .Distinct()
-                .Count()));
+                .Count(),
+            dbContext.Punishments
+                .Where(item => item.UserId == user.Id && item.ActionType == PunishmentType.Mute &&
+                    item.EndedAtUtc == null && (item.ExpiresAtUtc == null || item.ExpiresAtUtc > now))
+                .OrderByDescending(item => item.CreatedAtUtc)
+                .FirstOrDefault()));
     }
 
     public Task<int> CountAdministratorsAsync(CancellationToken cancellationToken)
@@ -149,9 +160,47 @@ public sealed class AdminAccountRepository : IAdminAccountRepository
                     setters => setters.SetProperty(token => token.RevokedAtUtc, auditLog.CreatedAtUtc),
                     cancellationToken);
         }
+        await RecordPunishmentAsync(PunishmentType.Ban, isLocked, lockoutEndUtc, auditLog, cancellationToken);
         dbContext.AdminAuditLogs.Add(auditLog);
         await dbContext.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         return result;
+    }
+
+    public async Task SetMutedAsync(bool isMuted, DateTimeOffset? expiresAtUtc, AdminAuditLog auditLog, Notification notification,
+        CancellationToken cancellationToken)
+    {
+        await RecordPunishmentAsync(PunishmentType.Mute, isMuted, expiresAtUtc, auditLog, cancellationToken);
+        dbContext.AdminAuditLogs.Add(auditLog);
+        dbContext.Notifications.Add(notification);
+        await dbContext.SaveChangesAsync(cancellationToken);
+    }
+
+    // Kết thúc hình phạt cùng loại còn hiệu lực, rồi thêm hình phạt mới nếu đang phạt.
+    private async Task RecordPunishmentAsync(PunishmentType type, bool isPunished, DateTimeOffset? expiresAtUtc,
+        AdminAuditLog auditLog, CancellationToken cancellationToken)
+    {
+        var now = auditLog.CreatedAtUtc;
+        var activePunishments = await dbContext.Punishments
+            .Where(item => item.UserId == auditLog.TargetId && item.ActionType == type && item.EndedAtUtc == null)
+            .Where(item => item.ExpiresAtUtc == null || item.ExpiresAtUtc > now)
+            .ToListAsync(cancellationToken);
+        foreach (var punishment in activePunishments)
+        {
+            punishment.EndedAtUtc = now;
+        }
+
+        if (isPunished)
+        {
+            dbContext.Punishments.Add(new Punishment
+            {
+                UserId = auditLog.TargetId,
+                ActionType = type,
+                Reason = auditLog.Reason,
+                AdministratorId = auditLog.AdministratorId,
+                CreatedAtUtc = now,
+                ExpiresAtUtc = expiresAtUtc
+            });
+        }
     }
 }

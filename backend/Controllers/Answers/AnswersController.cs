@@ -62,6 +62,7 @@ public sealed class AnswersController : ControllerBase
     [Authorize]
     [HttpPost]
     [RequireVerifiedEmail]
+    [RequireNotMuted]
     public async Task<ActionResult<AnswerDto>> Create(Guid topicId, [FromBody] CreateAnswerRequest request, CancellationToken cancellationToken)
     {
         var result = await answerService.CreateAsync(topicId, User.GetRequiredUserId(), request, cancellationToken);
@@ -79,6 +80,7 @@ public sealed class AnswersController : ControllerBase
     [Authorize]
     [HttpPut("{answerId:guid}")]
     [RequireVerifiedEmail]
+    [RequireNotMuted]
     public async Task<ActionResult<AnswerDto>> Update(Guid topicId, Guid answerId, [FromBody] CreateAnswerRequest request, CancellationToken cancellationToken)
     {
         var result = await answerService.UpdateAsync(topicId, answerId, User.GetRequiredUserId(), request, cancellationToken);

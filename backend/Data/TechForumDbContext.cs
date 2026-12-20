@@ -40,6 +40,7 @@ public sealed class TechForumDbContext : IdentityDbContext<ApplicationUser>, IDa
     public DbSet<AdminAuditLog> AdminAuditLogs => Set<AdminAuditLog>();
     public DbSet<TopicView> TopicViews => Set<TopicView>();
     public DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<Punishment> Punishments => Set<Punishment>();
     public DbSet<UserFollow> UserFollows => Set<UserFollow>();
     public DbSet<UserSkill> UserSkills => Set<UserSkill>();
     public DbSet<BannedWord> BannedWords => Set<BannedWord>();
@@ -280,6 +281,17 @@ public sealed class TechForumDbContext : IdentityDbContext<ApplicationUser>, IDa
         notification.HasIndex(item => new { item.UserId, item.SourceKey }).IsUnique();
         notification.HasIndex(item => new { item.UserId, item.ReadAtUtc, item.CreatedAtUtc });
         notification.HasOne(item => item.User).WithMany().HasForeignKey(item => item.UserId).OnDelete(DeleteBehavior.Restrict);
+
+        var punishment = modelBuilder.Entity<Punishment>();
+        punishment.ToTable("Punishments");
+        punishment.HasKey(item => item.Id);
+        punishment.Property(item => item.UserId).HasMaxLength(450).IsRequired();
+        punishment.Property(item => item.ActionType).HasConversion<string>().HasMaxLength(20).IsRequired();
+        punishment.Property(item => item.Reason).HasMaxLength(1000).IsRequired();
+        punishment.Property(item => item.AdministratorId).HasMaxLength(450).IsRequired();
+        punishment.HasIndex(item => new { item.UserId, item.ActionType, item.CreatedAtUtc });
+        punishment.HasOne(item => item.User).WithMany().HasForeignKey(item => item.UserId).OnDelete(DeleteBehavior.Cascade);
+        punishment.HasOne(item => item.Administrator).WithMany().HasForeignKey(item => item.AdministratorId).OnDelete(DeleteBehavior.Restrict);
 
         var userFollow = modelBuilder.Entity<UserFollow>();
         userFollow.ToTable("UserFollows", table => table.HasCheckConstraint(

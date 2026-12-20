@@ -122,6 +122,58 @@ public sealed class AdminAccountServiceTests
         Assert.Equal("reason", result.Field);
     }
 
+    [Fact]
+    public async Task Mute_SavesExpiryWithAuditAndTellsTheMember()
+    {
+        var repository = new FakeRepository();
+        var expiry = Now.AddDays(7);
+
+        var result = await Service(repository).SetMutedAsync("member", "admin", new(true, " Spam ", expiry), default);
+
+        Assert.Equal(new MuteDto("Spam", expiry), result.Value?.Mute);
+        Assert.Equal("account-muted", repository.Audit?.Action);
+        Assert.Equal("member", repository.Notification?.UserId);
+        Assert.Contains("Spam", repository.Notification?.Message);
+    }
+
+    [Fact]
+    public async Task Mute_RequiresReasonAndFutureExpiry()
+    {
+        var repository = new FakeRepository();
+
+        var noReason = await Service(repository).SetMutedAsync("member", "admin", new(true, " "), default);
+        var pastExpiry = await Service(repository).SetMutedAsync("member", "admin", new(true, "Spam", Now), default);
+
+        Assert.Equal("reason", noReason.Field);
+        Assert.Equal("expiresAtUtc", pastExpiry.Field);
+        Assert.Equal(0, repository.SaveCount);
+    }
+
+    [Fact]
+    public async Task Mute_CannotTargetAnAdministrator()
+    {
+        var repository = new FakeRepository { IsAdministrator = true };
+
+        var result = await Service(repository).SetMutedAsync("member", "admin", new(true, "Spam"), default);
+
+        Assert.Equal(ErrorType.Conflict, result.Error);
+        Assert.Equal(0, repository.SaveCount);
+    }
+
+    [Fact]
+    public async Task Unmute_OnlySavesWhenTheMemberIsMuted()
+    {
+        var repository = new FakeRepository();
+        await Service(repository).SetMutedAsync("member", "admin", new(false), default);
+        Assert.Equal(0, repository.SaveCount);
+
+        await Service(repository).SetMutedAsync("member", "admin", new(true, "Spam"), default);
+        var result = await Service(repository).SetMutedAsync("member", "admin", new(false), default);
+
+        Assert.Null(result.Value?.Mute);
+        Assert.Equal("account-unmuted", repository.Audit?.Action);
+    }
+
     private static AdminAccountService Service(FakeRepository repository) => new(repository, new Clock());
     private sealed class Clock : TimeProvider { public override DateTimeOffset GetUtcNow() => Now; }
     private sealed class FakeRepository : IAdminAccountRepository
@@ -132,13 +184,31 @@ public sealed class AdminAccountServiceTests
         public int SaveCount { get; private set; }
         public AdminAuditLog? Audit { get; private set; }
         public Notification? Notification { get; private set; }
+        private Punishment? activeMute;
         public Task<ApplicationUser?> GetByIdAsync(string id) => Task.FromResult<ApplicationUser?>(User);
         public Task<bool> IsAdministratorAsync(ApplicationUser user) => Task.FromResult(IsAdministrator);
         public Task<AdminAccountPage> GetPageAsync(AdminAccountFilter filter,
             DateTimeOffset now, int page, int pageSize, CancellationToken cancellationToken) =>
             Task.FromResult(new AdminAccountPage([new(User, IsAdministrator, 0, 0, 0)], 1));
-        public Task<AdminAccountData?> GetDataAsync(string id, CancellationToken cancellationToken) =>
-            Task.FromResult<AdminAccountData?>(new(User, IsAdministrator, 0, 0, 0));
+        public Task<AdminAccountData?> GetDataAsync(string id, DateTimeOffset now, CancellationToken cancellationToken) =>
+            Task.FromResult<AdminAccountData?>(new(User, IsAdministrator, 0, 0, 0, activeMute));
+        public Task SetMutedAsync(bool isMuted, DateTimeOffset? expiresAtUtc, AdminAuditLog auditLog, Notification notification,
+            CancellationToken cancellationToken)
+        {
+            SaveCount++;
+            Audit = auditLog;
+            Notification = notification;
+            activeMute = isMuted
+                ? new Punishment
+                {
+                    UserId = auditLog.TargetId,
+                    AdministratorId = auditLog.AdministratorId,
+                    Reason = auditLog.Reason,
+                    ExpiresAtUtc = expiresAtUtc
+                }
+                : null;
+            return Task.CompletedTask;
+        }
         public Task<int> CountAdministratorsAsync(CancellationToken cancellationToken) => Task.FromResult(AdministratorCount);
         public Task<IdentityResult> SetAdministratorAsync(ApplicationUser user, bool isAdministrator, AdminAuditLog auditLog,
             Notification notification, CancellationToken cancellationToken)

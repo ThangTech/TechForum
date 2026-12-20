@@ -22,6 +22,7 @@ public sealed class MediaController : ControllerBase
 
     [HttpPost("images")]
     [RequireVerifiedEmail]
+    [RequireNotMuted]
     public async Task<ActionResult<MediaUploadDto>> UploadImage(
         IFormFile file,
         CancellationToken cancellationToken,
@@ -34,6 +35,7 @@ public sealed class MediaController : ControllerBase
     [HttpPost("videos")]
     [VideoUploadSizeLimit]
     [RequireVerifiedEmail]
+    [RequireNotMuted]
     public async Task<ActionResult<MediaUploadDto>> UploadVideo(IFormFile file, CancellationToken cancellationToken)
     {
         var result = await mediaStorageService.StoreVideoAsync(User.GetRequiredUserId(), file, cancellationToken);

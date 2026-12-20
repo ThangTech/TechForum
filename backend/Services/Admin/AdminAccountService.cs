@@ -45,7 +45,8 @@ public sealed class AdminAccountService : IAdminAccountService
         bool? isLocked = ParseFilter(status, "locked", "unlocked");
         bool? isAdministrator = ParseFilter(role, "administrator", "member");
         var unverifiedOnly = string.Equals(status?.Trim(), "unverified", StringComparison.OrdinalIgnoreCase);
-        var filter = new AdminAccountFilter(keyword, isLocked, isAdministrator, unverifiedOnly);
+        var mutedOnly = string.Equals(status?.Trim(), "muted", StringComparison.OrdinalIgnoreCase);
+        var filter = new AdminAccountFilter(keyword, isLocked, isAdministrator, unverifiedOnly, mutedOnly);
         var result = await accountRepository.GetPageAsync(filter, timeProvider.GetUtcNow(), page, pageSize, cancellationToken);
         return new PagedResultDto<AdminAccountDto>(
             result.Items.Select(Map).ToList(),
@@ -105,6 +106,65 @@ public sealed class AdminAccountService : IAdminAccountService
             return Result<AdminAccountDto>.Fail(ErrorType.ServerError, "Không thể cập nhật tài khoản", "Không thể cập nhật trạng thái khóa tài khoản.");
         }
         return await LoadAsync(user.Id, cancellationToken);
+    }
+
+    public async Task<Result<AdminAccountDto>> SetMutedAsync(
+        string targetUserId,
+        string administratorId,
+        SetAccountMuteRequest request,
+        CancellationToken cancellationToken)
+    {
+        var now = timeProvider.GetUtcNow();
+        var isMuted = request.IsMuted;
+        var reason = request.Reason?.Trim();
+        if (isMuted && (string.IsNullOrWhiteSpace(reason) || reason.Length > 1000))
+        {
+            return Result<AdminAccountDto>.Fail(ErrorType.Validation, null, "Lý do cấm đăng bài phải có từ 1 đến 1.000 ký tự.", "reason");
+        }
+        if (isMuted && request.ExpiresAtUtc.HasValue && request.ExpiresAtUtc.Value <= now)
+        {
+            return Result<AdminAccountDto>.Fail(ErrorType.Validation, null, "Thời hạn cấm đăng bài phải ở tương lai.", "expiresAtUtc");
+        }
+
+        var current = await accountRepository.GetDataAsync(targetUserId, now, cancellationToken);
+        if (current is null)
+        {
+            return Result<AdminAccountDto>.Fail(ErrorType.NotFound, "Không tìm thấy tài khoản", "Không tìm thấy tài khoản.");
+        }
+        if (isMuted && current.IsAdministrator)
+        {
+            return Result<AdminAccountDto>.Fail(ErrorType.Conflict, "Không thể cấm đăng bài", "Không thể cấm quản trị viên đăng bài.");
+        }
+        if (!isMuted && current.ActiveMute is null)
+        {
+            return Result<AdminAccountDto>.Success(Map(current));
+        }
+
+        var auditLog = new AdminAuditLog
+        {
+            AdministratorId = administratorId,
+            Action = isMuted ? "account-muted" : "account-unmuted",
+            TargetType = "Account",
+            TargetId = targetUserId,
+            PreviousValue = $"muted={current.ActiveMute is not null};until={current.ActiveMute?.ExpiresAtUtc:O}",
+            NewValue = $"muted={isMuted};until={(isMuted ? request.ExpiresAtUtc : null):O}",
+            Reason = isMuted ? reason! : "Cho thành viên đăng bài lại.",
+            CreatedAtUtc = now
+        };
+        var notification = new Notification
+        {
+            UserId = targetUserId,
+            Type = isMuted ? "account-muted" : "account-unmuted",
+            Title = isMuted ? "Bạn bị cấm đăng bài" : "Bạn đã được đăng bài trở lại",
+            Message = isMuted
+                ? $"Bạn chưa thể đăng bài, trả lời và tải tệp, nhưng vẫn đọc, bình chọn và theo dõi được. Thời hạn được ghi ở đầu trang. Lý do: {reason}"
+                : "Quản trị viên đã gỡ lệnh cấm đăng bài cho bạn.",
+            Link = "/notifications",
+            SourceKey = $"account-mute:{now.ToUnixTimeMilliseconds()}",
+            CreatedAtUtc = now
+        };
+        await accountRepository.SetMutedAsync(isMuted, request.ExpiresAtUtc, auditLog, notification, cancellationToken);
+        return await LoadAsync(targetUserId, cancellationToken);
     }
 
     // Cấp hoặc thu quyền quản trị. Không tự đổi quyền của mình, và luôn còn ít nhất một quản trị viên.
@@ -179,7 +239,7 @@ public sealed class AdminAccountService : IAdminAccountService
 
     private async Task<Result<AdminAccountDto>> LoadAsync(string userId, CancellationToken cancellationToken)
     {
-        var data = await accountRepository.GetDataAsync(userId, cancellationToken);
+        var data = await accountRepository.GetDataAsync(userId, timeProvider.GetUtcNow(), cancellationToken);
         return data is null
             ? Result<AdminAccountDto>.Fail(ErrorType.NotFound, "Không tìm thấy tài khoản", "Không tìm thấy tài khoản.")
             : Result<AdminAccountDto>.Success(Map(data));
@@ -198,6 +258,7 @@ public sealed class AdminAccountService : IAdminAccountService
             user.LockoutEnd.HasValue && user.LockoutEnd.Value > timeProvider.GetUtcNow() ? user.LockReason : null,
             !user.LockoutEnd.HasValue || user.LockoutEnd <= timeProvider.GetUtcNow() || user.LockoutEnd == DateTimeOffset.MaxValue
                 ? null : user.LockoutEnd,
+            data.ActiveMute is null ? null : new MuteDto(data.ActiveMute.Reason, data.ActiveMute.ExpiresAtUtc),
             user.EmailConfirmed,
             data.TopicCount,
             data.AnswerCount,

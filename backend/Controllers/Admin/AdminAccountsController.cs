@@ -13,10 +13,12 @@ namespace TechForum.Api.Controllers;
 public sealed class AdminAccountsController : ControllerBase
 {
     private readonly IAdminAccountService accountService;
+    private readonly IPunishmentService punishmentService;
 
-    public AdminAccountsController(IAdminAccountService accountService)
+    public AdminAccountsController(IAdminAccountService accountService, IPunishmentService punishmentService)
     {
         this.accountService = accountService;
+        this.punishmentService = punishmentService;
     }
 
     [HttpGet]
@@ -30,6 +32,19 @@ public sealed class AdminAccountsController : ControllerBase
     {
         var result = await accountService.SetLockedAsync(userId, User.GetRequiredUserId(), request, cancellationToken);
         return this.ToActionResult(result);
+    }
+
+    [HttpPut("{userId}/mute")]
+    public async Task<ActionResult<AdminAccountDto>> SetMuted(string userId, [FromBody] SetAccountMuteRequest request, CancellationToken cancellationToken)
+    {
+        var result = await accountService.SetMutedAsync(userId, User.GetRequiredUserId(), request, cancellationToken);
+        return this.ToActionResult(result);
+    }
+
+    [HttpGet("{userId}/punishments")]
+    public async Task<ActionResult<IReadOnlyList<PunishmentDto>>> GetPunishments(string userId, CancellationToken cancellationToken)
+    {
+        return Ok(await punishmentService.GetHistoryAsync(userId, cancellationToken));
     }
 
     [HttpPut("{userId}/role")]
