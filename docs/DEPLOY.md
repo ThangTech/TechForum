@@ -13,6 +13,9 @@ Trình duyệt ──► Vercel (trang React, thư mục frontend)
 Trình duyệt chỉ thấy địa chỉ của Vercel. Vercel chuyển `/api` và `/media` sang Render, nên không cần CORS và cookie làm
 mới phiên vẫn là cookie của cùng trang, giống khi chạy bằng Docker với nginx.
 
+Riêng thông báo realtime (WebSocket `/hubs`) đi thẳng từ trình duyệt tới Render, vì Vercel không chuyển tiếp WebSocket.
+WebSocket không bị CORS chặn; hub vẫn đòi access token.
+
 Thứ tự làm: Azure SQL → Render → Vercel. Mỗi phần cần địa chỉ của phần trước.
 
 ## 1. Azure SQL Database (gói miễn phí)
