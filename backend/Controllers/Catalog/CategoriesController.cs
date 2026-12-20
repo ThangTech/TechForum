@@ -23,22 +23,4 @@ public sealed class CategoriesController : ControllerBase
         var categories = await categoryService.GetAllAsync(cancellationToken);
         return Ok(categories);
     }
-
-    [HttpGet("{id:guid}")]
-    [OutputCache(PolicyName = PublicCache.PolicyName)]
-    public async Task<ActionResult<CategoryDto>> GetById(Guid id, CancellationToken cancellationToken)
-    {
-        var category = await categoryService.GetByIdAsync(id, cancellationToken);
-        if (category is null)
-        {
-            return NotFound(new ProblemDetails
-            {
-                Status = StatusCodes.Status404NotFound,
-                Title = "Không tìm thấy chuyên mục",
-                Detail = $"Không có chuyên mục với mã {id}."
-            });
-        }
-
-        return Ok(category);
-    }
 }

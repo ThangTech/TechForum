@@ -21,12 +21,6 @@ public sealed class TagService : ITagService
         return tags.Select(MapToDto).ToList();
     }
 
-    public async Task<TagDto?> GetActiveByIdAsync(Guid id, CancellationToken cancellationToken)
-    {
-        var tag = await tagRepository.GetActiveByIdAsync(id, cancellationToken);
-        return tag is null ? null : MapToDto(tag);
-    }
-
     private static TagDto MapToDto(Tag tag)
     {
         return new(

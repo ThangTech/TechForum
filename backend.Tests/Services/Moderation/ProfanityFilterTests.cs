@@ -39,22 +39,6 @@ public sealed class ProfanityFilterTests
     }
 
     [Fact]
-    public async Task Invalidate_MakesTheNextTextReadTheNewList()
-    {
-        var filter = CreateFilter();
-        await filter.FilterAsync("x", false, default);
-        loader.Words = ["foobar", "bazqux"];
-
-        // Vẫn là danh sách cũ khi cache còn hạn.
-        Assert.Equal("bazqux", await filter.FilterAsync("bazqux", false, default));
-
-        filter.Invalidate();
-
-        Assert.Equal("***", await filter.FilterAsync("bazqux", false, default));
-        Assert.Equal(2, loader.LoadCount);
-    }
-
-    [Fact]
     public async Task WarmUpAsync_AfterAChange_ReplacesTheCachedList()
     {
         var filter = CreateFilter();

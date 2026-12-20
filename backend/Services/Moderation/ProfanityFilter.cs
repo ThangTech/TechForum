@@ -36,8 +36,6 @@ public sealed class ProfanityFilter : IProfanityFilter
         await GetSetAsync(cancellationToken);
     }
 
-    public void Invalidate() => cache.Remove(CacheKey);
-
     private async Task<ProfanityFilterSet> GetSetAsync(CancellationToken cancellationToken)
     {
         if (cache.TryGetValue(CacheKey, out ProfanityFilterSet? cached) && cached is not null) return cached;

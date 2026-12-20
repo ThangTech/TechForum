@@ -19,16 +19,6 @@ public sealed class MediaAssetRepository : IMediaAssetRepository
         await dbContext.SaveChangesAsync(cancellationToken);
     }
 
-    public Task<MediaAsset?> GetOwnedAsync(
-        Guid id,
-        string uploaderId,
-        CancellationToken cancellationToken)
-    {
-        return dbContext.MediaAssets.SingleOrDefaultAsync(
-            item => item.Id == id && item.UploaderId == uploaderId,
-            cancellationToken);
-    }
-
     public async Task<IReadOnlyList<MediaAsset>> GetOwnedUnattachedByIdsAsync(
         IReadOnlyCollection<Guid> ids,
         string uploaderId,

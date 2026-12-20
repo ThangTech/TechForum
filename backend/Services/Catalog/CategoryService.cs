@@ -21,12 +21,6 @@ public sealed class CategoryService : ICategoryService
         return categories.Select(MapToDto).ToList();
     }
 
-    public async Task<CategoryDto?> GetByIdAsync(Guid id, CancellationToken cancellationToken)
-    {
-        var category = await categoryRepository.GetByIdAsync(id, cancellationToken);
-        return category is null ? null : MapToDto(category);
-    }
-
     private static CategoryDto MapToDto(Category category)
     {
         return new(

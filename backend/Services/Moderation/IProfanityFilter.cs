@@ -12,6 +12,4 @@ public interface IProfanityFilter
 
     // Gọi khi khởi động và sau khi quản trị viên đổi danh sách.
     Task WarmUpAsync(CancellationToken cancellationToken);
-
-    void Invalidate();
 }

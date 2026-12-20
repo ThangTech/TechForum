@@ -110,10 +110,6 @@ public sealed class BannedWordServiceTests
             WarmUps++;
             return Task.CompletedTask;
         }
-
-        public void Invalidate()
-        {
-        }
     }
 
     private sealed class FakeAudit : IAdminAuditService

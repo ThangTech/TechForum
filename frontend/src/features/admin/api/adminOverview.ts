@@ -1,6 +1,6 @@
 import { ApiError, apiRequest } from '../../../shared/api/client'
 import { hasPaging, isRecord } from '../../../shared/api/guards'
-import type { AdminAuditLog, AdminAuditPage, AdminDashboard, AdminStatistics, AuditFilters } from '../types/adminOverview'
+import type { AdminAuditLog, AdminAuditPage, AdminDashboard, AuditFilters } from '../types/adminOverview'
 
 const isAuditLog = (value: unknown): value is AdminAuditLog =>
   isRecord(value) &&
@@ -15,21 +15,6 @@ const isAuditLog = (value: unknown): value is AdminAuditLog =>
   (value.newValue === null || typeof value.newValue === 'string') &&
   typeof value.reason === 'string' &&
   typeof value.createdAtUtc === 'string'
-
-export const getAdminStatistics = async (signal?: AbortSignal): Promise<AdminStatistics> => {
-  const data: unknown = await apiRequest('/api/admin/statistics', { signal })
-  if (
-    !isRecord(data) ||
-    typeof data.accountCount !== 'number' ||
-    typeof data.publishedArticleCount !== 'number' ||
-    typeof data.publishedQuestionCount !== 'number' ||
-    typeof data.visibleAnswerCount !== 'number' ||
-    typeof data.pendingReportCount !== 'number'
-  ) {
-    throw new ApiError(500, 'Dữ liệu thống kê từ API không đúng định dạng.')
-  }
-  return data as unknown as AdminStatistics
-}
 
 export const getAdminAuditLogs = async (
   filters: AuditFilters,

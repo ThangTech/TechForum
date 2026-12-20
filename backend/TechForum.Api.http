@@ -1,58 +1,18 @@
-@TechForum.Api_HostAddress = http://localhost:5045
+# Các API đọc công khai để thử nhanh khi chạy backend bằng `dotnet run`.
+# Danh sách đầy đủ: mở {{host}}/openapi/v1.json (chế độ Development), hoặc nhập địa chỉ đó vào Postman.
+@host = http://localhost:5045
 
-GET {{TechForum.Api_HostAddress}}/api/categories
-Accept: application/json
-
-###
-
-GET {{TechForum.Api_HostAddress}}/api/categories/1
-Accept: application/json
+GET {{host}}/api/categories
 
 ###
 
-GET {{TechForum.Api_HostAddress}}/api/auth/antiforgery-token
-Accept: application/json
+GET {{host}}/api/tags
 
 ###
 
-GET {{TechForum.Api_HostAddress}}/api/auth/me
-Accept: application/json
+GET {{host}}/api/topics?page=1&pageSize=10
 
 ###
 
-GET {{TechForum.Api_HostAddress}}/api/topics/1/answers?page=1&pageSize=20
-Accept: application/json
-
-###
-
-PUT {{TechForum.Api_HostAddress}}/api/topics/1/answers/1/accepted
-Accept: application/json
-
-###
-
-GET {{TechForum.Api_HostAddress}}/api/topics/1/star
-Accept: application/json
-
-###
-
-GET {{TechForum.Api_HostAddress}}/api/topics/1/bookmark
-Accept: application/json
-
-###
-
-GET {{TechForum.Api_HostAddress}}/api/bookmarks?page=1&pageSize=10
-Accept: application/json
-
-###
-
-POST {{TechForum.Api_HostAddress}}/api/reports
-Content-Type: application/json
-
-{
-  "targetType": "topic",
-  "targetId": 1,
-  "reason": "spam",
-  "details": "Nội dung quảng cáo lặp lại."
-}
-
-###
+# Cần đăng nhập: không gửi token thì phải nhận 401.
+GET {{host}}/api/bookmarks?page=1&pageSize=10

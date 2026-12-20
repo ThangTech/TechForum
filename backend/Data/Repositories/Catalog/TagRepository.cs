@@ -24,13 +24,6 @@ public sealed class TagRepository : ITagRepository
             .ToListAsync(cancellationToken);
     }
 
-    public Task<Tag?> GetActiveByIdAsync(Guid id, CancellationToken cancellationToken)
-    {
-        return dbContext.Tags
-            .AsNoTracking()
-            .SingleOrDefaultAsync(tag => tag.Id == id && tag.IsActive, cancellationToken);
-    }
-
     public async Task<IReadOnlyList<TagAdminData>> GetAdminAsync(CancellationToken cancellationToken)
     {
         return await dbContext.Tags

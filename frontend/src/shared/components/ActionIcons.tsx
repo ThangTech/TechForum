@@ -38,10 +38,6 @@ export const StarActionIcon = (props: IconProps) => (
   <Icon {...props}><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" /></Icon>
 )
 
-export const BookmarkActionIcon = (props: IconProps) => (
-  <Icon {...props}><path d="M6 3h12v18l-6-4-6 4z" /></Icon>
-)
-
 export const ThumbUpIcon = (props: IconProps) => (
   <Icon {...props}><path d="M7 10v11H3V10h4Zm0 0 5-7c1.8 0 2.5 1.2 2 3l-1 4h5a3 3 0 0 1 3 3l-1 6a2 2 0 0 1-2 2H7" /></Icon>
 )
@@ -76,8 +72,4 @@ export const TrashIcon = (props: IconProps) => (
 
 export const ArrowUpIcon = (props: IconProps) => (
   <Icon {...props}><path d="M12 19V5M5 12l7-7 7 7" /></Icon>
-)
-
-export const EyeIcon = (props: IconProps) => (
-  <Icon {...props}><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></Icon>
 )

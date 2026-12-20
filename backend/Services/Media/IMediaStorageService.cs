@@ -15,10 +15,5 @@ public interface IMediaStorageService
         IFormFile file,
         CancellationToken cancellationToken);
 
-    Task<Result> DeleteUnusedAsync(
-        string uploaderId,
-        Guid id,
-        CancellationToken cancellationToken);
-
     Task<int> CleanupOrphansAsync(CancellationToken cancellationToken);
 }

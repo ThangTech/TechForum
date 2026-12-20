@@ -166,8 +166,6 @@ builder.Services.AddScoped<IAuthorSuggestionRepository, AuthorSuggestionReposito
 builder.Services.AddScoped<IAuthorSuggestionService, AuthorSuggestionService>();
 builder.Services.AddScoped<ICreatorStatsRepository, CreatorStatsRepository>();
 builder.Services.AddScoped<ICreatorStatsService, CreatorStatsService>();
-builder.Services.AddScoped<IPublicStatisticsRepository, PublicStatisticsRepository>();
-builder.Services.AddScoped<IPublicStatisticsService, PublicStatisticsService>();
 builder.Services.AddScoped<IAdminAccountRepository, AdminAccountRepository>();
 builder.Services.AddScoped<IAdminAccountService, AdminAccountService>();
 builder.Services.AddScoped<IAdminTopicRepository, AdminTopicRepository>();

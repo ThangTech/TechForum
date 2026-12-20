@@ -119,6 +119,5 @@ export const viHome = {
   errors: {
     highlights: 'Không thể tải câu hỏi nổi bật.',
     banners: 'Danh sách banner từ API không đúng định dạng.',
-    statistics: 'Dữ liệu thống kê không đúng định dạng.',
   },
 }

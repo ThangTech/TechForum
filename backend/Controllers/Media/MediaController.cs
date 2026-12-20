@@ -42,13 +42,6 @@ public sealed class MediaController : ControllerBase
         return ToUploadResponse(result);
     }
 
-    [HttpDelete("{id:guid}")]
-    public async Task<IActionResult> DeleteUnused(Guid id, CancellationToken cancellationToken)
-    {
-        var result = await mediaStorageService.DeleteUnusedAsync(User.GetRequiredUserId(), id, cancellationToken);
-        return this.ToActionResult(result);
-    }
-
     private ActionResult<MediaUploadDto> ToUploadResponse(Result<MediaUploadDto> result)
     {
         if (!result.Succeeded)

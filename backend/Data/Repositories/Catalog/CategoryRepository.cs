@@ -25,13 +25,6 @@ public sealed class CategoryRepository : ICategoryRepository
             .ToListAsync(cancellationToken);
     }
 
-    public Task<Category?> GetByIdAsync(Guid id, CancellationToken cancellationToken)
-    {
-        return dbContext.Categories
-            .AsNoTracking()
-            .SingleOrDefaultAsync(category => category.Id == id && category.IsActive, cancellationToken);
-    }
-
     public async Task<IReadOnlyList<CategoryAdminData>> GetAdminAsync(CancellationToken cancellationToken)
     {
         return await dbContext.Categories

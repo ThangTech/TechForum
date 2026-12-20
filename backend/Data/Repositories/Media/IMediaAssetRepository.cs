@@ -6,11 +6,6 @@ public interface IMediaAssetRepository
 {
     Task AddAsync(MediaAsset mediaAsset, CancellationToken cancellationToken);
 
-    Task<MediaAsset?> GetOwnedAsync(
-        Guid id,
-        string uploaderId,
-        CancellationToken cancellationToken);
-
     Task<IReadOnlyList<MediaAsset>> GetOwnedUnattachedByIdsAsync(
         IReadOnlyCollection<Guid> ids,
         string uploaderId,

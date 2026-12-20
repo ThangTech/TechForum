@@ -256,34 +256,6 @@ public sealed class MediaStorageServiceTests : IDisposable
         Assert.Equal(cloud.Uploads[0].PublicId, deleted.PublicId);
     }
 
-    // ---- xóa tệp chưa dùng
-
-    [Fact]
-    public async Task DeleteUnusedAsync_WithOwnedOrphan_RemovesTheFileFromCloudinaryAndTheRecord()
-    {
-        var service = CreateService();
-        var upload = await service.StoreImageAsync(UserId, CreateFile(Png, "a.png", "image/png"), ImageUsage.Topic, default);
-
-        var result = await service.DeleteUnusedAsync(UserId, upload.Value!.Id, default);
-
-        Assert.True(result.Succeeded);
-        Assert.Empty(repository.Items);
-        Assert.Equal(new CloudAsset(CloudResourceType.Image, cloud.Uploads[0].PublicId), Assert.Single(cloud.Deleted));
-    }
-
-    [Fact]
-    public async Task DeleteUnusedAsync_WithADifferentOwner_DoesNotRevealOrDeleteMedia()
-    {
-        var service = CreateService();
-        var upload = await service.StoreImageAsync(UserId, CreateFile(Png, "a.png", "image/png"), ImageUsage.Topic, default);
-
-        var result = await service.DeleteUnusedAsync("member-b", upload.Value!.Id, default);
-
-        Assert.Equal(ErrorType.NotFound, result.Error);
-        Assert.Single(repository.Items);
-        Assert.Empty(cloud.Deleted);
-    }
-
     [Fact]
     public async Task StoreImageAsync_ForAnAnswer_RefusesWhenTheMachineCannotCheckIt()
     {
@@ -298,49 +270,10 @@ public sealed class MediaStorageServiceTests : IDisposable
         Assert.Single(cloud.Deleted);
     }
 
-    [Fact]
-    public async Task DeleteUnusedAsync_WithAnImageOfAnAnswer_RejectsDeletion()
-    {
-        var service = CreateService();
-        var upload = await service.StoreImageAsync(UserId, CreateFile(Png, "a.png", "image/png"), ImageUsage.Answer, default);
-        repository.Items[0].AnswerId = TestIds.Id(20);
-
-        var result = await service.DeleteUnusedAsync(UserId, upload.Value!.Id, default);
-
-        Assert.Equal(ErrorType.Conflict, result.Error);
-        Assert.Single(repository.Items);
-        Assert.Empty(cloud.Deleted);
-    }
+    // ---- dọn tệp không ai dùng
 
     [Fact]
-    public async Task DeleteUnusedAsync_WithAttachedMedia_RejectsDeletion()
-    {
-        var service = CreateService();
-        var upload = await service.StoreImageAsync(UserId, CreateFile(Png, "a.png", "image/png"), ImageUsage.Topic, default);
-        repository.Items[0].TopicId = TestIds.Id(10);
-
-        var result = await service.DeleteUnusedAsync(UserId, upload.Value!.Id, default);
-
-        Assert.Equal(ErrorType.Conflict, result.Error);
-        Assert.Single(repository.Items);
-        Assert.Empty(cloud.Deleted);
-    }
-
-    [Fact]
-    public async Task DeleteUnusedAsync_WhenCloudinaryFails_KeepsTheRecordSoItCanBeTriedAgain()
-    {
-        var service = CreateService();
-        var upload = await service.StoreImageAsync(UserId, CreateFile(Png, "a.png", "image/png"), ImageUsage.Topic, default);
-        cloud.Fails = true;
-
-        var result = await service.DeleteUnusedAsync(UserId, upload.Value!.Id, default);
-
-        Assert.Equal(ErrorType.Unavailable, result.Error);
-        Assert.Single(repository.Items);
-    }
-
-    [Fact]
-    public async Task DeleteUnusedAsync_WithAFileOfTheTimeBeforeCloudinary_DeletesItFromTheDisk()
+    public async Task CleanupOrphansAsync_WithAFileOfTheTimeBeforeCloudinary_DeletesItFromTheDisk()
     {
         var folder = Path.Combine(testRoot, "uploads", "images");
         Directory.CreateDirectory(folder);
@@ -350,18 +283,16 @@ public sealed class MediaStorageServiceTests : IDisposable
         var legacy = new MediaAsset
         {
             Id = Guid.NewGuid(), UploaderId = UserId, RelativePath = Path.Combine("images", name),
-            PublicUrl = $"/media/images/{name}", ContentType = "image/png", Length = Png.Length, CreatedAtUtc = DateTimeOffset.UtcNow
+            PublicUrl = $"/media/images/{name}", ContentType = "image/png", Length = Png.Length, CreatedAtUtc = DateTimeOffset.UtcNow.AddHours(-48)
         };
         repository.Items.Add(legacy);
 
-        var result = await CreateService().DeleteUnusedAsync(UserId, legacy.Id, default);
+        var deleted = await CreateService().CleanupOrphansAsync(default);
 
-        Assert.True(result.Succeeded);
+        Assert.Equal(1, deleted);
         Assert.False(File.Exists(path));
         Assert.Empty(cloud.Deleted);
     }
-
-    // ---- dọn tệp không ai dùng
 
     [Fact]
     public async Task CleanupOrphansAsync_DeletesOldOrphansOfBothKindsAndKeepsTheRestOfTheBatchWhenOneFails()
@@ -470,13 +401,6 @@ public sealed class MediaStorageServiceTests : IDisposable
             Items.Add(mediaAsset);
             return Task.CompletedTask;
         }
-
-        public Task<MediaAsset?> GetOwnedAsync(
-            Guid id,
-            string uploaderId,
-            CancellationToken cancellationToken) =>
-            Task.FromResult(Items.SingleOrDefault(item =>
-                item.Id == id && item.UploaderId == uploaderId));
 
         public Task<IReadOnlyList<MediaAsset>> GetOwnedUnattachedByIdsAsync(
             IReadOnlyCollection<Guid> ids,

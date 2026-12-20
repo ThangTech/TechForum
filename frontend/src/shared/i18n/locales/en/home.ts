@@ -120,6 +120,5 @@ export const enHome: typeof viHome = {
   errors: {
     highlights: 'Could not load featured questions.',
     banners: 'The banner list from the API has an unexpected format.',
-    statistics: 'The statistics data has an unexpected format.',
   },
 }

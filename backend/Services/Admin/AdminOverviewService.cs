@@ -16,12 +16,6 @@ public sealed class AdminOverviewService : IAdminOverviewService
         this.timeProvider = timeProvider;
     }
 
-    public async Task<AdminStatisticsDto> GetStatisticsAsync(CancellationToken cancellationToken)
-    {
-        var data = await repository.GetStatisticsAsync(cancellationToken);
-        return MapStatistics(data);
-    }
-
     public async Task<Result<AdminDashboardDto>> GetDashboardAsync(
         DateOnly? startDate,
         DateOnly? endDate,

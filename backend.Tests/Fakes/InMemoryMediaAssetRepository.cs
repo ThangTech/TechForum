@@ -15,9 +15,6 @@ public sealed class InMemoryMediaAssetRepository(params MediaAsset[] assets) : I
         return Task.CompletedTask;
     }
 
-    public Task<MediaAsset?> GetOwnedAsync(Guid id, string uploaderId, CancellationToken cancellationToken) =>
-        Task.FromResult(Items.SingleOrDefault(item => item.Id == id && item.UploaderId == uploaderId));
-
     public Task<IReadOnlyList<MediaAsset>> GetOwnedUnattachedByIdsAsync(
         IReadOnlyCollection<Guid> ids, string uploaderId, CancellationToken cancellationToken) =>
         List(item => ids.Contains(item.Id) && item.UploaderId == uploaderId && item.TopicId == null && item.AnswerId == null);

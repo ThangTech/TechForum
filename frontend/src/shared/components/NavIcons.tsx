@@ -31,10 +31,6 @@ export const CommunityIcon = () => (
   <svg {...iconProps}><circle cx="9" cy="8" r="3.2" /><path d="M3 20c.4-3.3 3-5 6-5s5.6 1.7 6 5" /><path d="M16 5.2a3 3 0 0 1 0 5.6M18 15.3c1.7.6 2.8 2.1 3 4.7" /></svg>
 )
 
-export const SavedIcon = () => (
-  <svg {...iconProps}><path d="M6 3h12v18l-6-4-6 4z" /></svg>
-)
-
 export const ActivityIcon = () => (
   <svg {...iconProps}><path d="M3 12h4l3-8 4 16 3-8h4" /></svg>
 )

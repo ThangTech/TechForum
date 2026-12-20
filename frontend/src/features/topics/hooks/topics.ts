@@ -3,7 +3,6 @@ import { recordTopicShare, recordTopicView } from '../api/engagements'
 import type { TopicEngagement } from '../types/engagements'
 import { createTopic, deleteTopic, getFollowingTopics, getMyTopic, getMyTopics, getTopic, getTopics, updateTopic } from '../api/topics'
 import type { CreateTopicInput, OwnTopic, TopicDetail, TopicFeedMode, TopicFilters } from '../types/topics'
-import { statisticsKeys } from '../../home/hooks/statistics'
 import { useUserScope, userKey } from '../../auth/hooks/userScope'
 
 export const topicKeys = {
@@ -107,7 +106,6 @@ export const useSaveTopic = (editingId: string | null) => {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ownTopicKeys.all(scope) })
       void queryClient.invalidateQueries({ queryKey: topicKeys.lists })
-      void queryClient.invalidateQueries({ queryKey: statisticsKeys.all })
       if (editingId) {
         void queryClient.invalidateQueries({ queryKey: topicKeys.detail(editingId) })
       }
@@ -124,7 +122,6 @@ export const useDeleteTopic = () => {
     onSuccess: (_result, topicId) => {
       void queryClient.invalidateQueries({ queryKey: ownTopicKeys.all(scope) })
       void queryClient.invalidateQueries({ queryKey: topicKeys.lists })
-      void queryClient.invalidateQueries({ queryKey: statisticsKeys.all })
       queryClient.removeQueries({ queryKey: topicKeys.detail(topicId) })
     },
   })

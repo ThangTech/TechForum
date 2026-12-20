@@ -81,36 +81,6 @@ public sealed class MediaStorageService : IMediaStorageService
             canWaitForReview: true, cancellationToken);
     }
 
-    public async Task<Result> DeleteUnusedAsync(
-        string uploaderId,
-        Guid id,
-        CancellationToken cancellationToken)
-    {
-        var mediaAsset = await repository.GetOwnedAsync(id, uploaderId, cancellationToken);
-        if (mediaAsset is null)
-        {
-            return Result.Fail(ErrorType.NotFound, "Không tìm thấy media");
-        }
-        if (mediaAsset.TopicId.HasValue || mediaAsset.AnswerId.HasValue)
-        {
-            return Result.Fail(ErrorType.Conflict, "Media đang được sử dụng", "Không thể xóa media đã gắn với nội dung.");
-        }
-
-        try
-        {
-            await DeleteStoredFileAsync(mediaAsset, cancellationToken);
-        }
-        catch (CloudMediaException exception)
-        {
-            // Giữ bản ghi để thành viên hoặc việc dọn tự động xóa tệp sau.
-            logger.LogWarning(exception, "Không xóa được media {MediaId} trên Cloudinary.", id);
-            return Result.Fail(ErrorType.Unavailable, "Chưa xóa được media", "Không thể xóa tệp lúc này. Vui lòng thử lại sau.");
-        }
-
-        await repository.DeleteAsync(mediaAsset, cancellationToken);
-        return Result.Success();
-    }
-
     public async Task<int> CleanupOrphansAsync(CancellationToken cancellationToken)
     {
         var retentionHours = Math.Max(1, options.OrphanRetentionHours);

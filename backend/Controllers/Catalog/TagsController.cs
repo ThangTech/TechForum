@@ -22,22 +22,4 @@ public sealed class TagsController : ControllerBase
     {
         return Ok(await tagService.GetActiveAsync(cancellationToken));
     }
-
-    [HttpGet("{id:guid}")]
-    [OutputCache(PolicyName = PublicCache.PolicyName)]
-    public async Task<ActionResult<TagDto>> GetById(Guid id, CancellationToken cancellationToken)
-    {
-        var tag = await tagService.GetActiveByIdAsync(id, cancellationToken);
-        if (tag is null)
-        {
-            return NotFound(new ProblemDetails
-            {
-                Status = StatusCodes.Status404NotFound,
-                Title = "Không tìm thấy thẻ",
-                Detail = $"Không có thẻ đang hoạt động với mã {id}."
-            });
-        }
-
-        return Ok(tag);
-    }
 }

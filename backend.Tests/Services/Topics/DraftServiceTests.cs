@@ -246,9 +246,6 @@ public sealed class DraftServiceTests
             Task.FromResult<IReadOnlyList<string>>([]);
         public Task AddAsync(MediaAsset mediaAsset, CancellationToken cancellationToken) => Task.CompletedTask;
 
-        public Task<MediaAsset?> GetOwnedAsync(Guid id, string uploaderId, CancellationToken cancellationToken) =>
-            Task.FromResult(assets.SingleOrDefault(item => item.Id == id && item.UploaderId == uploaderId));
-
         public Task<IReadOnlyList<MediaAsset>> GetOwnedUnattachedByIdsAsync(
             IReadOnlyCollection<Guid> ids, string uploaderId, CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<MediaAsset>>(

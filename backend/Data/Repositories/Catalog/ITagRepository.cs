@@ -6,7 +6,6 @@ public interface ITagRepository
 {
     Task<IReadOnlyList<Tag>> GetActiveAsync(CancellationToken cancellationToken);
 
-    Task<Tag?> GetActiveByIdAsync(Guid id, CancellationToken cancellationToken);
     Task<IReadOnlyList<TagAdminData>> GetAdminAsync(CancellationToken cancellationToken);
     Task<Tag?> GetTrackedByIdAsync(Guid id, CancellationToken cancellationToken);
     Task<int> GetTopicCountAsync(Guid id, CancellationToken cancellationToken);

@@ -137,7 +137,7 @@ kiểm chứng cũ bên dưới được giữ để tra cứu lịch sử.
 - [x] Backend dùng ASP.NET Core 9, EF Core 9.0.9 và SQL Server.
 - [x] Luồng chuyên mục hiện tại là Controller → Service → Repository → DbContext.
 - [x] Migration `InitialCategories` tạo bảng `Categories` và unique index cho slug.
-- [x] API công khai `GET /api/categories` và `GET /api/categories/{id}` đã có.
+- [x] API công khai `GET /api/categories` đã có.
 - [x] Frontend M1 gọi API chuyên mục thật, có loading/empty/error/retry.
 - [x] Baseline ngày 2026-10-03: backend build sạch; frontend lint và build sạch.
 - [x] Branch `master` đồng bộ `origin/master` trước khi bắt đầu P1.

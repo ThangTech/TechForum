@@ -82,9 +82,5 @@ public sealed class ContentCheckServiceTests
             Task.FromResult(set.Apply(text, isHtml));
 
         public Task WarmUpAsync(CancellationToken cancellationToken) => Task.CompletedTask;
-
-        public void Invalidate()
-        {
-        }
     }
 }

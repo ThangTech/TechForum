@@ -242,11 +242,6 @@ public static class EnglishCatalog
         ("Chưa thể lưu tệp", "Could not save the file"),
         ("Video dài tối đa {0}. Hãy cắt ngắn video hoặc nhúng link YouTube.",
             "Videos can be at most {0:t} long. Trim the video or embed a YouTube link."),
-        ("Không tìm thấy media", "Media not found"),
-        ("Media đang được sử dụng", "The media is in use"),
-        ("Không thể xóa media đã gắn với nội dung.", "Media attached to content cannot be deleted."),
-        ("Chưa xóa được media", "Could not delete the media"),
-        ("Không thể xóa tệp lúc này. Vui lòng thử lại sau.", "The file cannot be deleted right now. Please try again later."),
         ("Chưa thể lưu tệp lúc này. Vui lòng thử lại sau.", "The file cannot be saved right now. Please try again later."),
         ("Không thể lưu tệp lúc này. Vui lòng thử lại.", "The file cannot be saved right now. Please try again."),
 
@@ -392,9 +387,7 @@ public static class EnglishCatalog
 
         // Chuyên mục và thẻ
         ("Không tìm thấy chuyên mục", "Category not found"),
-        ("Không có chuyên mục với mã {0}.", "There is no category with ID {0}."),
         ("Không tìm thấy thẻ", "Tag not found"),
-        ("Không có thẻ đang hoạt động với mã {0}.", "There is no active tag with ID {0}."),
 
         // Trung tâm tác giả
         ("Cách sắp xếp chỉ hỗ trợ 'newest', 'views', 'answers', 'upvotes' hoặc 'bookmarks'.",

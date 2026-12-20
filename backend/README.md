@@ -210,7 +210,6 @@ vẫn dùng chuỗi GUID của ASP.NET Identity. Các cột đếm và điểm (
 ## Endpoint M1
 
 - `GET /api/categories`: danh sách chuyên mục, sắp theo `displayOrder`, `name`, `id`.
-- `GET /api/categories/{id}`: chi tiết hoặc Problem Details HTTP 404.
 
 Luồng xử lý cho chức năng chuyên mục là
 `CategoriesController` → `CategoryService` → `CategoryRepository` → EF Core.
@@ -218,7 +217,6 @@ Luồng xử lý cho chức năng chuyên mục là
 ## Thẻ công khai P2
 
 - `GET /api/tags`: danh sách thẻ đang hoạt động, sắp theo `name`, `id`.
-- `GET /api/tags/{id}`: chi tiết thẻ đang hoạt động hoặc Problem Details HTTP 404.
 
 Entity `Tag` có `IsActive` để hỗ trợ ngừng sử dụng ở phần quản trị sau này, nhưng
 DTO công khai không lộ cờ nội bộ này. Luồng xử lý là
@@ -314,9 +312,6 @@ Với tệp cũ lưu trên đĩa (`/media/...`) `link` là địa chỉ tuyệt 
   đó. Tối đa 20 ảnh một câu trả lời, tài khoản mới tối đa 5 (như bài viết); không có video. Ảnh được gắn qua cột
   `MediaAssets.AnswerId`; ảnh bị xóa khỏi câu trả lời khi sửa thì tách ra và được dọn như tệp mồ côi. Câu trả lời chỉ
   có ảnh, không có chữ, vẫn hợp lệ.
-- `DELETE /api/media/{id}`: chỉ chủ sở hữu được xóa media chưa gắn vào nội dung; xóa cả tệp
-  trên Cloudinary. 404 nếu không tồn tại/không thuộc tài khoản, 409 nếu đã được sử dụng, 503
-  nếu Cloudinary không xóa được lúc này (bản ghi được giữ để thử lại).
 - Mã lỗi khi tải lên: **400** khi tệp không hợp lệ, gồm cả khi Cloudinary nhận được kết nối nhưng từ chối tệp
   (ví dụ vượt giới hạn dung lượng của gói: "Tệp vượt quá kích thước mà Cloudinary cho phép"; tệp không phải
   ảnh/video: "Cloudinary không đọc được tệp này"); **503** khi chưa cấu hình hoặc Cloudinary không phản hồi

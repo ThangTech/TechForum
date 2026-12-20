@@ -2,7 +2,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { getAdminTopicDetail, getAdminTopics, moderateTopic } from '../api/adminTopics'
 import type { ModerationAction } from '../types/adminTopics'
 import { adminKeys, useInvalidateAdminData, type AdminTopicParams, useAdminQueryState } from './adminKeys'
-import { statisticsKeys } from '../../home/hooks/statistics'
 import { topicKeys } from '../../topics/hooks/topics'
 
 // The data of the admin page "topics".
@@ -41,7 +40,6 @@ export const useModerateTopic = () => {
       void invalidateAdminData()
       // Hiding, locking, pinning or moving a topic changes what everyone sees.
       void queryClient.invalidateQueries({ queryKey: topicKeys.all })
-      void queryClient.invalidateQueries({ queryKey: statisticsKeys.all })
     },
   })
 }

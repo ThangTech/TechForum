@@ -19,12 +19,6 @@ public sealed class AdminOverviewController : ControllerBase
         this.overviewService = overviewService;
     }
 
-    [HttpGet("statistics")]
-    public async Task<ActionResult<AdminStatisticsDto>> GetStatistics(CancellationToken cancellationToken)
-    {
-        return Ok(await overviewService.GetStatisticsAsync(cancellationToken));
-    }
-
     [HttpGet("dashboard")]
     public async Task<ActionResult<AdminDashboardDto>> GetDashboard([FromQuery] DateOnly? startDate, [FromQuery] DateOnly? endDate, CancellationToken cancellationToken)
     {
