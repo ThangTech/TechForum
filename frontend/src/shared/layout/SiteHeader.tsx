@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useAuth } from '../../features/auth/hooks/authState'
 import { appRoutes } from '../../app/appRoutes'
-import { NotificationLink } from '../../features/notifications/components/NotificationLink'
+import { NotificationBell } from '../../features/notifications/components/NotificationBell'
 import { createAuthUrl } from '../../features/auth/utils/returnUrl'
 import { HeaderSearch } from './HeaderSearch'
 import { LanguageMenu } from './LanguageMenu'
@@ -52,7 +52,7 @@ export const SiteHeader = () => {
             <span className="account-loading" role="status">{t('header.checkingSession')}</span>
           ) : user ? (
             <>
-              <NotificationLink />
+              <NotificationBell />
               <Suspense fallback={<span className="account-loading">{t('header.loadingAccount')}</span>}>
                 <AccountMenu />
               </Suspense>

@@ -8,6 +8,9 @@ describe('safeNotificationLink', () => {
   it('follows the links that notifications carry', () => {
     expect(safeNotificationLink(`/topics/${topic}`)).toBe(`/topics/${topic}`)
     expect(safeNotificationLink(`/topics/${topic}#answer-${answer}`)).toBe(`/topics/${topic}#answer-${answer}`)
+    expect(safeNotificationLink(`/topics/${topic}/edit`)).toBe(`/topics/${topic}/edit`)
+    expect(safeNotificationLink(`/members/${topic}`)).toBe(`/members/${topic}`)
+    expect(safeNotificationLink('/admin')).toBe('/admin')
     expect(safeNotificationLink('/reports')).toBe('/reports')
     expect(safeNotificationLink('/notifications')).toBe('/notifications')
   })

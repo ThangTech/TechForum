@@ -49,7 +49,7 @@ export const refreshAccessToken = (): Promise<string | null> => {
 const isTokenExpiring = (expiresAt: number | null): boolean =>
   expiresAt !== null && expiresAt - Date.now() <= REFRESH_MARGIN_MS
 
-const getAccessToken = async (): Promise<string | null> => {
+export const getAccessToken = async (): Promise<string | null> => {
   // Requests wait for the first restore, so a page reload does not send them as a guest.
   await restorePromise
 

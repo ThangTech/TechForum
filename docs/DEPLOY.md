@@ -105,6 +105,7 @@ Tạo project từ repo GitHub, **Root Directory: `frontend`** (Vercel tự nh�
 | Biến | Giá trị |
 |---|---|
 | `VITE_API_BASE_URL` | `/` (gọi API cùng địa chỉ với trang; Vercel chuyển sang Render) |
+| `VITE_HUB_BASE_URL` | `https://techforum-api.onrender.com` (thông báo realtime nối thẳng tới Render, vì Vercel không chuyển tiếp WebSocket) |
 | `VITE_GOOGLE_CLIENT_ID` | OAuth Client ID của Google; nhớ thêm địa chỉ Vercel vào "Authorized JavaScript origins" |
 
 `frontend/vercel.json` chuyển `/api` và `/media` sang Render, và trả `index.html` cho các đường dẫn khác để React
@@ -120,6 +121,8 @@ Sau khi có địa chỉ Vercel, quay lại Render và sửa `RecoveryEmail__Fro
 - Mở thẳng một địa chỉ bài viết.
 - Đăng ký tài khoản mới: email xác minh đến được hộp thư (xem cả Spam), bấm link thì thanh nhắc biến mất và đăng bài được.
 - Quên mật khẩu: email đến được hộp thư.
+- Mở trang bằng hai tài khoản trên hai trình duyệt, người này bình chọn bài của người kia: chuông của tác giả lắc ngay,
+  không cần tải lại trang.
 - Để trang không dùng 20 phút rồi mở lại: lần đầu chậm, sau đó bình thường (Render và Azure SQL thức dậy).
 
 ## 5. Hiện trên Google

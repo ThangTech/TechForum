@@ -15,9 +15,10 @@ const isNotification = (value: unknown): value is NotificationItem => {
 export const getNotifications = async (
   page = 1,
   pageSize = 10,
+  unreadOnly = false,
   signal?: AbortSignal,
 ): Promise<NotificationPage> => {
-  const data = await apiRequest<unknown>(`/api/notifications?page=${page}&pageSize=${pageSize}`, { signal })
+  const data = await apiRequest<unknown>(`/api/notifications?page=${page}&pageSize=${pageSize}&unreadOnly=${unreadOnly}`, { signal })
   if (typeof data !== 'object' || data === null) throw new Error(i18n.t('notifications:invalid'))
   const value = data as Record<string, unknown>
   if (!Array.isArray(value.items) || !value.items.every(isNotification) || !hasPaging(value) ||
@@ -26,6 +27,8 @@ export const getNotifications = async (
   }
   return value as unknown as NotificationPage
 }
+
+export const markAllNotificationsRead = () => apiRequest<void>('/api/notifications/read-all', { method: 'PUT' })
 
 export const markNotificationRead = async (id: string): Promise<void> =>
   apiRequest<void>(`/api/notifications/${id}/read`, { method: 'PUT' })

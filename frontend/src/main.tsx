@@ -11,6 +11,7 @@ import App from './app/App.tsx'
 import { initializeSession } from './features/auth/api/session.ts'
 import { AppErrorBoundary } from './shared/components/AppErrorBoundary.tsx'
 import { ToastProvider } from './shared/feedback/ToastProvider.tsx'
+import { MotionProvider } from './shared/motion/MotionProvider.tsx'
 import { queryClient } from './shared/query/queryClient.ts'
 import { ThemeModeProvider } from './shared/theme/ThemeModeProvider.tsx'
 
@@ -24,9 +25,11 @@ createRoot(document.getElementById('root')!).render(
     <ThemeModeProvider>
       <AppErrorBoundary>
         <QueryClientProvider client={queryClient}>
-          <ToastProvider>
-            <App />
-          </ToastProvider>
+          <MotionProvider>
+            <ToastProvider>
+              <App />
+            </ToastProvider>
+          </MotionProvider>
         </QueryClientProvider>
       </AppErrorBoundary>
     </ThemeModeProvider>
