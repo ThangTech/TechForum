@@ -23,4 +23,6 @@ public sealed class NotificationQuery : PageQuery
     {
         PageSize = 10;
     }
+
+    public bool UnreadOnly { get; init; }
 }

@@ -3,6 +3,7 @@ using TechForum.Api.Configuration;
 using TechForum.Api.Data.Repositories;
 using TechForum.Api.Dtos;
 using TechForum.Api.Enums;
+using TechForum.Api.Models;
 
 namespace TechForum.Api.Services;
 
@@ -15,6 +16,7 @@ public sealed class VoteService : IVoteService
     private readonly IAnswerRepository answerRepository;
     private readonly IVoteRepository voteRepository;
     private readonly IAccountRepository accountRepository;
+    private readonly INotificationService notificationService;
     private readonly IVoteRateLimiter rateLimiter;
     private readonly IOptions<VoteLimitOptions> limitOptions;
     private readonly TimeProvider timeProvider;
@@ -24,6 +26,7 @@ public sealed class VoteService : IVoteService
         IAnswerRepository answerRepository,
         IVoteRepository voteRepository,
         IAccountRepository accountRepository,
+        INotificationService notificationService,
         IVoteRateLimiter rateLimiter,
         IOptions<VoteLimitOptions> limitOptions,
         TimeProvider timeProvider)
@@ -32,6 +35,7 @@ public sealed class VoteService : IVoteService
         this.answerRepository = answerRepository;
         this.voteRepository = voteRepository;
         this.accountRepository = accountRepository;
+        this.notificationService = notificationService;
         this.rateLimiter = rateLimiter;
         this.limitOptions = limitOptions;
         this.timeProvider = timeProvider;
@@ -60,7 +64,12 @@ public sealed class VoteService : IVoteService
         var tooNew = await CheckAccountAgeAsync(userId, value, cancellationToken);
         if (tooNew is not null) return tooNew;
 
-        return await ApplyAsync(userId, VoteTargetType.Topic, topicId, topic.AuthorId, value, topic.PublishedAtUtc, cancellationToken);
+        var outcome = await ApplyAsync(userId, VoteTargetType.Topic, topicId, topic.AuthorId, value, cancellationToken);
+        if (IsNewUpvote(outcome))
+        {
+            await NotifyAuthorAsync(topic.AuthorId, userId, topic, null, cancellationToken);
+        }
+        return CreateResult(outcome, topic.PublishedAtUtc);
     }
 
     public async Task<Result<VoteDto>> SetAnswerVoteAsync(
@@ -82,7 +91,12 @@ public sealed class VoteService : IVoteService
         var tooNew = await CheckAccountAgeAsync(userId, value, cancellationToken);
         if (tooNew is not null) return tooNew;
 
-        return await ApplyAsync(userId, VoteTargetType.Answer, answerId, answer.AuthorId, value, answer.CreatedAtUtc, cancellationToken);
+        var outcome = await ApplyAsync(userId, VoteTargetType.Answer, answerId, answer.AuthorId, value, cancellationToken);
+        if (IsNewUpvote(outcome))
+        {
+            await NotifyAuthorAsync(answer.AuthorId, userId, topic, answerId, cancellationToken);
+        }
+        return CreateResult(outcome, answer.CreatedAtUtc);
     }
 
     private static Result<VoteDto> NotFound()
@@ -149,18 +163,37 @@ public sealed class VoteService : IVoteService
         return null;
     }
 
-    private async Task<Result<VoteDto>> ApplyAsync(
+    private Task<VoteOutcome> ApplyAsync(
         string userId,
         VoteTargetType targetType,
         Guid targetId,
         string authorId,
         int value,
-        DateTimeOffset? postedAtUtc,
         CancellationToken cancellationToken)
     {
-        var outcome = await voteRepository.ApplyAsync(
+        return voteRepository.ApplyAsync(
             new VoteCommand(userId, targetType, targetId, authorId, value, timeProvider.GetUtcNow()),
             cancellationToken);
+    }
+
+    // Phiếu chưa tốt thì không báo, để tác giả không biết ai bình chọn chưa tốt.
+    private static bool IsNewUpvote(VoteOutcome outcome)
+    {
+        return outcome.NewValue == 1 && outcome.PreviousValue != 1;
+    }
+
+    private async Task NotifyAuthorAsync(string authorId, string voterId, Topic topic, Guid? answerId, CancellationToken cancellationToken)
+    {
+        var voter = await accountRepository.FindByIdAsync(voterId);
+        if (voter is not null)
+        {
+            await notificationService.AddUpvoteAsync(
+                authorId, voterId, voter.DisplayName, topic.Id, answerId, topic.Title, cancellationToken);
+        }
+    }
+
+    private Result<VoteDto> CreateResult(VoteOutcome outcome, DateTimeOffset? postedAtUtc)
+    {
         var isHidden = IsHidden(postedAtUtc);
         return Result<VoteDto>.Success(new VoteDto(ReputationRules.ShownScore(outcome.Score, isHidden), outcome.NewValue, isHidden));
     }

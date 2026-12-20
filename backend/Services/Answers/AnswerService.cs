@@ -157,6 +157,7 @@ public sealed partial class AnswerService : IAnswerService
                 notificationRecipientId,
                 topic.Id,
                 answer.Id,
+                authorId,
                 answer.Author.DisplayName,
                 topic.Title,
                 cancellationToken);

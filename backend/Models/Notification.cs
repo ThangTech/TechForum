@@ -10,6 +10,10 @@ public sealed class Notification
     public required string Message { get; set; }
     public required string Link { get; set; }
     public required string SourceKey { get; set; }
+    // Các sự kiện cùng GroupKey được gộp vào một thông báo khi chưa đọc. Để trống thì không gộp.
+    public string? GroupKey { get; set; }
+    public List<NotificationActor> Actors { get; set; } = [];
+    // Thời điểm của sự kiện mới nhất trong thông báo.
     public DateTimeOffset CreatedAtUtc { get; set; }
     public DateTimeOffset? ReadAtUtc { get; set; }
 }

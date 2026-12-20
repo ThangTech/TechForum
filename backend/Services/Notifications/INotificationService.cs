@@ -6,6 +6,7 @@ public interface INotificationService
 {
     Task<NotificationPageDto> GetPageAsync(
         string userId,
+        bool unreadOnly,
         int page,
         int pageSize,
         CancellationToken cancellationToken);
@@ -17,11 +18,23 @@ public interface INotificationService
         string topicTitle,
         CancellationToken cancellationToken);
 
+    // Nhiều người trả lời cùng một bài được gộp: "A và 3 người khác đã trả lời...".
     Task AddNewAnswerAsync(
         string recipientId,
         Guid topicId,
         Guid answerId,
+        string answerAuthorId,
         string answerAuthorName,
+        string topicTitle,
+        CancellationToken cancellationToken);
+
+    // Chỉ báo bình chọn tốt, mỗi người một lần cho mỗi nội dung. answerId để trống khi bình chọn cho bài.
+    Task AddUpvoteAsync(
+        string recipientId,
+        string voterId,
+        string voterName,
+        Guid topicId,
+        Guid? answerId,
         string topicTitle,
         CancellationToken cancellationToken);
 
@@ -37,6 +50,8 @@ public interface INotificationService
         bool isVideo,
         string? reason,
         CancellationToken cancellationToken);
+
+    Task MarkAllReadAsync(string userId, CancellationToken cancellationToken);
 
     Task<bool> MarkReadAsync(
         Guid id,

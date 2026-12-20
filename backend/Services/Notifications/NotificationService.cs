@@ -20,11 +20,12 @@ public sealed class NotificationService : INotificationService
 
     public async Task<NotificationPageDto> GetPageAsync(
         string userId,
+        bool unreadOnly,
         int page,
         int pageSize,
         CancellationToken cancellationToken)
     {
-        var result = await notificationRepository.GetPageAsync(userId, page, pageSize, cancellationToken);
+        var result = await notificationRepository.GetPageAsync(userId, unreadOnly, page, pageSize, cancellationToken);
         var totalPages = result.TotalItems == 0
             ? 0
             : (int)Math.Ceiling(result.TotalItems / (double)pageSize);
@@ -56,29 +57,58 @@ public sealed class NotificationService : INotificationService
             }, cancellationToken);
     }
 
-    public async Task AddNewAnswerAsync(
+    public Task AddNewAnswerAsync(
         string recipientId,
         Guid topicId,
         Guid answerId,
+        string answerAuthorId,
         string answerAuthorName,
         string topicTitle,
         CancellationToken cancellationToken)
     {
-        var added = await notificationRepository.AddIfMissingAsync(new Notification
+        var groupKey = $"new-answer:{topicId}";
+        return AddGroupedAsync(answerAuthorId, answerAuthorName, people => new Notification
         {
             UserId = recipientId,
             Type = "new-answer",
             Title = "Câu trả lời mới",
-            Message = $"{answerAuthorName} đã trả lời trong “{topicTitle}”.",
+            Message = $"{people} đã trả lời trong “{topicTitle}”.",
             Link = $"/topics/{topicId}#answer-{answerId}",
-            SourceKey = $"new-answer:{topicId}:{answerId}",
+            SourceKey = $"{groupKey}:{answerId}",
+            GroupKey = groupKey,
             CreatedAtUtc = timeProvider.GetUtcNow()
         }, cancellationToken);
+    }
 
-        if (added)
+    public async Task AddUpvoteAsync(
+        string recipientId,
+        string voterId,
+        string voterName,
+        Guid topicId,
+        Guid? answerId,
+        string topicTitle,
+        CancellationToken cancellationToken)
+    {
+        var groupKey = $"upvote:{answerId ?? topicId}";
+        // Rút phiếu rồi bình chọn lại thì không báo thêm.
+        if (await notificationRepository.HasActorAsync(recipientId, groupKey, voterId, cancellationToken))
         {
-            await notificationRepository.SaveChangesAsync(cancellationToken);
+            return;
         }
+
+        await AddGroupedAsync(voterId, voterName, people => new Notification
+        {
+            UserId = recipientId,
+            Type = "upvote",
+            Title = "Bình chọn tốt mới",
+            Message = answerId is null
+                ? $"{people} đã bình chọn tốt cho “{topicTitle}”."
+                : $"{people} đã bình chọn tốt cho câu trả lời của bạn trong “{topicTitle}”.",
+            Link = answerId is null ? $"/topics/{topicId}" : $"/topics/{topicId}#answer-{answerId}",
+            SourceKey = $"{groupKey}:{voterId}",
+            GroupKey = groupKey,
+            CreatedAtUtc = timeProvider.GetUtcNow()
+        }, cancellationToken);
     }
 
     public async Task AddNewFollowerAsync(
@@ -87,21 +117,54 @@ public sealed class NotificationService : INotificationService
         string followerName,
         CancellationToken cancellationToken)
     {
-        var added = await notificationRepository.AddIfMissingAsync(new Notification
+        const string groupKey = "new-follower";
+        if (await notificationRepository.HasActorAsync(recipientId, groupKey, followerId, cancellationToken))
+        {
+            return;
+        }
+
+        await AddGroupedAsync(followerId, followerName, people => new Notification
         {
             UserId = recipientId,
             Type = "new-follower",
             Title = "Người theo dõi mới",
-            Message = $"{followerName} đã theo dõi bạn.",
+            Message = $"{people} đã theo dõi bạn.",
             Link = $"/members/{followerId}",
             SourceKey = $"new-follower:{followerId}",
+            GroupKey = groupKey,
             CreatedAtUtc = timeProvider.GetUtcNow()
         }, cancellationToken);
+    }
 
-        if (added)
+    // Nhóm đang có thông báo chưa đọc thì cập nhật thông báo đó và đưa lên đầu; chưa có thì tạo mới.
+    private async Task AddGroupedAsync(
+        string actorId,
+        string actorName,
+        Func<string, Notification> createNotification,
+        CancellationToken cancellationToken)
+    {
+        var notification = createNotification(actorName);
+        var group = await notificationRepository.GetUnreadGroupAsync(notification.UserId, notification.GroupKey!, cancellationToken);
+        if (group is null)
         {
-            await notificationRepository.SaveChangesAsync(cancellationToken);
+            notification.Actors.Add(new NotificationActor { UserId = actorId });
+            if (await notificationRepository.AddIfMissingAsync(notification, cancellationToken))
+            {
+                await notificationRepository.SaveChangesAsync(cancellationToken);
+            }
+            return;
         }
+
+        if (group.Actors.All(actor => actor.UserId != actorId))
+        {
+            group.Actors.Add(new NotificationActor { UserId = actorId });
+        }
+        var otherCount = group.Actors.Count - 1;
+        var people = otherCount == 0 ? actorName : $"{actorName} và {otherCount} người khác";
+        group.Message = createNotification(people).Message;
+        group.Link = notification.Link;
+        group.CreatedAtUtc = notification.CreatedAtUtc;
+        await notificationRepository.SaveChangesAsync(cancellationToken);
     }
 
     public async Task AddMediaReviewedAsync(
@@ -141,6 +204,11 @@ public sealed class NotificationService : INotificationService
         {
             await notificationRepository.SaveChangesAsync(cancellationToken);
         }
+    }
+
+    public Task MarkAllReadAsync(string userId, CancellationToken cancellationToken)
+    {
+        return notificationRepository.MarkAllReadAsync(userId, timeProvider.GetUtcNow(), cancellationToken);
     }
 
     public async Task<bool> MarkReadAsync(

@@ -21,7 +21,7 @@ public sealed class NotificationsController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<NotificationPageDto>> GetAll([FromQuery] NotificationQuery query, CancellationToken cancellationToken)
     {
-        return Ok(await notificationService.GetPageAsync(User.GetRequiredUserId(), query.Page, query.PageSize, cancellationToken));
+        return Ok(await notificationService.GetPageAsync(User.GetRequiredUserId(), query.UnreadOnly, query.Page, query.PageSize, cancellationToken));
     }
 
     [HttpPut("{id:guid}/read")]
@@ -35,4 +35,10 @@ public sealed class NotificationsController : ControllerBase
         });
     }
 
+    [HttpPut("read-all")]
+    public async Task<IActionResult> MarkAllRead(CancellationToken cancellationToken)
+    {
+        await notificationService.MarkAllReadAsync(User.GetRequiredUserId(), cancellationToken);
+        return NoContent();
+    }
 }

@@ -568,13 +568,15 @@ public sealed class AnswerServiceTests
         public Task AddMediaReviewedAsync(string recipientId, Guid topicId, string topicTitle, MediaReviewOutcome outcome, bool isVideo, string? reason, CancellationToken cancellationToken) =>
             Task.CompletedTask;
         public string? RecipientId { get; private set; }
-        public Task AddNewAnswerAsync(string recipientId, Guid topicId, Guid answerId, string answerAuthorName, string topicTitle, CancellationToken cancellationToken)
+        public Task AddNewAnswerAsync(string recipientId, Guid topicId, Guid answerId, string answerAuthorId, string answerAuthorName, string topicTitle, CancellationToken cancellationToken)
         {
             RecipientId = recipientId;
             return Task.CompletedTask;
         }
         public Task AddAcceptedAnswerAsync(string recipientId, Guid topicId, Guid answerId, string topicTitle, CancellationToken cancellationToken) => Task.CompletedTask;
-        public Task<NotificationPageDto> GetPageAsync(string userId, int page, int pageSize, CancellationToken cancellationToken) => Task.FromResult(new NotificationPageDto([], page, pageSize, 0, 0, 0));
+        public Task<NotificationPageDto> GetPageAsync(string userId, bool unreadOnly, int page, int pageSize, CancellationToken cancellationToken) => Task.FromResult(new NotificationPageDto([], page, pageSize, 0, 0, 0));
+        public Task AddUpvoteAsync(string recipientId, string voterId, string voterName, Guid topicId, Guid? answerId, string topicTitle, CancellationToken cancellationToken) => Task.CompletedTask;
+        public Task MarkAllReadAsync(string userId, CancellationToken cancellationToken) => Task.CompletedTask;
         public Task<bool> MarkReadAsync(Guid id, string userId, CancellationToken cancellationToken) => Task.FromResult(false);
         public Task AddNewFollowerAsync(string recipientId, string followerId, string followerName, CancellationToken cancellationToken) => Task.CompletedTask;
     }

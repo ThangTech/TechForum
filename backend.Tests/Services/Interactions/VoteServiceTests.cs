@@ -23,8 +23,10 @@ public sealed class VoteServiceTests
         Type = TopicType.Question, Status = TopicStatus.Published, PublishedAtUtc = Now.AddDays(-1), Score = 3
     };
 
+    private readonly FakeNotifications notifications = new();
+
     private VoteService CreateService(params Answer[] answers) =>
-        new(new FakeTopics(topic), new FakeAnswers(answers), votes, accounts, limiter,
+        new(new FakeTopics(topic), new FakeAnswers(answers), votes, accounts, notifications, limiter,
             Options.Create(new VoteLimitOptions { MinAccountAgeDays = 3 }), new FixedTime(Now));
 
     private static Answer CreateAnswer(Guid id, string authorId) => new()
@@ -43,6 +45,29 @@ public sealed class VoteServiceTests
         Assert.True(result.Succeeded);
         var command = Assert.Single(votes.Commands);
         Assert.Equal(("voter", VoteTargetType.Topic, TestIds.Id(1), "author", value), (command.VoterId, command.TargetType, command.TargetId, command.AuthorId, command.NewValue));
+    }
+
+    [Theory]
+    [InlineData(0, 1, 1)]
+    [InlineData(-1, 1, 1)]
+    [InlineData(1, 1, 0)]
+    [InlineData(0, -1, 0)]
+    [InlineData(1, 0, 0)]
+    public async Task SetTopicVoteAsync_TellsTheAuthorOnlyAboutANewUpvote(int previous, int value, int expected)
+    {
+        votes.Previous = previous;
+
+        await CreateService().SetTopicVoteAsync(TestIds.Id(1), "voter", value, default);
+
+        Assert.Equal(expected, notifications.Upvotes.Count);
+    }
+
+    [Fact]
+    public async Task SetAnswerVoteAsync_TellsTheAuthorOfTheAnswer()
+    {
+        await CreateService(CreateAnswer(TestIds.Id(5), "writer")).SetAnswerVoteAsync(TestIds.Id(1), TestIds.Id(5), "voter", 1, default);
+
+        Assert.Equal(("writer", TestIds.Id(5)), Assert.Single(notifications.Upvotes));
     }
 
     [Theory]
@@ -111,7 +136,7 @@ public sealed class VoteServiceTests
     public async Task SetTopicVoteAsync_WithDefaultLimits_ANewAccountMayUpvoteButNotDownvote()
     {
         accounts.CreatedAt["voter"] = Now.AddHours(-1);
-        var service = new VoteService(new FakeTopics(topic), new FakeAnswers([]), votes, accounts, limiter,
+        var service = new VoteService(new FakeTopics(topic), new FakeAnswers([]), votes, accounts, notifications, limiter,
             Options.Create(new VoteLimitOptions()), new FixedTime(Now));
 
         var upvote = await service.SetTopicVoteAsync(TestIds.Id(1), "voter", 1, default);
@@ -527,16 +552,36 @@ public sealed class VoteServiceTests
         public Task<IdentityResult> ChangePasswordAsync(ApplicationUser user, string currentPassword, string newPassword) => throw new NotSupportedException();
     }
 
+    private sealed class FakeNotifications : INotificationService
+    {
+        public List<(string Recipient, Guid? AnswerId)> Upvotes { get; } = [];
+
+        public Task AddUpvoteAsync(string recipientId, string voterId, string voterName, Guid topicId, Guid? answerId, string topicTitle, CancellationToken cancellationToken)
+        {
+            Upvotes.Add((recipientId, answerId));
+            return Task.CompletedTask;
+        }
+
+        public Task<NotificationPageDto> GetPageAsync(string userId, bool unreadOnly, int page, int pageSize, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task AddAcceptedAnswerAsync(string recipientId, Guid topicId, Guid answerId, string topicTitle, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task AddNewAnswerAsync(string recipientId, Guid topicId, Guid answerId, string answerAuthorId, string answerAuthorName, string topicTitle, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task AddNewFollowerAsync(string recipientId, string followerId, string followerName, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task AddMediaReviewedAsync(string recipientId, Guid topicId, string topicTitle, MediaReviewOutcome outcome, bool isVideo, string? reason, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task MarkAllReadAsync(string userId, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<bool> MarkReadAsync(Guid id, string userId, CancellationToken cancellationToken) => throw new NotSupportedException();
+    }
+
     private sealed class FakeVotes : IVoteRepository
     {
         public List<VoteCommand> Commands { get; } = [];
         public int ScoreAfter { get; set; }
+        public int Previous { get; set; }
         public int MyVote { get; set; }
 
         public Task<VoteOutcome> ApplyAsync(VoteCommand command, CancellationToken cancellationToken)
         {
             Commands.Add(command);
-            return Task.FromResult(new VoteOutcome(0, command.NewValue, ScoreAfter));
+            return Task.FromResult(new VoteOutcome(Previous, command.NewValue, ScoreAfter));
         }
 
         public Task<int> GetMyVoteAsync(string userId, VoteTargetType targetType, Guid targetId, CancellationToken cancellationToken) =>

@@ -9,6 +9,7 @@ using TechForum.Api.Configuration;
 using TechForum.Api.Data;
 using TechForum.Api.Data.Repositories;
 using TechForum.Api.Filters;
+using TechForum.Api.Hubs;
 using TechForum.Api.Localization;
 using TechForum.Api.Middleware;
 using TechForum.Api.Models;
@@ -70,8 +71,13 @@ builder.Services.Configure<FormOptions>(options =>
         mediaOptions.MaxVideoBytes) + 1024 * 1024);
 builder.Services.AddSingleton<DatabaseActivity>();
 builder.Services.AddSingleton<DatabaseActivityInterceptor>();
+// Thông báo đẩy ngay xuống trình duyệt qua WebSocket.
+builder.Services.AddSignalR();
+builder.Services.AddScoped<NotificationPushInterceptor>();
 builder.Services.AddDbContext<TechForumDbContext>((services, options) =>
-    options.UseSqlServer(connectionString).AddInterceptors(services.GetRequiredService<DatabaseActivityInterceptor>()));
+    options.UseSqlServer(connectionString).AddInterceptors(
+        services.GetRequiredService<DatabaseActivityInterceptor>(),
+        services.GetRequiredService<NotificationPushInterceptor>()));
 var jwtSection = builder.Configuration.GetSection(JwtOptions.SectionName);
 var jwtOptions = jwtSection.Get<JwtOptions>() ?? new JwtOptions();
 var jwtConfigurationError = jwtOptions.GetConfigurationError();
@@ -108,6 +114,15 @@ builder.Services
         options.TokenValidationParameters = jwtOptions.CreateValidationParameters();
         options.Events = new JwtBearerEvents
         {
+            // WebSocket của trình duyệt không gửi được header Authorization nên token nằm trên địa chỉ của hub.
+            OnMessageReceived = context =>
+            {
+                if (context.Request.Path.StartsWithSegments(NotificationHub.Path))
+                {
+                    context.Token = context.Request.Query["access_token"];
+                }
+                return Task.CompletedTask;
+            },
             OnChallenge = context =>
             {
                 context.HandleResponse();
@@ -338,5 +353,6 @@ app.Use((context, next) =>
 });
 
 app.MapControllers();
+app.MapHub<NotificationHub>(NotificationHub.Path);
 
 app.Run();

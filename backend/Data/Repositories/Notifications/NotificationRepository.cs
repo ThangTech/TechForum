@@ -14,6 +14,7 @@ public sealed class NotificationRepository : INotificationRepository
 
     public async Task<NotificationPage> GetPageAsync(
         string userId,
+        bool unreadOnly,
         int page,
         int pageSize,
         CancellationToken cancellationToken)
@@ -21,8 +22,12 @@ public sealed class NotificationRepository : INotificationRepository
         var query = dbContext.Notifications
             .AsNoTracking()
             .Where(notification => notification.UserId == userId);
-        var totalItems = await query.CountAsync(cancellationToken);
         var unreadCount = await query.CountAsync(notification => notification.ReadAtUtc == null, cancellationToken);
+        if (unreadOnly)
+        {
+            query = query.Where(notification => notification.ReadAtUtc == null);
+        }
+        var totalItems = unreadOnly ? unreadCount : await query.CountAsync(cancellationToken);
         var items = await query
             .OrderByDescending(notification => notification.CreatedAtUtc)
             .ThenByDescending(notification => notification.Id)
@@ -43,6 +48,30 @@ public sealed class NotificationRepository : INotificationRepository
         }
         dbContext.Notifications.Add(notification);
         return true;
+    }
+
+    public Task<Notification?> GetUnreadGroupAsync(string userId, string groupKey, CancellationToken cancellationToken)
+    {
+        return dbContext.Notifications
+            .Include(notification => notification.Actors)
+            .Where(notification => notification.UserId == userId && notification.GroupKey == groupKey && notification.ReadAtUtc == null)
+            .OrderByDescending(notification => notification.CreatedAtUtc)
+            .FirstOrDefaultAsync(cancellationToken);
+    }
+
+    public Task<bool> HasActorAsync(string userId, string groupKey, string actorId, CancellationToken cancellationToken)
+    {
+        return dbContext.Notifications.AnyAsync(
+            notification => notification.UserId == userId && notification.GroupKey == groupKey &&
+                notification.Actors.Any(actor => actor.UserId == actorId),
+            cancellationToken);
+    }
+
+    public Task MarkAllReadAsync(string userId, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        return dbContext.Notifications
+            .Where(notification => notification.UserId == userId && notification.ReadAtUtc == null)
+            .ExecuteUpdateAsync(set => set.SetProperty(notification => notification.ReadAtUtc, now), cancellationToken);
     }
 
     public Task<Notification?> GetUnreadAsync(Guid id, string userId, CancellationToken cancellationToken)

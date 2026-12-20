@@ -232,10 +232,12 @@ public sealed class AdminMediaServiceTests
             return Task.CompletedTask;
         }
 
-        public Task<NotificationPageDto> GetPageAsync(string userId, int page, int pageSize, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<NotificationPageDto> GetPageAsync(string userId, bool unreadOnly, int page, int pageSize, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task AddAcceptedAnswerAsync(string recipientId, Guid topicId, Guid answerId, string topicTitle, CancellationToken cancellationToken) => throw new NotSupportedException();
-        public Task AddNewAnswerAsync(string recipientId, Guid topicId, Guid answerId, string answerAuthorName, string topicTitle, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task AddNewAnswerAsync(string recipientId, Guid topicId, Guid answerId, string answerAuthorId, string answerAuthorName, string topicTitle, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task AddNewFollowerAsync(string recipientId, string followerId, string followerName, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task AddUpvoteAsync(string recipientId, string voterId, string voterName, Guid topicId, Guid? answerId, string topicTitle, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task MarkAllReadAsync(string userId, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task<bool> MarkReadAsync(Guid id, string userId, CancellationToken cancellationToken) => throw new NotSupportedException();
     }
 }

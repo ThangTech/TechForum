@@ -690,6 +690,10 @@ namespace TechForum.Api.Data.Migrations
                     b.Property<DateTimeOffset>("CreatedAtUtc")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<string>("GroupKey")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<string>("Link")
                         .IsRequired()
                         .HasMaxLength(300)
@@ -725,12 +729,28 @@ namespace TechForum.Api.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("UserId", "GroupKey");
+
                     b.HasIndex("UserId", "SourceKey")
                         .IsUnique();
 
                     b.HasIndex("UserId", "ReadAtUtc", "CreatedAtUtc");
 
                     b.ToTable("Notifications", (string)null);
+                });
+
+            modelBuilder.Entity("TechForum.Api.Models.NotificationActor", b =>
+                {
+                    b.Property<Guid>("NotificationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("UserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("NotificationId", "UserId");
+
+                    b.ToTable("NotificationActors", (string)null);
                 });
 
             modelBuilder.Entity("TechForum.Api.Models.Punishment", b =>
@@ -1258,6 +1278,15 @@ namespace TechForum.Api.Data.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("TechForum.Api.Models.NotificationActor", b =>
+                {
+                    b.HasOne("TechForum.Api.Models.Notification", null)
+                        .WithMany("Actors")
+                        .HasForeignKey("NotificationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("TechForum.Api.Models.Punishment", b =>
                 {
                     b.HasOne("TechForum.Api.Models.ApplicationUser", "Administrator")
@@ -1410,6 +1439,11 @@ namespace TechForum.Api.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("TechForum.Api.Models.Notification", b =>
+                {
+                    b.Navigation("Actors");
                 });
 
             modelBuilder.Entity("TechForum.Api.Models.Topic", b =>

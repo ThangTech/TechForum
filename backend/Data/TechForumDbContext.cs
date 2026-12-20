@@ -278,9 +278,17 @@ public sealed class TechForumDbContext : IdentityDbContext<ApplicationUser>, IDa
         notification.Property(item => item.Message).HasMaxLength(2000).IsRequired();
         notification.Property(item => item.Link).HasMaxLength(300).IsRequired();
         notification.Property(item => item.SourceKey).HasMaxLength(160).IsRequired();
+        notification.Property(item => item.GroupKey).HasMaxLength(100);
         notification.HasIndex(item => new { item.UserId, item.SourceKey }).IsUnique();
+        notification.HasIndex(item => new { item.UserId, item.GroupKey });
         notification.HasIndex(item => new { item.UserId, item.ReadAtUtc, item.CreatedAtUtc });
         notification.HasOne(item => item.User).WithMany().HasForeignKey(item => item.UserId).OnDelete(DeleteBehavior.Restrict);
+
+        var notificationActor = modelBuilder.Entity<NotificationActor>();
+        notificationActor.ToTable("NotificationActors");
+        notificationActor.HasKey(item => new { item.NotificationId, item.UserId });
+        notificationActor.Property(item => item.UserId).HasMaxLength(450);
+        notificationActor.HasOne<Notification>().WithMany(item => item.Actors).HasForeignKey(item => item.NotificationId).OnDelete(DeleteBehavior.Cascade);
 
         var punishment = modelBuilder.Entity<Punishment>();
         punishment.ToTable("Punishments");

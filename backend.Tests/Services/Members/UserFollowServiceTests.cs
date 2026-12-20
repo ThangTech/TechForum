@@ -110,9 +110,11 @@ public sealed class UserFollowServiceTests
             Followers.Add((recipientId, followerId, followerName));
             return Task.CompletedTask;
         }
-        public Task AddNewAnswerAsync(string recipientId, Guid topicId, Guid answerId, string answerAuthorName, string topicTitle, CancellationToken cancellationToken) => Task.CompletedTask;
+        public Task AddNewAnswerAsync(string recipientId, Guid topicId, Guid answerId, string answerAuthorId, string answerAuthorName, string topicTitle, CancellationToken cancellationToken) => Task.CompletedTask;
         public Task AddAcceptedAnswerAsync(string recipientId, Guid topicId, Guid answerId, string topicTitle, CancellationToken cancellationToken) => Task.CompletedTask;
-        public Task<TechForum.Api.Dtos.NotificationPageDto> GetPageAsync(string userId, int page, int pageSize, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<TechForum.Api.Dtos.NotificationPageDto> GetPageAsync(string userId, bool unreadOnly, int page, int pageSize, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task AddUpvoteAsync(string recipientId, string voterId, string voterName, Guid topicId, Guid? answerId, string topicTitle, CancellationToken cancellationToken) => Task.CompletedTask;
+        public Task MarkAllReadAsync(string userId, CancellationToken cancellationToken) => Task.CompletedTask;
         public Task<bool> MarkReadAsync(Guid id, string userId, CancellationToken cancellationToken) => Task.FromResult(false);
     }
 }
