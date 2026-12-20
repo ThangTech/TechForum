@@ -11,6 +11,8 @@ export const auditActionLabels: Record<string, string> = {
   'media.reject': 'Gỡ ảnh, video',
   'account-locked': 'Khóa tài khoản',
   'account-unlocked': 'Mở khóa tài khoản',
+  'account-muted': 'Cấm đăng bài',
+  'account-unmuted': 'Gỡ cấm đăng bài',
   'account-role-granted': 'Cấp quyền quản trị',
   'account-role-revoked': 'Thu quyền quản trị',
   'report.resolved': 'Xử lý báo cáo',

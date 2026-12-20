@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { getAdminAccounts, setAccountLocked, setAccountRole } from '../api/adminAccounts'
-import type { AdminAccount } from '../types/adminAccounts'
+import { getAccountPunishments, getAdminAccounts, setAccountLocked, setAccountMuted, setAccountRole } from '../api/adminAccounts'
+import type { AdminAccount, PunishmentKind } from '../types/adminAccounts'
+import { isPunished } from '../utils/punishment'
 import { adminKeys, useInvalidateAdminData, type AdminAccountParams, useAdminQueryState } from './adminKeys'
 
 // The data of the admin page "accounts".
@@ -34,15 +35,34 @@ export const useAdministrators = () => {
   })
 }
 
-export const useSetAccountLocked = () => {
+export const useAccountPunishments = (userId: string) => {
+  const { scope, isEnabled } = useAdminQueryState()
+
+  return useQuery({
+    queryKey: adminKeys.punishments(scope, userId),
+    queryFn: ({ signal }) => getAccountPunishments(userId, signal),
+    enabled: isEnabled,
+  })
+}
+
+interface PunishAccountInput {
+  account: AdminAccount
+  kind: PunishmentKind
+  reason: string | null
+  expiresAtUtc: string | null
+}
+
+// Phạt tài khoản (khóa hoặc cấm đăng bài); nếu đang bị phạt thì gỡ.
+export const usePunishAccount = () => {
   const invalidateAdminData = useInvalidateAdminData()
 
   return useMutation({
-    mutationFn: (input: {
-      account: AdminAccount
-      reason: string | null
-      lockoutEndUtc: string | null
-    }) => setAccountLocked(input.account.id, !input.account.isLocked, input.reason, input.lockoutEndUtc),
+    mutationFn: ({ account, kind, reason, expiresAtUtc }: PunishAccountInput) => {
+      const shouldPunish = !isPunished(account, kind)
+      return kind === 'lock'
+        ? setAccountLocked(account.id, shouldPunish, reason, expiresAtUtc)
+        : setAccountMuted(account.id, shouldPunish, reason, expiresAtUtc)
+    },
     onSuccess: () => invalidateAdminData(),
   })
 }

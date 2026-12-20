@@ -34,6 +34,7 @@ export const adminKeys = {
     [...adminKeys.all(scope), 'pending-media', { page, pageSize }] as const,
   accounts: (scope: string, params: AdminAccountParams) =>
     [...adminKeys.all(scope), 'accounts', params] as const,
+  punishments: (scope: string, userId: string) => [...adminKeys.all(scope), 'punishments', userId] as const,
   administrators: (scope: string) => [...adminKeys.all(scope), 'administrators'] as const,
   reports: (scope: string, filters: AdminReportFilters, page: number, pageSize: number) =>
     [...adminKeys.all(scope), 'reports', { ...filters, page, pageSize }] as const,

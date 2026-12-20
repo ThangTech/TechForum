@@ -8,7 +8,7 @@ import TextField from '@mui/material/TextField'
 import { AsyncStatePanel } from '../../../shared/feedback/AsyncStatePanel'
 import { AccountAdminCard } from '../components/AccountAdminCard'
 import { AccountRoleDialog } from '../components/AccountRoleDialog'
-import { AccountLockDialog } from '../components/AccountLockDialog'
+import { AccountPunishmentDialog } from '../components/AccountPunishmentDialog'
 import { AdminEmptyState } from '../components/AdminEmptyState'
 import { AdminFeedback } from '../components/AdminFeedback'
 import { AdminPageHeading } from '../components/AdminPageHeading'
@@ -17,12 +17,12 @@ import { ACCOUNT_FILTER_KEYS, useAdminAccountsPage } from '../hooks/useAdminAcco
 
 export const AdminAccountsPage = () => {
   const view = useAdminAccountsPage()
-  const { data, filters, lock } = view
+  const { data, filters, punishment } = view
 
   return (
     <section className="admin-page">
       <AdminPageHeading
-        description="Tra cứu thành viên, mức hoạt động và vi phạm; khóa tài khoản hoặc cấp quyền quản trị. Tài khoản quản trị được bảo vệ khỏi thao tác khóa."
+        description="Tra cứu thành viên, mức hoạt động và vi phạm; cấm đăng bài, khóa tài khoản hoặc cấp quyền quản trị. Không thể cấm hay khóa tài khoản quản trị."
         eyebrow="Quản trị thành viên"
         title="Tài khoản"
       />
@@ -32,6 +32,7 @@ export const AdminAccountsPage = () => {
             <option value="">Tất cả trạng thái</option>
             <option value="unlocked">Đang hoạt động</option>
             <option value="locked">Đang bị khóa</option>
+            <option value="muted">Đang bị cấm đăng bài</option>
             <option value="unverified">Chưa xác minh email</option>
           </TextField>
         <TextField size="small" label="Vai trò" defaultValue={filters.role} name="role" select slotProps={{ select: { native: true }, inputLabel: { shrink: true } }} sx={{ minWidth: 150 }}>
@@ -68,7 +69,7 @@ export const AdminAccountsPage = () => {
                       currentUserId={view.currentUserId}
                       key={account.id}
                       onChangeRole={view.roleChange.open}
-                      onToggleLock={lock.open}
+                      onPunish={punishment.open}
                     />
                   ))}
                 </TableBody>
@@ -90,14 +91,15 @@ export const AdminAccountsPage = () => {
           requestError={view.roleChange.error}
         />
       )}
-      {lock.account && (
-        <AccountLockDialog
-          account={lock.account}
-          isBusy={lock.isBusy}
-          key={lock.account.id}
-          onClose={lock.close}
-          onConfirm={(reason, until) => void lock.confirm(reason, until)}
-          requestError={lock.error}
+      {punishment.target && (
+        <AccountPunishmentDialog
+          account={punishment.target.account}
+          isBusy={punishment.isBusy}
+          key={`${punishment.target.kind}-${punishment.target.account.id}`}
+          kind={punishment.target.kind}
+          onClose={punishment.close}
+          onConfirm={(reason, until) => void punishment.confirm(reason, until)}
+          requestError={punishment.error}
         />
       )}
     </section>

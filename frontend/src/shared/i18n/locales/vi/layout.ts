@@ -79,6 +79,10 @@ export const viLayout = {
     metaDescription: 'Trang bạn tìm không tồn tại trên TechForum.',
     description: 'Đường dẫn có thể đã sai hoặc trang đã được chuyển đi. Bạn có thể về trang chủ hoặc tìm nội dung cần đọc.',
   },
+  muteBanner: {
+    until: 'Bạn bị cấm đăng bài, trả lời và tải tệp đến {{date}}. Lý do: {{reason}}',
+    forever: 'Bạn bị cấm đăng bài, trả lời và tải tệp vô thời hạn. Lý do: {{reason}}',
+  },
   legal: {
     updatedOn: 'Cập nhật ngày {{date}}',
     seeAlso: 'Xem thêm:',

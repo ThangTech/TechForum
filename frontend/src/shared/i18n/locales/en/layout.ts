@@ -80,6 +80,10 @@ export const enLayout: typeof viLayout = {
     metaDescription: 'The page you are looking for does not exist on TechForum.',
     description: 'The link may be wrong or the page has moved. You can go back home or search for something to read.',
   },
+  muteBanner: {
+    until: 'You cannot post, answer or upload files until {{date}}. Reason: {{reason}}',
+    forever: 'You cannot post, answer or upload files, with no end date. Reason: {{reason}}',
+  },
   legal: {
     updatedOn: 'Updated on {{date}}',
     seeAlso: 'See also:',
