@@ -3,7 +3,7 @@ import { Suspense, useRef, useState } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { appRoutes } from '../../../app/appRoutes'
 import { useAuth } from '../../auth/hooks/authState'
-import { ApiError } from '../../../shared/api/client'
+import { getActionError } from '../../../shared/hooks/useActionFeedback'
 import { ThemeModeToggle } from '../../../shared/layout/ThemeModeToggle'
 import { AdminFeedback } from './AdminFeedback'
 import { AdminNavigation } from './AdminNavigation'
@@ -30,7 +30,7 @@ export const AdminLayout = () => {
       navigate(appRoutes.home)
     } catch (requestError) {
       setError(
-        requestError instanceof ApiError ? requestError.message : 'Không thể đăng xuất. Vui lòng thử lại.',
+        getActionError(requestError, 'Không thể đăng xuất. Vui lòng thử lại.'),
       )
     } finally {
       setIsLoggingOut(false)

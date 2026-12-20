@@ -7,7 +7,7 @@ import Typography from '@mui/material/Typography'
 import { useState } from 'react'
 import { useAnswerWrites } from '../hooks/answers'
 import type { Answer } from '../types/answers'
-import { ApiError } from '../../../shared/api/client'
+import { getActionError } from '../../../shared/hooks/useActionFeedback'
 import { useDiscardGuard } from '../../../shared/feedback/useDiscardGuard'
 import { ProfanityNotice } from '../../moderation/components/ProfanityNotice'
 import { useContentCheck } from '../../moderation/hooks/moderation'
@@ -46,7 +46,7 @@ export const AnswerEditDialog = ({ answer, onClose, onUpdated }: {
     if (!content?.trim() || editor.editor.isEmpty) { setError(t('form.emptyEdit')); return }
     setIsSaving(true); setError(null)
     try { onUpdated(await writes.update(answer.topicId, answer.id, content)) }
-    catch (requestError) { setError(requestError instanceof ApiError ? requestError.message : t('form.editError')) }
+    catch (requestError) { setError(getActionError(requestError, t('form.editError'))) }
     finally { setIsSaving(false) }
   }
   return (

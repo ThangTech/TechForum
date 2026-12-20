@@ -11,5 +11,9 @@ export const formatNumber = (value: number, options?: Intl.NumberFormatOptions):
 export const formatDate = (value: string | number | Date, options: Intl.DateTimeFormatOptions): string =>
   new Intl.DateTimeFormat(currentLocale(), options).format(new Date(value))
 
+// Ngày và giờ ngắn gọn, ví dụ "16:48 20 thg 12, 2026".
+export const formatShortDateTime = (value: string): string =>
+  formatDate(value, { dateStyle: 'medium', timeStyle: 'short' })
+
 // Ngày và giờ đầy đủ, như Date.toLocaleString (dùng cho title khi rê chuột lên thời gian).
 export const formatDateTime = (value: string | number | Date): string => new Date(value).toLocaleString(currentLocale())

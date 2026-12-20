@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ApiError } from '../../../shared/api/client'
+import { getActionError } from '../../../shared/hooks/useActionFeedback'
 import { useAuth } from '../../auth/hooks/authState'
 import { openAuthDialog } from '../../auth/store/authDialogStore'
 import { useToast } from '../../../shared/feedback/toastState'
@@ -37,7 +37,7 @@ export const useTopicShare = (topicId: string, title: string) => {
     } catch (requestError) {
       // Người dùng tự đóng bảng chia sẻ thì không phải lỗi.
       if (requestError instanceof DOMException && requestError.name === 'AbortError') return
-      showToast(requestError instanceof ApiError ? requestError.message : i18n.t('interactions:share.error'), 'error')
+      showToast(getActionError(requestError, i18n.t('interactions:share.error')), 'error')
     } finally {
       setIsSharing(false)
     }

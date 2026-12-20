@@ -8,9 +8,7 @@ import { Pager } from '../../../shared/components/Pager'
 import { Panel } from '../../../shared/components/Panel'
 import { PanelList } from '../../../shared/components/PanelList'
 import { useTranslation } from 'react-i18next'
-import { formatDate as formatLocalDate } from '../../../shared/i18n/format'
-
-const formatDate = (value: string) => formatLocalDate(value, { dateStyle: 'medium', timeStyle: 'short' })
+import { formatShortDateTime } from '../../../shared/i18n/format'
 
 export const ActivityList = ({ data, onPageChange }: { data: ActivityPage; onPageChange: (page: number) => void }) => {
   const { t } = useTranslation('members')
@@ -36,7 +34,7 @@ export const ActivityList = ({ data, onPageChange }: { data: ActivityPage; onPag
               </MuiLink>
               <Typography color="text.secondary" sx={{ mt: 0.5 }} variant="body2">{item.description}</Typography>
               <Typography color="text.secondary" component="time" dateTime={item.occurredAtUtc} sx={{ display: 'block', mt: 1, fontSize: '0.75rem' }}>
-                {formatDate(item.occurredAtUtc)}
+                {formatShortDateTime(item.occurredAtUtc)}
               </Typography>
             </Box>
           ))}

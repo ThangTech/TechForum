@@ -16,6 +16,7 @@ import type { Answer, AnswerPage } from '../types/answers'
 import { setAnswerVote } from '../../interactions/api/votes'
 import type { VoteState } from '../../interactions/types/votes'
 import { ApiError } from '../../../shared/api/client'
+import { getActionError } from '../../../shared/hooks/useActionFeedback'
 import { useAuth } from '../../auth/hooks/authState'
 import { appRoutes } from '../../../app/appRoutes'
 import { CheckCircleIcon, PencilIcon, ReplyIcon, TrashIcon } from '../../../shared/components/ActionIcons'
@@ -26,7 +27,7 @@ import { ReportAction } from '../../reports/components/ReportAction'
 import { ConfirmDialog } from '../../../shared/feedback/ConfirmDialog'
 import { AnswerEditDialog, AnswerForm } from './LazyAnswerForms'
 import { useTranslation } from 'react-i18next'
-import { formatDate } from '../../../shared/i18n/format'
+import { formatShortDateTime } from '../../../shared/i18n/format'
 
 interface AnswerListProps {
   acceptingAnswerId: string | null
@@ -45,8 +46,6 @@ interface AnswerListProps {
   onReplyCreated: (answer: Answer) => void
   onUpdated: (answer: Answer) => void
 }
-
-const formatDateTime = (value: string) => formatDate(value, { dateStyle: 'medium', timeStyle: 'short' })
 
 // Border colour of an answer card: green when accepted, light blue for a reply, grey otherwise.
 const getAnswerBorderColor = (answer: Answer) => {
@@ -105,7 +104,7 @@ export const AnswerList = ({
       onVoteChanged(answer.id, await setAnswerVote(answer.topicId, answer.id, getNextVote(answer.myVote, direction)))
     } catch (requestError) {
       if (requestError instanceof ApiError && requestError.status === 401) onLoginRequired()
-      setActionError(requestError instanceof ApiError ? requestError.message : t('list.voteError'))
+      setActionError(getActionError(requestError, t('list.voteError')))
     } finally {
       setScoringAnswerId(null)
     }
@@ -115,7 +114,7 @@ export const AnswerList = ({
     if (!deleting || isDeleting) return
     setIsDeleting(true); setActionError(null)
     try { await writes.remove(deleting.topicId, deleting.id); onDeleted(deleting.id); setDeleting(null) }
-    catch (requestError) { setActionError(requestError instanceof ApiError ? requestError.message : t('list.deleteError')); setDeleting(null) }
+    catch (requestError) { setActionError(getActionError(requestError, t('list.deleteError'))); setDeleting(null) }
     finally { setIsDeleting(false) }
   }
   if (data.items.length === 0) {
@@ -172,8 +171,8 @@ export const AnswerList = ({
                     {answer.author.displayName}
                   </MuiLink>
                   <span aria-hidden="true">·</span>
-                  <time dateTime={answer.createdAtUtc}>{formatDateTime(answer.createdAtUtc)}</time>
-                  {answer.updatedAtUtc && <Typography component="span" sx={{ fontSize: '0.75rem' }} title={formatDateTime(answer.updatedAtUtc)}>{t('list.edited')}</Typography>}
+                  <time dateTime={answer.createdAtUtc}>{formatShortDateTime(answer.createdAtUtc)}</time>
+                  {answer.updatedAtUtc && <Typography component="span" sx={{ fontSize: '0.75rem' }} title={formatShortDateTime(answer.updatedAtUtc)}>{t('list.edited')}</Typography>}
                   {answer.isAccepted && (
                     <Chip label={t('list.accepted')} size="small" sx={{ bgcolor: 'success.light', color: 'success.main', fontWeight: 700 }} />
                   )}

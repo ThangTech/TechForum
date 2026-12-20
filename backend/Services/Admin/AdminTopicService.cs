@@ -67,7 +67,7 @@ public sealed class AdminTopicService : IAdminTopicService
             return Result<AdminTopicDto>.Fail(ErrorType.Validation, null, "Hành động kiểm duyệt không hợp lệ.", "action");
         }
         var reason = request.Reason?.Trim();
-        if (string.IsNullOrWhiteSpace(reason) || reason.Length > 1000)
+        if (!ModerationReason.IsValid(reason))
         {
             return Result<AdminTopicDto>.Fail(ErrorType.Validation, null, "Lý do phải có từ 1 đến 1.000 ký tự.", "reason");
         }

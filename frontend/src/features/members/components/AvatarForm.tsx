@@ -3,7 +3,7 @@ import Button from '@mui/material/Button'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { useState, type ChangeEvent } from 'react'
-import { ApiError } from '../../../shared/api/client'
+import { getActionError } from '../../../shared/hooks/useActionFeedback'
 import { Panel } from '../../../shared/components/Panel'
 import { useToast } from '../../../shared/feedback/toastState'
 import { UserAvatar } from './UserAvatar'
@@ -29,7 +29,7 @@ export const AvatarForm = ({ avatarUrl, displayName, onDelete, onUpload }: Avata
     setIsBusy(true)
     setError(null)
     try { await onUpload(file); showToast(t('avatar.changed')) }
-    catch (requestError) { setError(requestError instanceof ApiError ? requestError.message : t('avatar.changeError')) }
+    catch (requestError) { setError(getActionError(requestError, t('avatar.changeError'))) }
     finally { setIsBusy(false) }
   }
 
@@ -38,7 +38,7 @@ export const AvatarForm = ({ avatarUrl, displayName, onDelete, onUpload }: Avata
     setIsBusy(true)
     setError(null)
     try { await onDelete(); showToast(t('avatar.deleted')) }
-    catch (requestError) { setError(requestError instanceof ApiError ? requestError.message : t('avatar.deleteError')) }
+    catch (requestError) { setError(getActionError(requestError, t('avatar.deleteError'))) }
     finally { setIsBusy(false) }
   }
 

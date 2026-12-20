@@ -3,7 +3,7 @@ import Typography from '@mui/material/Typography'
 import { ActionMenu, type ActionMenuItem } from '../../../shared/components/ActionMenu'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ApiError } from '../../../shared/api/client'
+import { getActionError } from '../../../shared/hooks/useActionFeedback'
 import { useAuth } from '../../auth/hooks/authState'
 import { appRoutes } from '../../../app/appRoutes'
 import { UserAvatar } from './UserAvatar'
@@ -26,7 +26,7 @@ export const AccountMenu = () => {
       await logout()
       navigate(appRoutes.home, { replace: true })
     } catch (requestError) {
-      setError(requestError instanceof ApiError ? requestError.message : t('menu.logoutError'))
+      setError(getActionError(requestError, t('menu.logoutError')))
     } finally {
       setIsLoggingOut(false)
     }

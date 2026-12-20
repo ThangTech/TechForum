@@ -11,6 +11,7 @@ import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import type { Answer, AnswerPage, AnswerSort } from '../types/answers'
 import { ApiError } from '../../../shared/api/client'
+import { getActionError } from '../../../shared/hooks/useActionFeedback'
 import { useAuth } from '../../auth/hooks/authState'
 import { answerKeys, useAnswers, useAnswerWrites } from '../hooks/answers'
 import { isInitialLoading } from '../../../shared/query/status'
@@ -72,9 +73,7 @@ export const DiscussionSection = ({
   const requestError = answersQuery.error
   const isTargetUnavailable = aroundAnswerId !== undefined &&
     requestError instanceof ApiError && requestError.status === 404
-  const error = requestError === null
-    ? null
-    : requestError instanceof ApiError ? requestError.message : t('discussion.loadError')
+  const error = requestError === null ? null : getActionError(requestError, t('discussion.loadError'))
   const totalItems = data?.totalItems
   useEffect(() => {
     if (totalItems !== undefined) onTotalChange?.(totalItems)
@@ -168,11 +167,7 @@ export const DiscussionSection = ({
       if (requestError instanceof ApiError && requestError.status === 401) {
         openAuthDialog()
       }
-      setActionError(
-        requestError instanceof ApiError
-          ? requestError.message
-          : t('discussion.acceptError'),
-      )
+      setActionError(getActionError(requestError, t('discussion.acceptError')))
     }
   }
 

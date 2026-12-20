@@ -6,7 +6,7 @@ import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import { useState } from 'react'
-import { ApiError } from '../../../shared/api/client'
+import { getActionError } from '../../../shared/hooks/useActionFeedback'
 import type { SkillTag } from '../types/profiles'
 import type { Tag } from '../../catalog/types/tags'
 import { useMySkills, useSaveMySkills } from '../hooks/profiles'
@@ -39,7 +39,7 @@ const SkillsEditor = ({ tags, saved }: SkillsEditorProps) => {
       const result = await saveSkills.mutateAsync(selected.map((tag) => tag.id))
       showToast(result.length === 0 ? t('skillsForm.cleared') : t('skillsForm.saved'))
     } catch (requestError) {
-      setError(requestError instanceof ApiError ? requestError.message : t('skillsForm.error'))
+      setError(getActionError(requestError, t('skillsForm.error')))
     }
   }
 

@@ -64,7 +64,7 @@ public sealed class AdminAccountService : IAdminAccountService
     {
         var isLocked = request.IsLocked;
         var reason = request.Reason?.Trim();
-        if (isLocked && (string.IsNullOrWhiteSpace(reason) || reason.Length > 1000))
+        if (isLocked && !ModerationReason.IsValid(reason))
         {
             return Result<AdminAccountDto>.Fail(ErrorType.Validation, null, "Lý do khóa phải có từ 1 đến 1.000 ký tự.", "reason");
         }
@@ -88,7 +88,7 @@ public sealed class AdminAccountService : IAdminAccountService
             return Result<AdminAccountDto>.Fail(ErrorType.Conflict, "Không thể khóa tài khoản", "Không thể khóa tài khoản quản trị viên từ chức năng này.");
         }
 
-        var wasLocked = user.LockoutEnd.HasValue && user.LockoutEnd.Value > timeProvider.GetUtcNow();
+        var wasLocked = IsLocked(user);
         var result = await accountRepository.SetLockedAsync(user, isLocked, request.LockoutEndUtc, reason,
             new AdminAuditLog
             {
@@ -117,7 +117,7 @@ public sealed class AdminAccountService : IAdminAccountService
         var now = timeProvider.GetUtcNow();
         var isMuted = request.IsMuted;
         var reason = request.Reason?.Trim();
-        if (isMuted && (string.IsNullOrWhiteSpace(reason) || reason.Length > 1000))
+        if (isMuted && !ModerationReason.IsValid(reason))
         {
             return Result<AdminAccountDto>.Fail(ErrorType.Validation, null, "Lý do cấm đăng bài phải có từ 1 đến 1.000 ký tự.", "reason");
         }
@@ -175,7 +175,7 @@ public sealed class AdminAccountService : IAdminAccountService
         CancellationToken cancellationToken)
     {
         var reason = request.Reason?.Trim();
-        if (string.IsNullOrWhiteSpace(reason) || reason.Length > 1000)
+        if (!ModerationReason.IsValid(reason))
         {
             return Result<AdminAccountDto>.Fail(ErrorType.Validation, null, "Lý do phải có từ 1 đến 1.000 ký tự.", "reason");
         }
@@ -194,7 +194,7 @@ public sealed class AdminAccountService : IAdminAccountService
         {
             return await LoadAsync(user.Id, cancellationToken);
         }
-        if (request.IsAdministrator && (!user.EmailConfirmed || (user.LockoutEnd.HasValue && user.LockoutEnd > timeProvider.GetUtcNow())))
+        if (request.IsAdministrator && (!user.EmailConfirmed || IsLocked(user)))
         {
             return Result<AdminAccountDto>.Fail(ErrorType.Conflict, "Không thể cấp quyền",
                 "Chỉ cấp quyền quản trị cho tài khoản đã xác minh email và không bị khóa.");
@@ -245,19 +245,25 @@ public sealed class AdminAccountService : IAdminAccountService
             : Result<AdminAccountDto>.Success(Map(data));
     }
 
+    private bool IsLocked(ApplicationUser user)
+    {
+        return user.LockoutEnd > timeProvider.GetUtcNow();
+    }
+
     private AdminAccountDto Map(AdminAccountData data)
     {
         var user = data.User;
+        var isLocked = IsLocked(user);
         return new(
             user.Id,
             user.DisplayName,
             user.Email ?? string.Empty,
             user.CreatedAtUtc,
-            user.LockoutEnd.HasValue && user.LockoutEnd.Value > timeProvider.GetUtcNow(),
+            isLocked,
             data.IsAdministrator,
-            user.LockoutEnd.HasValue && user.LockoutEnd.Value > timeProvider.GetUtcNow() ? user.LockReason : null,
-            !user.LockoutEnd.HasValue || user.LockoutEnd <= timeProvider.GetUtcNow() || user.LockoutEnd == DateTimeOffset.MaxValue
-                ? null : user.LockoutEnd,
+            isLocked ? user.LockReason : null,
+            // Khóa vô thời hạn được lưu bằng MaxValue, trả về null cho trang quản trị.
+            isLocked && user.LockoutEnd != DateTimeOffset.MaxValue ? user.LockoutEnd : null,
             data.ActiveMute is null ? null : new MuteDto(data.ActiveMute.Reason, data.ActiveMute.ExpiresAtUtc),
             user.EmailConfirmed,
             data.TopicCount,

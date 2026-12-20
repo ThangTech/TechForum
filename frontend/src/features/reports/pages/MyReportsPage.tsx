@@ -17,14 +17,13 @@ import { PanelList } from '../../../shared/components/PanelList'
 import { AsyncStatePanel } from '../../../shared/feedback/AsyncStatePanel'
 import { useMyReportsPage } from '../hooks/useMyReportsPage'
 import { useTranslation } from 'react-i18next'
-import { formatDate as formatLocalDate } from '../../../shared/i18n/format'
+import { formatShortDateTime } from '../../../shared/i18n/format'
 
 const statusTones: Record<ReportStatus, BadgeTone> = {
   pending: 'amber',
   accepted: 'green',
   rejected: 'neutral',
 }
-const formatDate = (value: string) => formatLocalDate(value, { dateStyle: 'medium', timeStyle: 'short' })
 
 // Long texts typed by members keep their line breaks and wrap instead of overflowing.
 const longTextSx = { lineHeight: '1.5rem', whiteSpace: 'pre-wrap', overflowWrap: 'break-word' } as const
@@ -102,13 +101,13 @@ export const MyReportsPage = () => {
                     {item.details && (
                       <Typography color="text.secondary" sx={{ ...longTextSx, mt: 0.5 }} variant="body2">{item.details}</Typography>
                     )}
-                    <Typography color="text.secondary" sx={{ mt: 1.5, fontSize: '0.75rem' }}>{t('mine.sentAt', { time: formatDate(item.createdAtUtc) })}</Typography>
+                    <Typography color="text.secondary" sx={{ mt: 1.5, fontSize: '0.75rem' }}>{t('mine.sentAt', { time: formatShortDateTime(item.createdAtUtc) })}</Typography>
                     {item.resolutionNote && (
                       <Box sx={{ mt: 2, p: 2, borderLeft: 2, borderColor: 'primary.main', bgcolor: 'var(--color-subtle)' }}>
                         <Typography component="h3" sx={{ color: 'text.primary', fontSize: '0.875rem', fontWeight: 700 }}>{t('mine.result')}</Typography>
                         <Typography sx={{ ...longTextSx, mt: 0.5, color: 'text.primary' }} variant="body2">{item.resolutionNote}</Typography>
                         {item.resolvedAtUtc && (
-                          <Typography color="text.secondary" sx={{ mt: 1, fontSize: '0.75rem' }}>{t('mine.resolvedAt', { time: formatDate(item.resolvedAtUtc) })}</Typography>
+                          <Typography color="text.secondary" sx={{ mt: 1, fontSize: '0.75rem' }}>{t('mine.resolvedAt', { time: formatShortDateTime(item.resolvedAtUtc) })}</Typography>
                         )}
                       </Box>
                     )}
