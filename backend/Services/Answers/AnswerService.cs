@@ -16,6 +16,7 @@ public sealed partial class AnswerService : IAnswerService
     private readonly TimeProvider timeProvider;
     private readonly IPostingRateLimiter postingRateLimiter;
     private readonly IAnswerImageService answerImages;
+    private readonly IMentionService mentionService;
 
     public AnswerService(
         IAnswerRepository answerRepository,
@@ -24,7 +25,8 @@ public sealed partial class AnswerService : IAnswerService
         IContentSanitizer contentSanitizer,
         TimeProvider timeProvider,
         IPostingRateLimiter postingRateLimiter,
-        IAnswerImageService answerImages)
+        IAnswerImageService answerImages,
+        IMentionService mentionService)
     {
         this.answerRepository = answerRepository;
         this.topicRepository = topicRepository;
@@ -33,6 +35,7 @@ public sealed partial class AnswerService : IAnswerService
         this.timeProvider = timeProvider;
         this.postingRateLimiter = postingRateLimiter;
         this.answerImages = answerImages;
+        this.mentionService = mentionService;
     }
 
     public async Task<PagedResultDto<AnswerDto>?> GetPublicPageAsync(
@@ -162,6 +165,8 @@ public sealed partial class AnswerService : IAnswerService
                 topic.Title,
                 cancellationToken);
         }
+        // Người vừa nhận thông báo có câu trả lời thì không cần báo thêm là được nhắc tên.
+        await mentionService.NotifyAsync(answer, topic.Title, [notificationRecipientId], cancellationToken);
         var replyingTo = parentAnswer is null
             ? null
             : new TopicAuthorDto(parentAnswer.Author.Id, parentAnswer.Author.DisplayName);
@@ -251,9 +256,12 @@ public sealed partial class AnswerService : IAnswerService
         }
 
         await answerImages.AttachAsync(answer, images.Value!, isNew: false, cancellationToken);
+        // Sửa câu trả lời thì chỉ báo cho người mới được nhắc thêm.
+        var alreadyMentionedIds = MentionParser.FindUserIds(answer.BodyHtml);
         answer.BodyHtml = sanitizedBody;
         answer.UpdatedAtUtc = timeProvider.GetUtcNow();
         await answerRepository.SaveChangesAsync(cancellationToken);
+        await mentionService.NotifyAsync(answer, answer.Topic.Title, alreadyMentionedIds, cancellationToken);
         var voteState = await GetVoteStateAsync(answer.Id, authorId, cancellationToken);
         return Result<AnswerDto>.Success(MapAnswer(
             answer, AcceptedAnswerIdFor(answer.Topic), voteState: voteState));

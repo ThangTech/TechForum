@@ -6,6 +6,7 @@ import DialogTitle from '@mui/material/DialogTitle'
 import Typography from '@mui/material/Typography'
 import { useState } from 'react'
 import { useAnswerWrites } from '../hooks/answers'
+import { useMentionPicker } from '../hooks/useMentionPicker'
 import type { Answer } from '../types/answers'
 import { getActionError } from '../../../shared/hooks/useActionFeedback'
 import { useDiscardGuard } from '../../../shared/feedback/useDiscardGuard'
@@ -29,12 +30,14 @@ export const AnswerEditDialog = ({ answer, onClose, onUpdated }: {
   // null: chưa sửa gì (TipTap có thể đổi cách viết HTML cũ khi mở, không tính là đã sửa).
   const isDirty = content !== null
   const contentCheck = useContentCheck({ bodyHtml: content ?? answer.bodyHtml })
+  const mentionPicker = useMentionPicker(answer.topicId)
   const editor = useRichTextEditor({
     value: answer.bodyHtml,
     onChange: setContent,
     mediaUsage: 'answer',
     characterLimit: 20_000,
     label: t('form.editLabel'),
+    extraExtensions: [mentionPicker.extension],
   })
   const { requestClose, discardDialog } = useDiscardGuard(isDirty, onClose)
   const closeIfIdle = () => {
@@ -54,7 +57,7 @@ export const AnswerEditDialog = ({ answer, onClose, onUpdated }: {
     <Dialog open onClose={(_, reason) => { if (reason !== 'backdropClick') closeIfIdle() }} maxWidth={false} slotProps={{ paper: { 'aria-label': t('form.editTitle'), sx: { width: 680, maxWidth: 'calc(100% - 32px)' } } }}>
       <DialogTitle sx={{ px: 3, pt: 3, pb: 0, color: 'var(--color-heading)', fontSize: '1.25rem', fontWeight: 800 }}>{t('form.editTitle')}</DialogTitle>
       <DialogContent sx={{ px: 3, pt: 2.5, pb: 0 }}>
-        <AnswerEditor editor={editor} />
+        <AnswerEditor editor={editor} mentionPicker={mentionPicker} />
         <ProfanityNotice labels={{ ...defaultFieldLabels(), bodyHtml: t('form.bodyName') }} result={contentCheck.result} />
         {error && <Typography color="error" role="alert" sx={{ mt: 1.5 }} variant="body2">{error}</Typography>}
       </DialogContent>

@@ -20,7 +20,7 @@ Trang web: **https://www.techforum.id.vn** · Giao diện tiếng Việt và ti�
 - Đăng ký bằng email hoặc Google, xác minh email, đặt lại mật khẩu.
 - Viết bài bằng trình soạn thảo có ảnh, video và code; bản nháp tự lưu.
 - Đặt câu hỏi, có gợi ý những câu tương tự đã được hỏi.
-- Trả lời, phản hồi, chọn câu trả lời đúng cho câu hỏi của mình.
+- Trả lời, phản hồi, nhắc tên người khác bằng `@`, chọn câu trả lời đúng cho câu hỏi của mình.
 - Bình chọn, lưu bài, theo dõi tác giả, tích điểm danh tiếng.
 - Nhận thông báo ngay khi có người trả lời, bình chọn hoặc theo dõi, không cần tải lại trang.
 - Xem số liệu bài của mình ở Trung tâm sáng tác.

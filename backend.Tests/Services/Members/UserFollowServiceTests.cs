@@ -105,6 +105,7 @@ public sealed class UserFollowServiceTests
         public Task AddMediaReviewedAsync(string recipientId, Guid topicId, string topicTitle, MediaReviewOutcome outcome, bool isVideo, string? reason, CancellationToken cancellationToken) =>
             Task.CompletedTask;
         public List<(string Recipient, string Follower, string Name)> Followers { get; } = [];
+        public Task AddMentionAsync(string recipientId, Guid topicId, Guid answerId, string authorName, string topicTitle, CancellationToken cancellationToken) => Task.CompletedTask;
         public Task AddNewFollowerAsync(string recipientId, string followerId, string followerName, CancellationToken cancellationToken)
         {
             Followers.Add((recipientId, followerId, followerName));

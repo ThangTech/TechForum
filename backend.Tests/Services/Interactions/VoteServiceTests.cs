@@ -565,6 +565,7 @@ public sealed class VoteServiceTests
         public Task<NotificationPageDto> GetPageAsync(string userId, bool unreadOnly, int page, int pageSize, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task AddAcceptedAnswerAsync(string recipientId, Guid topicId, Guid answerId, string topicTitle, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task AddNewAnswerAsync(string recipientId, Guid topicId, Guid answerId, string answerAuthorId, string answerAuthorName, string topicTitle, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task AddMentionAsync(string recipientId, Guid topicId, Guid answerId, string authorName, string topicTitle, CancellationToken cancellationToken) => Task.CompletedTask;
         public Task AddNewFollowerAsync(string recipientId, string followerId, string followerName, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task AddMediaReviewedAsync(string recipientId, Guid topicId, string topicTitle, MediaReviewOutcome outcome, bool isVideo, string? reason, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task MarkAllReadAsync(string userId, CancellationToken cancellationToken) => throw new NotSupportedException();

@@ -28,6 +28,15 @@ public interface INotificationService
         string topicTitle,
         CancellationToken cancellationToken);
 
+    // Mỗi người chỉ được báo một lần cho mỗi câu trả lời.
+    Task AddMentionAsync(
+        string recipientId,
+        Guid topicId,
+        Guid answerId,
+        string authorName,
+        string topicTitle,
+        CancellationToken cancellationToken);
+
     // Chỉ báo bình chọn tốt, mỗi người một lần cho mỗi nội dung. answerId để trống khi bình chọn cho bài.
     Task AddUpvoteAsync(
         string recipientId,

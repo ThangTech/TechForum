@@ -262,6 +262,20 @@
   overflow-wrap: normal;
 }
 
+/* Tên thành viên được nhắc bằng @ trong câu trả lời. */
+.reading-content a[data-type='mention'] {
+  padding: 1px 4px;
+  border-radius: 4px;
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.reading-content a[data-type='mention']:hover {
+  text-decoration: underline;
+}
+
 .reading-content code {
   font-family: var(--font-mono);
 }

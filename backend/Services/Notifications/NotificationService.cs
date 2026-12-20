@@ -80,6 +80,31 @@ public sealed class NotificationService : INotificationService
         }, cancellationToken);
     }
 
+    public async Task AddMentionAsync(
+        string recipientId,
+        Guid topicId,
+        Guid answerId,
+        string authorName,
+        string topicTitle,
+        CancellationToken cancellationToken)
+    {
+        var added = await notificationRepository.AddIfMissingAsync(new Notification
+        {
+            UserId = recipientId,
+            Type = "mention",
+            Title = "Bạn được nhắc tên",
+            Message = $"{authorName} đã nhắc đến bạn trong “{topicTitle}”.",
+            Link = $"/topics/{topicId}#answer-{answerId}",
+            SourceKey = $"mention:{answerId}",
+            CreatedAtUtc = timeProvider.GetUtcNow()
+        }, cancellationToken);
+
+        if (added)
+        {
+            await notificationRepository.SaveChangesAsync(cancellationToken);
+        }
+    }
+
     public async Task AddUpvoteAsync(
         string recipientId,
         string voterId,

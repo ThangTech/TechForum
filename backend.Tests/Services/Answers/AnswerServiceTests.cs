@@ -22,7 +22,7 @@ public sealed class AnswerServiceTests
         };
         var service = new AnswerService(answerRepository,
             new FakeTopicRepository(topic), new FakeNotificationService(),
-            new PlainTextSanitizer(), TimeProvider.System, new UnlimitedPostingRateLimiter(), NoImages());
+            new PlainTextSanitizer(), TimeProvider.System, new UnlimitedPostingRateLimiter(), NoImages(), new FakeMentionService());
 
         var result = await service.GetPublicPageAsync(TestIds.Id(1), new AnswerQuery(), CancellationToken.None);
 
@@ -39,7 +39,7 @@ public sealed class AnswerServiceTests
         };
         var service = new AnswerService(answerRepository,
             new FakeTopicRepository(CreateTopic()), new FakeNotificationService(),
-            new PlainTextSanitizer(), TimeProvider.System, new UnlimitedPostingRateLimiter(), NoImages());
+            new PlainTextSanitizer(), TimeProvider.System, new UnlimitedPostingRateLimiter(), NoImages(), new FakeMentionService());
 
         var result = await service.GetPublicPageAsync(TestIds.Id(1),
             new AnswerQuery { Page = 1, PageSize = 20, AroundAnswerId = TestIds.Id(41) }, CancellationToken.None);
@@ -63,7 +63,7 @@ public sealed class AnswerServiceTests
         answer.Score = score;
         var repository = new FakeAnswerRepository(answer) { PageResult = new AnswerPage([answer], 1, 1) };
         var service = new AnswerService(repository, new FakeTopicRepository(CreateTopic()), new FakeNotificationService(),
-            new PlainTextSanitizer(), TimeProvider.System, new UnlimitedPostingRateLimiter(), NoImages());
+            new PlainTextSanitizer(), TimeProvider.System, new UnlimitedPostingRateLimiter(), NoImages(), new FakeMentionService());
 
         var item = Assert.Single((await service.GetPublicPageAsync(TestIds.Id(1), new AnswerQuery(), CancellationToken.None))!.Items);
 
@@ -77,7 +77,7 @@ public sealed class AnswerServiceTests
         var answerRepository = new FakeAnswerRepository { PageResult = null };
         var service = new AnswerService(answerRepository,
             new FakeTopicRepository(CreateTopic()), new FakeNotificationService(),
-            new PlainTextSanitizer(), TimeProvider.System, new UnlimitedPostingRateLimiter(), NoImages());
+            new PlainTextSanitizer(), TimeProvider.System, new UnlimitedPostingRateLimiter(), NoImages(), new FakeMentionService());
 
         var result = await service.GetPublicPageAsync(TestIds.Id(1),
             new AnswerQuery { AroundAnswerId = TestIds.Id(41) }, CancellationToken.None);
@@ -99,7 +99,7 @@ public sealed class AnswerServiceTests
         var answerRepository = new FakeAnswerRepository();
         var service = new AnswerService(answerRepository,
             new FakeTopicRepository(topic), new FakeNotificationService(),
-            new PlainTextSanitizer(), TimeProvider.System, new UnlimitedPostingRateLimiter(), NoImages());
+            new PlainTextSanitizer(), TimeProvider.System, new UnlimitedPostingRateLimiter(), NoImages(), new FakeMentionService());
 
         var result = await service.GetPublicPageAsync(TestIds.Id(1),
             new AnswerQuery { AroundAnswerId = TestIds.Id(41) }, CancellationToken.None);
@@ -114,7 +114,7 @@ public sealed class AnswerServiceTests
         var topic = CreateTopic();
         var repository = new FakeAnswerRepository(CreateAnswer(TestIds.Id(10), "member-a"));
         var service = new AnswerService(repository, new FakeTopicRepository(topic), new FakeNotificationService(),
-            new PlainTextSanitizer(), TimeProvider.System, new UnlimitedPostingRateLimiter(), NoImages());
+            new PlainTextSanitizer(), TimeProvider.System, new UnlimitedPostingRateLimiter(), NoImages(), new FakeMentionService());
 
         var result = await service.AcceptAsync(TestIds.Id(1), TestIds.Id(10), topic.AuthorId, CancellationToken.None);
 
@@ -129,7 +129,7 @@ public sealed class AnswerServiceTests
         topic.AcceptedAnswerId = TestIds.Id(9);
         var repository = new FakeAnswerRepository(CreateAnswer(TestIds.Id(9), "member-b"), CreateAnswer(TestIds.Id(10), "member-a"));
         var service = new AnswerService(repository, new FakeTopicRepository(topic), new FakeNotificationService(),
-            new PlainTextSanitizer(), TimeProvider.System, new UnlimitedPostingRateLimiter(), NoImages());
+            new PlainTextSanitizer(), TimeProvider.System, new UnlimitedPostingRateLimiter(), NoImages(), new FakeMentionService());
 
         await service.AcceptAsync(TestIds.Id(1), TestIds.Id(10), topic.AuthorId, CancellationToken.None);
 
@@ -145,7 +145,7 @@ public sealed class AnswerServiceTests
         topic.AcceptedAnswerId = TestIds.Id(10);
         var repository = new FakeAnswerRepository(CreateAnswer(TestIds.Id(10), "member-a"));
         var service = new AnswerService(repository, new FakeTopicRepository(topic), new FakeNotificationService(),
-            new PlainTextSanitizer(), TimeProvider.System, new UnlimitedPostingRateLimiter(), NoImages());
+            new PlainTextSanitizer(), TimeProvider.System, new UnlimitedPostingRateLimiter(), NoImages(), new FakeMentionService());
 
         await service.AcceptAsync(TestIds.Id(1), TestIds.Id(10), topic.AuthorId, CancellationToken.None);
 
@@ -158,7 +158,7 @@ public sealed class AnswerServiceTests
         var topic = CreateTopic();
         var repository = new FakeAnswerRepository(CreateAnswer(TestIds.Id(10), topic.AuthorId));
         var service = new AnswerService(repository, new FakeTopicRepository(topic), new FakeNotificationService(),
-            new PlainTextSanitizer(), TimeProvider.System, new UnlimitedPostingRateLimiter(), NoImages());
+            new PlainTextSanitizer(), TimeProvider.System, new UnlimitedPostingRateLimiter(), NoImages(), new FakeMentionService());
 
         await service.AcceptAsync(TestIds.Id(1), TestIds.Id(10), topic.AuthorId, CancellationToken.None);
 
@@ -172,7 +172,7 @@ public sealed class AnswerServiceTests
         topic.AcceptedAnswerId = TestIds.Id(9);
         var service = new AnswerService(new FakeAnswerRepository(CreateAnswer(TestIds.Id(10), "member-a")),
             new FakeTopicRepository(topic), new FakeNotificationService(),
-            new PlainTextSanitizer(), TimeProvider.System, new UnlimitedPostingRateLimiter(), NoImages());
+            new PlainTextSanitizer(), TimeProvider.System, new UnlimitedPostingRateLimiter(), NoImages(), new FakeMentionService());
 
         var result = await service.AcceptAsync(TestIds.Id(1), TestIds.Id(10), "another-member", CancellationToken.None);
 
@@ -187,7 +187,7 @@ public sealed class AnswerServiceTests
         topic.AcceptedAnswerId = TestIds.Id(9);
         var service = new AnswerService(new FakeAnswerRepository(CreateAnswer(TestIds.Id(10), "member-a")),
             new FakeTopicRepository(topic), new FakeNotificationService(),
-            new PlainTextSanitizer(), TimeProvider.System, new UnlimitedPostingRateLimiter(), NoImages());
+            new PlainTextSanitizer(), TimeProvider.System, new UnlimitedPostingRateLimiter(), NoImages(), new FakeMentionService());
 
         var result = await service.AcceptAsync(TestIds.Id(1), TestIds.Id(10), topic.AuthorId, CancellationToken.None);
 
@@ -205,7 +205,7 @@ public sealed class AnswerServiceTests
         topic.IsHiddenByModerator = hidden;
         var service = new AnswerService(new FakeAnswerRepository(CreateAnswer(TestIds.Id(10), "member-a")),
             new FakeTopicRepository(topic), new FakeNotificationService(),
-            new PlainTextSanitizer(), TimeProvider.System, new UnlimitedPostingRateLimiter(), NoImages());
+            new PlainTextSanitizer(), TimeProvider.System, new UnlimitedPostingRateLimiter(), NoImages(), new FakeMentionService());
 
         var result = await service.AcceptAsync(TestIds.Id(1), TestIds.Id(10), topic.AuthorId, CancellationToken.None);
 
@@ -221,7 +221,7 @@ public sealed class AnswerServiceTests
         reply.ParentAnswerId = TestIds.Id(10);
         var service = new AnswerService(new FakeAnswerRepository(reply),
             new FakeTopicRepository(topic), new FakeNotificationService(),
-            new PlainTextSanitizer(), TimeProvider.System, new UnlimitedPostingRateLimiter(), NoImages());
+            new PlainTextSanitizer(), TimeProvider.System, new UnlimitedPostingRateLimiter(), NoImages(), new FakeMentionService());
 
         var result = await service.AcceptAsync(TestIds.Id(1), TestIds.Id(11), topic.AuthorId, CancellationToken.None);
 
@@ -238,7 +238,7 @@ public sealed class AnswerServiceTests
             new FakeTopicRepository(CreateTopic()),
             new FakeNotificationService(),
             new PlainTextSanitizer(),
-            TimeProvider.System, new RefusingPostingRateLimiter(TimeSpan.FromSeconds(42)), NoImages());
+            TimeProvider.System, new RefusingPostingRateLimiter(TimeSpan.FromSeconds(42)), NoImages(), new FakeMentionService());
 
         var result = await service.CreateAsync(
             TestIds.Id(1), "member", new CreateAnswerRequest("<p>Câu trả lời</p>", null), CancellationToken.None);
@@ -257,7 +257,7 @@ public sealed class AnswerServiceTests
             new FakeTopicRepository(CreateTopic()),
             new FakeNotificationService(),
             new PlainTextSanitizer(),
-            TimeProvider.System, limiter, NoImages());
+            TimeProvider.System, limiter, NoImages(), new FakeMentionService());
 
         var result = await service.CreateAsync(
             TestIds.Id(1), "member", new CreateAnswerRequest("   ", null), CancellationToken.None);
@@ -277,7 +277,7 @@ public sealed class AnswerServiceTests
             new FakeTopicRepository(CreateTopic()),
             new FakeNotificationService(),
             new PlainTextSanitizer(),
-            TimeProvider.System, new UnlimitedPostingRateLimiter(), NoImages());
+            TimeProvider.System, new UnlimitedPostingRateLimiter(), NoImages(), new FakeMentionService());
         var formatted = "<p><strong>" + new string('a', letters / 2) + "</strong><code>" + new string('b', letters - letters / 2) + "</code></p>";
 
         var result = await service.CreateAsync(
@@ -300,7 +300,7 @@ public sealed class AnswerServiceTests
             new FakeTopicRepository(CreateTopic()),
             notificationService,
             new PlainTextSanitizer(),
-            TimeProvider.System, new UnlimitedPostingRateLimiter(), NoImages());
+            TimeProvider.System, new UnlimitedPostingRateLimiter(), NoImages(), new FakeMentionService());
 
         var result = await service.CreateAsync(
             TestIds.Id(1),
@@ -432,14 +432,14 @@ public sealed class AnswerServiceTests
     private static AnswerService CreateServiceWithImages(FakeAnswerRepository repository, InMemoryMediaAssetRepository media) =>
         new(repository, new FakeTopicRepository(CreateTopic()), new FakeNotificationService(), new PlainTextSanitizer(),
             TimeProvider.System, new UnlimitedPostingRateLimiter(),
-            new AnswerImageService(media, new FakeContentLimitService(), TestMediaRules.Create()));
+            new AnswerImageService(media, new FakeContentLimitService(), TestMediaRules.Create()), new FakeMentionService());
 
     private static AnswerImageService NoImages() =>
         new(new InMemoryMediaAssetRepository(), new FakeContentLimitService(), TestMediaRules.Create());
 
     private static AnswerService CreateService(FakeAnswerRepository repository, Topic? topic = null) =>
         new(repository, new FakeTopicRepository(topic ?? CreateTopic()), new FakeNotificationService(),
-            new PlainTextSanitizer(), TimeProvider.System, new UnlimitedPostingRateLimiter(), NoImages());
+            new PlainTextSanitizer(), TimeProvider.System, new UnlimitedPostingRateLimiter(), NoImages(), new FakeMentionService());
 
     private static Topic CreateTopic()
     {
@@ -562,6 +562,15 @@ public sealed class AnswerServiceTests
         public Task SaveChangesAsync(CancellationToken cancellationToken) => Task.CompletedTask;
     }
 
+    private sealed class FakeMentionService : IMentionService
+    {
+        public Task<IReadOnlyList<MentionCandidateDto>> SearchAsync(Guid topicId, string viewerId, string? keyword, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<MentionCandidateDto>>([]);
+
+        public Task NotifyAsync(Answer answer, string topicTitle, IReadOnlyCollection<string> skippedUserIds, CancellationToken cancellationToken) =>
+            Task.CompletedTask;
+    }
+
     private sealed class FakeNotificationService : INotificationService
     {
 
@@ -578,6 +587,7 @@ public sealed class AnswerServiceTests
         public Task AddUpvoteAsync(string recipientId, string voterId, string voterName, Guid topicId, Guid? answerId, string topicTitle, CancellationToken cancellationToken) => Task.CompletedTask;
         public Task MarkAllReadAsync(string userId, CancellationToken cancellationToken) => Task.CompletedTask;
         public Task<bool> MarkReadAsync(Guid id, string userId, CancellationToken cancellationToken) => Task.FromResult(false);
+        public Task AddMentionAsync(string recipientId, Guid topicId, Guid answerId, string authorName, string topicTitle, CancellationToken cancellationToken) => Task.CompletedTask;
         public Task AddNewFollowerAsync(string recipientId, string followerId, string followerName, CancellationToken cancellationToken) => Task.CompletedTask;
     }
 }

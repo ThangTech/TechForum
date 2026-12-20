@@ -21,6 +21,8 @@ export const viAnswers = {
     opening: 'Đang mở ô trả lời…',
   },
   editor: {
+    mentionHint: 'Gõ @ để nhắc tên',
+    mentionList: 'Chọn thành viên để nhắc tên',
     label: 'Định dạng câu trả lời',
     inlineCode: 'Code trong dòng',
     image: 'Chèn ảnh (hoặc dán, kéo thả ảnh vào ô)',

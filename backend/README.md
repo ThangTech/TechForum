@@ -712,6 +712,15 @@ rồi mọi thời đại ("Tác giả nổi bật"). Output cache công khai ch
 
 Đây là so từ, không phải AI: "lỗi CORS" và "bị chặn khác domain" cùng nghĩa nhưng không trùng từ nên không được gợi ý.
 
+## Nhắc tên thành viên (@)
+
+- Trong HTML của câu trả lời, mỗi tên là một liên kết: `<a href="/members/{id}" data-type="mention">@Tên</a>`.
+- `GET /api/topics/{topicId}/mentions?keyword=...` (cần đăng nhập): tối đa 6 người. Để trống `keyword` thì trả người đang
+  tham gia bài; có gõ thì tìm mọi thành viên, không phân biệt hoa thường và dấu. Chỉ trả id, tên hiển thị và ảnh đại diện.
+- Sau khi lưu câu trả lời, `MentionService` đọc những người được nhắc (`MentionParser`) và gửi thông báo `mention`. Không
+  báo cho: chính tác giả, người vừa nhận thông báo "câu trả lời mới", id không có thật, và từ người thứ 11 trở đi.
+- Sửa câu trả lời thì chỉ báo cho người mới được nhắc thêm.
+
 ## Trung tâm sáng tác
 
 Cần đăng nhập; mỗi thành viên chỉ xem số liệu nội dung của chính mình (không có output cache).

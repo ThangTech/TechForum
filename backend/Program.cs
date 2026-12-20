@@ -199,6 +199,8 @@ builder.Services.AddScoped<ISitemapService, SitemapService>();
 builder.Services.AddScoped<IShareCardService, ShareCardService>();
 builder.Services.AddScoped<IAnswerRepository, AnswerRepository>();
 builder.Services.AddScoped<IAnswerService, AnswerService>();
+builder.Services.AddScoped<IMentionRepository, MentionRepository>();
+builder.Services.AddScoped<IMentionService, MentionService>();
 builder.Services.AddScoped<IAnswerImageService, AnswerImageService>();
 builder.Services.AddScoped<IPunishmentRepository, PunishmentRepository>();
 builder.Services.AddScoped<IPunishmentService, PunishmentService>();

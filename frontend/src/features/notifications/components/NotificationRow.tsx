@@ -2,7 +2,7 @@ import Box from '@mui/material/Box'
 import ButtonBase from '@mui/material/ButtonBase'
 import Typography from '@mui/material/Typography'
 import { useTranslation } from 'react-i18next'
-import { CheckCircleIcon, CommentActionIcon, FlagIcon, StarActionIcon, ThumbUpIcon } from '../../../shared/components/ActionIcons'
+import { CheckCircleIcon, CommentActionIcon, FlagIcon, ReplyIcon, StarActionIcon, ThumbUpIcon } from '../../../shared/components/ActionIcons'
 import { formatShortDateTime } from '../../../shared/i18n/format'
 import type { NotificationItem } from '../types/notifications'
 
@@ -11,6 +11,7 @@ const iconByType: Record<string, typeof FlagIcon> = {
   'accepted-answer': CheckCircleIcon,
   'new-follower': StarActionIcon,
   upvote: ThumbUpIcon,
+  mention: ReplyIcon,
 }
 
 interface NotificationRowProps {

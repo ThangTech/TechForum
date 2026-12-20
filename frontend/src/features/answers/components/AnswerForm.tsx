@@ -5,6 +5,7 @@ import Typography from '@mui/material/Typography'
 import { useState, type FormEvent } from 'react'
 import { ApiError } from '../../../shared/api/client'
 import { useAnswerWrites } from '../hooks/answers'
+import { useMentionPicker } from '../hooks/useMentionPicker'
 import type { Answer } from '../types/answers'
 import { ProfanityNotice } from '../../moderation/components/ProfanityNotice'
 import { useContentCheck } from '../../moderation/hooks/moderation'
@@ -30,6 +31,7 @@ export const AnswerForm = ({ parentAnswer, topicId, onCreated, onCancel }: Answe
 
   const contentCheck = useContentCheck({ bodyHtml: content })
   const label = parentAnswer ? t('form.replyLabel', { name: parentAnswer.author.displayName }) : t('form.answerLabel')
+  const mentionPicker = useMentionPicker(topicId)
   const editor = useRichTextEditor({
     value: '',
     onChange: setContent,
@@ -37,6 +39,7 @@ export const AnswerForm = ({ parentAnswer, topicId, onCreated, onCancel }: Answe
     characterLimit: 20_000,
     label,
     placeholder: parentAnswer ? t('form.replyPlaceholder') : t('form.answerPlaceholder'),
+    extraExtensions: [mentionPicker.extension],
   })
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -77,7 +80,7 @@ export const AnswerForm = ({ parentAnswer, topicId, onCreated, onCancel }: Answe
       sx={{ p: { xs: 2.5, sm: 3 }, border: 1, borderColor: 'divider', borderRadius: 2, bgcolor: 'background.paper' }}
     >
       <Typography component="h3" sx={{ mb: 1.5, color: 'text.primary', fontSize: '0.875rem', fontWeight: 700 }}>{label}</Typography>
-      <AnswerEditor editor={editor} />
+      <AnswerEditor editor={editor} mentionPicker={mentionPicker} />
       <Stack direction="row" sx={{ mt: 1.5, justifyContent: 'flex-end' }}>
         <Stack direction="row" spacing={1}>
           {onCancel && <Button disabled={isSubmitting} onClick={onCancel} type="button" variant="text">{t('common:confirm.cancel')}</Button>}

@@ -29,6 +29,17 @@ public sealed class ContentSanitizerTests
     }
 
     [Fact]
+    public void Sanitize_KeepsMentionsSoTheMentionedMembersCanBeFound()
+    {
+        const string html = "<p>Nhờ <a href=\"/members/4e36826e-98b3\" data-type=\"mention\">@Trần Mai</a> xem giúp</p>";
+
+        var result = sanitizer.Sanitize(html);
+
+        Assert.Equal(html, result);
+        Assert.Equal(["4e36826e-98b3"], MentionParser.FindUserIds(result));
+    }
+
+    [Fact]
     public void Sanitize_PreservesInternalMediaAndRejectsExternalMediaUrls()
     {
         const string html = """

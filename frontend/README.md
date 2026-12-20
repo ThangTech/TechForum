@@ -346,6 +346,15 @@ Trạng thái giao diện dùng chung nằm trong store Zustand:
 - Không thấy hiệu ứng di chuyển: kiểm tra Windows **Settings → Accessibility → Visual effects → Animation effects**. Tắt mục
   này thì trình duyệt báo "giảm chuyển động" và trang tôn trọng lựa chọn đó.
 
+## Nhắc tên trong câu trả lời
+
+Gõ `@` trong ô trả lời (cả hộp sửa) để chọn thành viên bằng chuột hoặc phím lên, xuống, Enter, Esc.
+
+- `utils/mentionNode.ts`: phần mở rộng của TipTap, quyết định tên được lưu thành HTML nào.
+- `hooks/useMentionPicker.ts`: chữ đang gõ, danh sách gợi ý và dòng đang chọn.
+- `components/MentionList.tsx`: danh sách hiện dưới con trỏ.
+- Các gói `@tiptap/*` phải cùng một phiên bản; nâng cấp thì nâng tất cả cùng lúc.
+
 ## Tiếng Việt và tiếng Anh (i18next)
 
 Mọi trang, trừ khu quản trị, có hai ngôn ngữ. Menu chọn ngôn ngữ trên header (`shared/layout/LanguageMenu.tsx`) có cờ

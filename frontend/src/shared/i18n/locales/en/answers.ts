@@ -22,6 +22,8 @@ export const enAnswers: typeof viAnswers = {
     opening: 'Opening the answer box…',
   },
   editor: {
+    mentionHint: 'Type @ to mention someone',
+    mentionList: 'Choose a member to mention',
     label: 'Answer formatting',
     inlineCode: 'Inline code',
     image: 'Insert image (or paste or drop an image into the box)',

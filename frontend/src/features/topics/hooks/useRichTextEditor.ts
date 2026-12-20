@@ -3,7 +3,7 @@ import Image from '@tiptap/extension-image'
 import { TaskItem, TaskList } from '@tiptap/extension-list'
 import { Table, TableCell, TableHeader, TableRow } from '@tiptap/extension-table'
 import { CharacterCount, Placeholder } from '@tiptap/extensions'
-import { useEditor, useEditorState, type Editor } from '@tiptap/react'
+import { useEditor, useEditorState, type Editor, type Extensions } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { getActionError } from '../../../shared/hooks/useActionFeedback'
@@ -30,9 +30,12 @@ interface RichTextEditorOptions {
   characterLimit?: number
   placeholder?: string
   label?: string
+  // Phần mở rộng riêng của nơi dùng, ví dụ nhắc tên trong câu trả lời. Chỉ đọc lúc tạo trình soạn thảo.
+  extraExtensions?: Extensions
 }
 
 const noMedia: UploadedMedia[] = []
+const noExtensions: Extensions = []
 
 interface LinkDraft {
   href: string
@@ -121,6 +124,7 @@ export const useRichTextEditor = ({
   characterLimit = MAX_CONTENT_CHARACTERS,
   placeholder = i18n.t('topics:editor.placeholder'),
   label = i18n.t('topics:editor.content'),
+  extraExtensions = noExtensions,
 }: RichTextEditorOptions) => {
   const [uploadedMedia] = useState(() => new Map(initialMedia.map((media) => [media.link, media])))
   const [uploadError, setUploadError] = useState<string | null>(null)
@@ -177,6 +181,7 @@ export const useRichTextEditor = ({
       UploadPlaceholder,
       CharacterCount.configure({ limit: characterLimit }),
       Placeholder.configure({ placeholder }),
+      ...extraExtensions,
     ],
     content: value,
     editorProps: {

@@ -11,10 +11,17 @@ import { LinkDialog } from '../../topics/components/LinkDialog'
 import { TableTools } from '../../topics/components/TableTools'
 import type { useRichTextEditor } from '../../topics/hooks/useRichTextEditor'
 import { getMediaAccept } from '../../topics/utils/editorMedia'
+import type { useMentionPicker } from '../hooks/useMentionPicker'
+import { MentionList } from './MentionList'
 import { useTranslation } from 'react-i18next'
 import { formatNumber } from '../../../shared/i18n/format'
 
 type AnswerRichEditor = ReturnType<typeof useRichTextEditor>
+
+interface AnswerEditorProps {
+  editor: AnswerRichEditor
+  mentionPicker: ReturnType<typeof useMentionPicker>
+}
 
 interface ToolProps {
   label: string
@@ -41,7 +48,7 @@ const Tool = ({ label, active, disabled, onClick, children }: ToolProps) => (
 
 // Ô soạn câu trả lời gọn: chữ đậm, nghiêng, code, khối code, link, danh sách, trích dẫn, bảng, ảnh.
 // Gõ kiểu markdown (```, **, -, >) cũng tự thành định dạng. Ảnh chèn bằng nút, dán hoặc kéo thả vào ô.
-export const AnswerEditor = ({ editor }: { editor: AnswerRichEditor }) => {
+export const AnswerEditor = ({ editor, mentionPicker }: AnswerEditorProps) => {
   const { t } = useTranslation(['answers', 'topics'])
   const { commands, state } = editor
   const imageInput = useRef<HTMLInputElement>(null)
@@ -71,8 +78,12 @@ export const AnswerEditor = ({ editor }: { editor: AnswerRichEditor }) => {
         <Tool disabled={!state.canRedo} label={t('topics:editor.toolbar.redo')} onClick={commands.redo}><RedoIcon /></Tool>
       </div>
       <TableTools editor={editor} />
-      <EditorContent editor={editor.editor} />
+      <div onKeyDownCapture={mentionPicker.handleKeyDown}>
+        <EditorContent editor={editor.editor} />
+      </div>
+      <MentionList picker={mentionPicker} />
       <div className="rich-editor__footer">
+        <span>{t('editor.mentionHint')}</span>
         <span>{t('editor.characters', { value: formatNumber(editor.state.characters), max: formatNumber(editor.characterLimit) })}</span>
       </div>
       <LinkDialog link={editor.link} />
