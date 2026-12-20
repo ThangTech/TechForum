@@ -31,6 +31,9 @@ public sealed class ProfanityFilterSet
 
     private static readonly Regex Spaces = new(@"\s+", RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
+    // Có dấu ngoặc nên khi tách, các khoảng trắng cũng được giữ lại.
+    private static readonly Regex SpacesKept = new(@"(\s+)", RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
     private const string BeforeWord = @"(?<![\p{L}\p{N}\p{M}])(?:";
     private const string AfterWord = @")(?![\p{L}\p{N}\p{M}])";
 
@@ -130,6 +133,7 @@ public sealed class ProfanityFilterSet
 
         // Chỉ có sao và ký hiệu thì không phải một từ: "***" (chính chuỗi che) hay "a * b" phải giữ nguyên.
         if (written.Count(char.IsLetterOrDigit) < 2) return written;
+        if (IsNormalWordsSideBySide(word, written)) return MaskEachWord(written);
 
         // Only letters (and the spaces of a phrase), so nothing is hidden by a sign: the word may be a normal word
         // written without accents ("cac" for "các") or with a letter repeated ("đii" for "đi").
@@ -142,6 +146,25 @@ public sealed class ProfanityFilterSet
             if (word.Count(character => character != ' ') <= 2) return written;
         }
         return Mask;
+    }
+
+    // Các từ bình thường đứng cạnh nhau có thể vô tình ghép thành từ cấm ("tô mì" và "tồmi"). Dấu cách chỉ là cách che giấu
+    // khi từng chữ cái bị tách rời ("t ồ m i") hoặc khi ghép lại thì đúng y từ cấm ("tồ mi").
+    private bool IsNormalWordsSideBySide(string word, string written)
+    {
+        var pieces = written.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        if (pieces.Length <= word.Split(' ').Length) return false;
+
+        var isSpelledOut = pieces.All(piece => piece.Count(char.IsLetterOrDigit) <= 1);
+        var isBannedWordCut = exactPattern!.IsMatch(string.Concat(pieces));
+        return !isSpelledOut && !isBannedWordCut;
+    }
+
+    // Cả cụm thì bình thường, nhưng một từ trong đó vẫn có thể bị che giấu ("t.ồ.m.i"), nên xét lại từng từ.
+    private string MaskEachWord(string written)
+    {
+        var pieces = SpacesKept.Split(written).Select(piece => ReplaceSafely(hiddenPattern!, piece, ReplaceHiddenWord));
+        return string.Concat(pieces);
     }
 
     private string FindWord(Match match)

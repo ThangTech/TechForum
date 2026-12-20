@@ -123,6 +123,38 @@ public sealed class ProfanityEvasionTests
         Assert.Equal(text, set.Apply(text, false));
     }
 
+    [Theory]
+    [InlineData("tô mì")]
+    [InlineData("ở tớ. Mi nói")]
+    [InlineData("tô  mi")]
+    public void Apply_DoesNotJoinNormalWordsIntoABannedWord(string text)
+    {
+        var set = CreateSet("tồmi");
+
+        Assert.Equal(text, set.Apply(text, false));
+    }
+
+    [Theory]
+    [InlineData("t ồ m i")]
+    [InlineData("tồ mi")]
+    [InlineData("t ồmi")]
+    [InlineData("tồ.mi")]
+    public void Apply_FindsABannedWordCutBySpaces(string written)
+    {
+        var set = CreateSet("tồmi");
+
+        Assert.Equal("nó ***", set.Apply($"nó {written}", false));
+    }
+
+    [Fact]
+    public void Apply_FindsAHiddenWordBesideANormalWord()
+    {
+        // "đ.ỏ y" trông giống "đỏy", nhưng từ bị che giấu chỉ là "đ.ỏ".
+        var set = CreateSet("đỏ", "đỏy");
+
+        Assert.Equal("nó *** y", set.Apply("nó đ.ỏ y", false));
+    }
+
     [Fact]
     public void Apply_FindsAPhraseWhoseLettersAreHidden()
     {
@@ -245,6 +277,7 @@ public sealed class ProfanityEvasionTests
             "Đồ thị biểu diễn quan hệ giữa các đỉnh; độ phức tạp là O(n log n).",
             "Cú pháp: SELECT * FROM Users WHERE Id = 1; -- chọn tất cả",
             "Scunthorpe, Dickinson, Hancock, shiitake, assassin, classic và bitcoin là những từ bình thường.",
+            "Nếu dùng cả hai thì cái nào để ở đâu? Hàm không sửa biến đó mà trả về giá trị mới. Lỗi nằm ở đó. Mà ai sửa?",
             "Chúc các bạn học tốt, đừng ngại đặt câu hỏi trên diễn đàn!");
         Assert.Equal(sentences, set.Apply(sentences, false));
     }

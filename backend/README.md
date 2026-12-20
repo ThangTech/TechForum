@@ -791,7 +791,8 @@ dung bài viết (tạo và sửa) và nội dung câu trả lời (tạo và s�
    `f o o b a r`), chữ lặp (`foooobar`), ký tự thay chữ (`f0ob4r`, `b@zqux`) và dấu `*` thay chữ
    (`fo*bar`, `f**bar`). Chỉ tính là lách luật khi có gì đó bị che: chữ thuần không dấu ("cap" cho
    "cặp") hoặc từ hai chữ cái lặp chữ ("đỏỏỏ", vì "do" không dấu là từ rất thường) thì để nguyên;
-   từ hai chữ cái chỉ bị bắt khi có dấu chấm, gạch ngang hoặc gạch dưới xen giữa. `***` và biểu
+   từ hai chữ cái chỉ bị bắt khi có dấu chấm, gạch ngang hoặc gạch dưới xen giữa. Dấu cách chỉ tính khi từng chữ cái bị
+   tách rời hoặc ghép lại đúng y từ cấm, để các từ bình thường đứng cạnh nhau không bị ghép thành từ cấm. `***` và biểu
    thức như `a * b` không bị coi là từ cấm. Hạn chế đã biết: chữ tách rời mà lại lặp
    (`f.o.o.o.b.a.r`) và cách viết bằng phím dấu của Telex (thêm riêng dạng đó vào danh sách).
 
