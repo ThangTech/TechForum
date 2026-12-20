@@ -174,7 +174,8 @@
   align-items: center;
   gap: 20px;
   overflow-x: auto;
-  scrollbar-width: thin;
+  /* Màn hẹp vuốt ngang được; thanh cuộn nằm ngay dưới chữ rất rối nên ẩn đi. */
+  scrollbar-width: none;
 }
 
 .primary-nav a {

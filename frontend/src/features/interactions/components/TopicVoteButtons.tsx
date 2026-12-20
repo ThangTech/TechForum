@@ -5,14 +5,10 @@ import { getErrorMessage } from '../../../shared/query/errorMessage'
 import { useToast } from '../../../shared/feedback/toastState'
 import { useSetTopicVote, useTopicVote } from '../hooks/votes'
 import { RailButton } from './RailButton'
+import { VoteArrow } from './VoteArrow'
+import { VoteScore } from './VoteScore'
 import { formatScore, getNextVote, type VoteDirection } from '../utils/voteLogic'
 import { useTranslation } from 'react-i18next'
-
-const Arrow = ({ direction }: { direction: VoteDirection }) => (
-  <svg aria-hidden="true" fill="currentColor" height="18" viewBox="0 0 24 24" width="18">
-    <path d={direction === 1 ? 'M12 5 3 17h18z' : 'M12 19 21 7H3z'} />
-  </svg>
-)
 
 // ▲ điểm ▼ của bài, trong thanh hành động. Khách bấm thì được mời đăng nhập; tác giả không tự bình chọn được.
 export const TopicVoteButtons = ({ topicId, authorId }: { topicId: string; authorId: string }) => {
@@ -50,7 +46,7 @@ export const TopicVoteButtons = ({ topicId, authorId }: { topicId: string; autho
       <RailButton
         disabled={Boolean(ownReason) || !state}
         hint={ownReason ?? hint}
-        icon={<Arrow direction={direction} />}
+        icon={<VoteArrow direction={direction} isOn={isOn} size={18} />}
         label={t('vote.labelFor', { label, subject })}
         loading={setVote.isPending}
         onClick={() => void vote(direction)}
@@ -69,7 +65,7 @@ export const TopicVoteButtons = ({ topicId, authorId }: { topicId: string; autho
         data-vote={myVote === 1 ? 'up' : myVote === -1 ? 'down' : undefined}
         title={state?.scoreHidden ? t('vote.scoreHidden') : t('vote.score', { score: state?.score ?? 0 })}
       >
-        {state?.scoreHidden ? t('vote.new') : formatScore(state?.score ?? 0)}
+        <VoteScore myVote={myVote} text={state?.scoreHidden ? t('vote.new') : formatScore(state?.score ?? 0)} />
       </span>
       {arrow(-1)}
     </div>

@@ -62,6 +62,7 @@ export const DiscussionSection = ({
   const { scope } = useUserScope()
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
+  const [newAnswerId, setNewAnswerId] = useState<string | null>(null)
   const canAcceptAnswers = user?.id === topicAuthorId && topicType === 'question'
 
   const pageParams = { page, pageSize: PAGE_SIZE, aroundAnswerId, sort }
@@ -129,6 +130,7 @@ export const DiscussionSection = ({
   }, [aroundAnswerId, data, error, isLoading])
 
   const changePage = (nextPage: number, answerId?: string) => {
+    setNewAnswerId(answerId ?? null)
     const search = new URLSearchParams(location.search)
     if (nextPage === 1) search.delete('answerPage')
     else search.set('answerPage', String(nextPage))
@@ -147,6 +149,7 @@ export const DiscussionSection = ({
   }
 
   const changeSort = (nextSort: AnswerSort) => {
+    setNewAnswerId(null)
     const search = new URLSearchParams(location.search)
     search.delete('answerPage')
     if (nextSort === 'oldest') search.delete('answerSort')
@@ -236,6 +239,8 @@ export const DiscussionSection = ({
             canAcceptAnswers={canAcceptAnswers}
             data={data}
             isLocked={isLocked}
+            listKey={`${sort}-${data.page}`}
+            newAnswerId={newAnswerId}
             onAccept={(answerId) => void handleAccept(answerId)}
             onDeleted={() => {
               const lastPage = Math.max(1, Math.ceil((data.totalItems - 1) / PAGE_SIZE))

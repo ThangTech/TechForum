@@ -45,7 +45,7 @@ Diễn đàn công nghệ, **nền sáng**, ưu tiên đọc nội dung dài. Gi
 - **Màu có chức năng:** xanh dương cho hành động chính và Bài viết, hổ phách cho Câu hỏi, xanh lá cho "Đã có lời giải". Không dùng màu trang trí.
 - **Chất công nghệ:** font mono cho code và thẻ `#tag`.
 
-Đánh đổi: giữ gọn và phẳng nên không có ảnh lớn hay hiệu ứng chuyển động phức tạp.
+Đánh đổi: giữ gọn và phẳng nên không có ảnh lớn; hiệu ứng chuyển động ngắn và có mục đích (mục 5, Hiệu ứng).
 
 ## 2. Vai trò màu
 
@@ -128,6 +128,19 @@ Quy tắc: chữ trên `*-soft` dùng màu đậm tương ứng để đạt tư
 **Trang soạn bài (học từ Juejin và SegmentFault).** Thanh thao tác dính ở trên: chọn loại (Bài viết / Câu hỏi), Xem trước, Lưu bản nháp, Xuất bản. Cột chính có ô tiêu đề lớn không viền và trình soạn thảo; cột phải có thẻ "Cài đặt" (chuyên mục, thẻ chọn bằng `Autocomplete` tối đa 5, tóm tắt) và khung mẹo viết bài hoặc mẹo đặt câu hỏi (`WritingTips`) theo loại nội dung. Dưới 960px cột phải xuống dưới nội dung.
 
 **Focus.** Mọi phần tử tương tác có `outline: 2px solid primary` với `outline-offset: 3px`; không bỏ.
+
+**Hiệu ứng (Motion).** Chỉ dùng khi nó cho người dùng biết vừa có gì thay đổi:
+
+| Chỗ | Hiệu ứng |
+| --- | --- |
+| Bình chọn | Mũi tên nảy một nhịp, điểm mới trượt lên hoặc xuống |
+| Câu trả lời | Câu vừa gửi trượt vào và sáng nền; câu bị xóa mờ đi, các câu dưới dồn lên |
+| Bảng xếp hạng | Hàng chạy tới thứ hạng mới khi đổi bộ lọc |
+| Thông báo | Chuông lắc, thông báo mới trượt vào đầu hộp thư |
+
+- Dài 0,2 đến 0,35 giây (chuông 0,7 giây), không chặn thao tác bấm, không chạy khi vừa mở trang.
+- Máy bật "giảm chuyển động" thì chỉ còn hiện/mờ, không di chuyển (`MotionProvider` đã lo, không phải viết thêm).
+- Không thêm hiệu ứng cho thẻ bài ở trang chủ, nội dung bài, menu, hộp thoại, biểu đồ và khu quản trị.
 
 ## 6. Responsive
 

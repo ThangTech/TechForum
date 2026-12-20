@@ -5,6 +5,9 @@ import Chip from '@mui/material/Chip'
 import MuiLink from '@mui/material/Link'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
+import { keyframes } from '@mui/material/styles'
+import { AnimatePresence } from 'motion/react'
+import * as m from 'motion/react-m'
 import { Link } from 'react-router-dom'
 import { useState } from 'react'
 import { RichHtml } from '../../../shared/components/RichHtml'
@@ -29,7 +32,11 @@ interface AnswerListProps {
   acceptingAnswerId: string | null
   canAcceptAnswers: boolean
   data: AnswerPage
+  // Đổi khi sang trang khác hoặc sắp xếp khác.
+  listKey: string
   isLocked: boolean
+  // Câu trả lời thành viên vừa gửi: trượt vào và sáng nền vài giây để dễ nhận ra.
+  newAnswerId: string | null
   onAccept: (answerId: string) => void
   onDeleted: (answerId: string) => void
   onLoginRequired: () => void
@@ -48,6 +55,10 @@ const getAnswerBorderColor = (answer: Answer) => {
   return 'divider'
 }
 
+const newAnswerGlow = keyframes`
+  from { background-color: var(--color-primary-soft); }
+`
+
 // Style of the answer text. The HTML comes from the server, so its links and paragraphs are styled from here.
 const answerBodySx = {
   mt: 2,
@@ -63,7 +74,9 @@ export const AnswerList = ({
   acceptingAnswerId,
   canAcceptAnswers,
   data,
+  listKey,
   isLocked,
+  newAnswerId,
   onAccept,
   onDeleted,
   onLoginRequired,
@@ -122,67 +135,80 @@ export const AnswerList = ({
     <>
       {actionError && <Alert role="alert" severity="error" sx={{ mb: 2 }}>{actionError}</Alert>}
       <Box sx={{ display: 'grid', gap: 2 }}>
-        {data.items.map((answer) => (
-          <Box
-            component="article"
-            id={`answer-${answer.id}`}
-            key={answer.id}
-            sx={{
-              minWidth: 0,
-              scrollMarginTop: '128px',
-              p: { xs: 2.5, sm: 3 },
-              border: 1,
-              borderColor: getAnswerBorderColor(answer),
-              borderRadius: 2,
-              bgcolor: 'background.paper',
-              ml: answer.parentAnswerId ? { xs: 1.5, sm: 4 } : 0,
-            }}
-          >
-            <Stack component="header" direction="row" sx={{ flexWrap: 'wrap', alignItems: 'center', columnGap: 1, rowGap: 0.5, color: 'text.secondary', fontSize: '0.875rem' }}>
-              <MuiLink
-                component={Link}
-                sx={{ color: 'text.primary', fontWeight: 700, '&:hover': { color: 'primary.main' } }}
-                to={appRoutes.member(answer.author.id)}
-                underline="none"
+        {/* Câu bị xóa mờ đi rồi các câu dưới dồn lên. Đổi trang hoặc cách sắp xếp thì hiện ngay, không chạy hiệu ứng. */}
+        <AnimatePresence key={listKey} mode="popLayout">
+          {data.items.map((answer) => (
+            <m.div
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.97 }}
+              initial={answer.id === newAnswerId ? { opacity: 0, y: 24 } : false}
+              key={answer.id}
+              layout="position"
+              style={{ minWidth: 0 }}
+              transition={{ duration: 0.25 }}
+            >
+              <Box
+                component="article"
+                id={`answer-${answer.id}`}
+                sx={{
+                  minWidth: 0,
+                  scrollMarginTop: '128px',
+                  p: { xs: 2.5, sm: 3 },
+                  border: 1,
+                  borderColor: getAnswerBorderColor(answer),
+                  borderRadius: 2,
+                  bgcolor: 'background.paper',
+                  animation: answer.id === newAnswerId ? `${newAnswerGlow} 2.5s ease-out` : undefined,
+                  ml: answer.parentAnswerId ? { xs: 1.5, sm: 4 } : 0,
+                }}
               >
-                {answer.author.displayName}
-              </MuiLink>
-              <span aria-hidden="true">·</span>
-              <time dateTime={answer.createdAtUtc}>{formatDateTime(answer.createdAtUtc)}</time>
-              {answer.updatedAtUtc && <Typography component="span" sx={{ fontSize: '0.75rem' }} title={formatDateTime(answer.updatedAtUtc)}>{t('list.edited')}</Typography>}
-              {answer.isAccepted && (
-                <Chip label={t('list.accepted')} size="small" sx={{ bgcolor: 'success.light', color: 'success.main', fontWeight: 700 }} />
-              )}
-              {answer.replyingTo && <Typography component="span" sx={{ fontSize: '0.75rem' }}>{t('list.replyingTo', { name: answer.replyingTo.displayName })}</Typography>}
-            </Stack>
-            <RichHtml
-              className="reading-content"
-              html={answer.bodyHtml}
-              sx={answerBodySx}
-            />
-            <Stack direction="row" sx={{ mt: 2, pt: 2, flexWrap: 'wrap', alignItems: 'center', gap: 1.5, borderTop: 1, borderColor: 'divider' }}>
-              <VoteControl
-                disabledReason={user?.id === answer.author.id ? t('list.ownVote') : undefined}
-                isBusy={scoringAnswerId === answer.id}
-                myVote={answer.myVote}
-                onVote={(direction) => void voteForAnswer(answer, direction)}
-                score={answer.score}
-                scoreHidden={answer.scoreHidden}
-                subject={t('list.voteSubject')}
-              />
-              {canAcceptAnswers && answer.parentAnswerId === null && !answer.isAccepted && (
-                <IconActionButton disabled={acceptingAnswerId !== null} icon={<CheckCircleIcon />} label={t('list.accept')} loading={acceptingAnswerId === answer.id} onClick={() => onAccept(answer.id)} />
-              )}
-              {!isLocked && <IconActionButton icon={<ReplyIcon />} label={t('list.reply')} onClick={() => user ? setReplyingTo(answer) : onLoginRequired()} variant="text" />}
-              <ReportAction targetId={answer.id} targetType="answer" />
-              {user?.id === answer.author.id && <>
-                <IconActionButton icon={<PencilIcon />} label={t('list.edit')} onClick={() => setEditing(answer)} variant="text" />
-                <IconActionButton icon={<TrashIcon />} label={t('list.delete')} onClick={() => setDeleting(answer)} tone="danger" variant="text" />
-              </>}
-            </Stack>
-            {replyingTo?.id === answer.id && <Box sx={{ mt: 2 }}><AnswerForm parentAnswer={answer} topicId={answer.topicId} onCancel={() => setReplyingTo(null)} onCreated={(created) => { setReplyingTo(null); onReplyCreated(created) }} /></Box>}
-          </Box>
-        ))}
+                <Stack component="header" direction="row" sx={{ flexWrap: 'wrap', alignItems: 'center', columnGap: 1, rowGap: 0.5, color: 'text.secondary', fontSize: '0.875rem' }}>
+                  <MuiLink
+                    component={Link}
+                    sx={{ color: 'text.primary', fontWeight: 700, '&:hover': { color: 'primary.main' } }}
+                    to={appRoutes.member(answer.author.id)}
+                    underline="none"
+                  >
+                    {answer.author.displayName}
+                  </MuiLink>
+                  <span aria-hidden="true">·</span>
+                  <time dateTime={answer.createdAtUtc}>{formatDateTime(answer.createdAtUtc)}</time>
+                  {answer.updatedAtUtc && <Typography component="span" sx={{ fontSize: '0.75rem' }} title={formatDateTime(answer.updatedAtUtc)}>{t('list.edited')}</Typography>}
+                  {answer.isAccepted && (
+                    <Chip label={t('list.accepted')} size="small" sx={{ bgcolor: 'success.light', color: 'success.main', fontWeight: 700 }} />
+                  )}
+                  {answer.replyingTo && <Typography component="span" sx={{ fontSize: '0.75rem' }}>{t('list.replyingTo', { name: answer.replyingTo.displayName })}</Typography>}
+                </Stack>
+                <RichHtml
+                  className="reading-content"
+                  html={answer.bodyHtml}
+                  sx={answerBodySx}
+                />
+                <Stack direction="row" sx={{ mt: 2, pt: 2, flexWrap: 'wrap', alignItems: 'center', gap: 1.5, borderTop: 1, borderColor: 'divider' }}>
+                  <VoteControl
+                    disabledReason={user?.id === answer.author.id ? t('list.ownVote') : undefined}
+                    isBusy={scoringAnswerId === answer.id}
+                    myVote={answer.myVote}
+                    onVote={(direction) => void voteForAnswer(answer, direction)}
+                    score={answer.score}
+                    scoreHidden={answer.scoreHidden}
+                    subject={t('list.voteSubject')}
+                  />
+                  {canAcceptAnswers && answer.parentAnswerId === null && !answer.isAccepted && (
+                    <IconActionButton disabled={acceptingAnswerId !== null} icon={<CheckCircleIcon />} label={t('list.accept')} loading={acceptingAnswerId === answer.id} onClick={() => onAccept(answer.id)} />
+                  )}
+                  {!isLocked && <IconActionButton icon={<ReplyIcon />} label={t('list.reply')} onClick={() => user ? setReplyingTo(answer) : onLoginRequired()} variant="text" />}
+                  <ReportAction targetId={answer.id} targetType="answer" />
+                  {user?.id === answer.author.id && <>
+                    <IconActionButton icon={<PencilIcon />} label={t('list.edit')} onClick={() => setEditing(answer)} variant="text" />
+                    <IconActionButton icon={<TrashIcon />} label={t('list.delete')} onClick={() => setDeleting(answer)} tone="danger" variant="text" />
+                  </>}
+                </Stack>
+                {replyingTo?.id === answer.id && <Box sx={{ mt: 2 }}><AnswerForm parentAnswer={answer} topicId={answer.topicId} onCancel={() => setReplyingTo(null)} onCreated={(created) => { setReplyingTo(null); onReplyCreated(created) }} /></Box>}
+              </Box>
+            </m.div>
+          ))}
+        </AnimatePresence>
       </Box>
 
       {data.totalPages > 1 && (

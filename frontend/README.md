@@ -85,6 +85,7 @@ src/
     feedback/           AsyncStatePanel, ConfirmDialog, DialogFrame, toast, useDiscardGuard
     layout/             khung trang công khai: header, footer, ô tìm kiếm, menu Viết, ScrollManager
     theme/, styles/     giao diện sáng/tối, reset.css
+    motion/             MotionProvider: bật thư viện hiệu ứng Motion cho cả trang
   features/<module>/    auth, topics, answers, interactions, members, catalog, notifications, reports, moderation, home, admin
     api/                chỉ gọi API và kiểm tra dữ liệu trả về (không JSX, không type)
     types/              type bám theo DTO của backend
@@ -154,7 +155,7 @@ Các route chính:
 - `/register`: đăng ký thành viên và tự tạo phiên.
 - `/account`: route riêng tư, cập nhật avatar tùy chọn, tên hiển thị/giới thiệu
   công khai, đổi mật khẩu và đăng xuất. Avatar lỗi/không có ảnh dùng chữ cái đầu.
-- `/notifications`: thông báo riêng của tài khoản, hiển thị số chưa đọc thật trên header.
+- `/notifications`: thông báo riêng của tài khoản, hiển thị số chưa đọc thật trên header (xem mục Thông báo realtime).
 - `/activity`: lịch sử nội dung và câu trả lời công khai của tài khoản hiện tại.
 - `/skills/:tagId`: thống kê nội dung và thành viên sử dụng một kỹ năng/thẻ.
 - `/search`: tìm đồng thời bài viết và câu hỏi, giữ từ khóa/bộ lọc trên URL.
@@ -329,6 +330,19 @@ Trạng thái giao diện dùng chung nằm trong store Zustand:
   khi đóng nó phải đưa người dùng về trang chủ.
 - Trạng thái chỉ một component dùng (menu đang mở, nội dung ô tìm kiếm, tour hướng dẫn) vẫn dùng
   `useState`/`useRef` tại chỗ, không đưa vào store.
+
+## Thông báo realtime và hiệu ứng
+
+- `features/notifications/api/notificationHub.ts` mở kết nối SignalR khi đã đăng nhập (thư viện tải lười, khách không tải).
+  Có tin thì `useNotificationBell` chờ 300 ms rồi tải lại thông báo và lệnh cấm đăng bài, nhờ vậy nhiều tin liền nhau chỉ
+  tải một lần. Không nối được thì trang vẫn chạy, thông báo mới hiện ở lần tải sau.
+- Máy tính: chuông mở hộp thư thả xuống (`NotificationInbox`). Điện thoại: mở trang `/notifications`.
+- `VITE_HUB_BASE_URL`: địa chỉ API cho WebSocket, để trống thì dùng `VITE_API_BASE_URL`. Trên Vercel phải đặt địa chỉ Render.
+- Link trong thông báo đi qua `safeNotificationLink`. Backend thêm loại link mới thì thêm mẫu vào đây, nếu không sẽ về trang chủ.
+- Hiệu ứng dùng **Motion**: viết `m.div`, `m.li` từ `motion/react-m` (không dùng `motion.div`, sẽ báo lỗi). Phần xử lý
+  (44 kB gzip) tải sau khi trang đã hiện. Quy tắc dùng ở đâu, dài bao lâu nằm trong `DESIGN.md` mục 5.
+- Không thấy hiệu ứng di chuyển: kiểm tra Windows **Settings → Accessibility → Visual effects → Animation effects**. Tắt mục
+  này thì trình duyệt báo "giảm chuyển động" và trang tôn trọng lựa chọn đó.
 
 ## Tiếng Việt và tiếng Anh (i18next)
 

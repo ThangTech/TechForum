@@ -79,11 +79,12 @@ backend/DTOs/<Nhóm>/	Request/response theo nghiệp vụ
 backend/Enums/	Trạng thái/vai trò có tên, tránh số magic
 backend/Migrations/	Migration EF Core
 backend/Program.cs	Đăng ký DI và middleware, không chứa toàn bộ nghiệp vụ
+backend/Hubs/	Kênh SignalR: chỉ báo cho trình duyệt biết có thay đổi, dữ liệu vẫn lấy qua API
 backend/Localization/	Trả lời theo Accept-Language: RequestLanguage, bảng dịch EnglishCatalog (khóa là câu tiếng Việt), ITextLocalizer
 
 
 - Nếu repo dùng Models thay Entities hoặc đặt interface cùng implementation, giữ convention hợp lý hiện có.
-- <Nhóm> là cùng một bộ thư mục chức năng ở mọi tầng: Auth, Topics, Answers, Interactions, Members, Catalog, Media, Moderation, Notifications, Banners, Admin, Statistics. Chức năng mới thì thêm vào nhóm hợp nghĩa nhất hoặc tạo nhóm mới ở mọi tầng cần dùng. Thư mục chỉ để sắp xếp: namespace giữ theo tầng (TechForum.Api.Services, TechForum.Api.Data.Repositories, TechForum.Api.Dtos, TechForum.Api.Controllers), nên di chuyển file giữa các nhóm không phải sửa `using`. Test trong backend.Tests chia theo cùng các nhóm.
+- <Nhóm> là cùng một bộ thư mục chức năng ở mọi tầng: Auth, Topics, Answers, Interactions, Members, Catalog, Media, Moderation, Notifications, Punishments, Banners, Admin, Statistics. Chức năng mới thì thêm vào nhóm hợp nghĩa nhất hoặc tạo nhóm mới ở mọi tầng cần dùng. Thư mục chỉ để sắp xếp: namespace giữ theo tầng (TechForum.Api.Services, TechForum.Api.Data.Repositories, TechForum.Api.Dtos, TechForum.Api.Controllers), nên di chuyển file giữa các nhóm không phải sửa `using`. Test trong backend.Tests chia theo cùng các nhóm.
 - Nếu M1 đang có tầng Data, chuyển sang Repository theo phần chức năng cần làm; không đổi tên/di chuyển hàng loạt chỉ để khớp bảng trên.
 - Controller không truy vấn DbContext trực tiếp. Repository không quyết định quyền nghiệp vụ hoặc trả HTTP response.
 - Service nhận danh tính đáng tin cậy từ server; không tin userId/role do FE gửi để cấp quyền.

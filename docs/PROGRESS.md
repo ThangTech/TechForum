@@ -1,9 +1,17 @@
 # Tiến độ phát triển TechForum
 
-Cập nhật: 2026-10-21
+Cập nhật: 2026-12-20
 
 Tài liệu này chỉ đánh dấu một mục **đạt** khi đã có bằng chứng build, kiểm thử tự
 động hoặc kiểm thử tích hợp phù hợp. Số phần trăm không được suy ra từ số màn hình.
+
+## Cấm đăng bài, thông báo realtime, hiệu ứng — 2026-12-20
+
+- [x] Quản trị viên cấm một thành viên đăng bài có thời hạn và lý do; xem lịch sử phạt; thành viên thấy thanh báo đầu trang.
+- [x] Thông báo khi có bình chọn tốt; gộp bình chọn, câu trả lời và người theo dõi ("A và 3 người khác...").
+- [x] Thông báo hiện ngay qua SignalR; hộp thư thả xuống từ chuông, lọc chưa đọc, đọc tất cả.
+- [x] Hiệu ứng Motion cho bình chọn, câu trả lời, bảng xếp hạng và chuông; tắt khi máy bật "giảm chuyển động".
+- [ ] Thử realtime trên bản production: cần đặt `VITE_HUB_BASE_URL` trên Vercel (xem `DEPLOY.md`).
 
 ## Giảm vCore của Azure SQL — 2026-12-02
 

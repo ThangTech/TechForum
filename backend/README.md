@@ -160,7 +160,7 @@ trường khác không tự migrate và không seed.
 
 Vẫn ba tầng Controller → Service → Repository → DbContext, nhưng **bên trong mỗi tầng** file được chia theo cùng một bộ nhóm chức năng:
 `Auth`, `Topics`, `Answers`, `Interactions` (bình chọn, lưu bài, danh tiếng), `Members` (hồ sơ, theo dõi, kỹ năng, hoạt động, avatar),
-`Catalog` (chuyên mục, thẻ), `Media`, `Moderation` (lọc từ cấm, kiểm tra nội dung, báo cáo vi phạm), `Notifications`, `Banners`, `Admin`,
+`Catalog` (chuyên mục, thẻ), `Media`, `Moderation` (lọc từ cấm, kiểm tra nội dung, báo cáo vi phạm), `Notifications`, `Punishments` (cấm đăng bài), `Banners`, `Admin`,
 `Statistics`. Ví dụ bình chọn nằm ở `Controllers/Interactions/`, `Services/Interactions/`, `Data/Repositories/Interactions/`, `DTOs/Interactions/`.
 
 - Interface nằm cạnh lớp cài đặt (`Services/Interactions/IVoteService.cs` cạnh `VoteService.cs`); không còn thư mục `Interfaces` riêng.
@@ -578,6 +578,34 @@ Hết lượt trả **429** kèm `Retry-After` (lúc mục cũ nhất ra khỏi 
 quá số ảnh trong một bài trả **400** ở trường `mediaIds`. Tệp sai định dạng không tốn lượt; kiểm tra lượt chạy trước
 khi gửi tệp lên Cloudinary. Bài xóa rồi đăng lại vẫn được tính, tệp tải lên rồi xóa khỏi bài cũng vậy cho tới khi
 bản ghi bị dọn.
+
+## Cấm đăng bài có thời hạn
+
+Nhẹ hơn khóa tài khoản: thành viên vẫn đăng nhập, đọc, bình chọn và theo dõi được, nhưng không đăng hoặc sửa bài, trả lời
+và tải tệp.
+
+- `PUT /api/admin/accounts/{id}/mute`: `{ isMuted, reason, expiresAtUtc }`. Phải có lý do; thời hạn ở tương lai, hoặc `null` để
+  cấm cho tới khi gỡ; không cấm được quản trị viên. Người bị cấm nhận thông báo, thao tác có trong nhật ký quản trị.
+- `GET /api/admin/accounts/{id}/punishments`: lịch sử cấm đăng và khóa. Danh sách tài khoản lọc được `status=muted`.
+- `GET /api/punishments/my-mute`: lệnh cấm của chính mình, **204** khi không bị cấm (thanh báo đầu trang dùng).
+- Bảng `Punishments` giữ mọi lần phạt, không xóa khi hết hạn. Hết hạn thì tự hết hiệu lực vì chỉ so thời gian lúc kiểm tra,
+  không cần việc nền.
+- Attribute `[RequireNotMuted]` đặt trên các action cần chặn, trả **403** kèm lý do và thời hạn. Dùng attribute thay vì
+  middleware để nhìn vào controller là thấy action nào bị chặn.
+
+## Thông báo: gộp và realtime
+
+- Các loại gộp được: bình chọn tốt, câu trả lời mới, người theo dõi mới. Khi đã có một thông báo **chưa đọc** cùng
+  `GroupKey` (ví dụ `upvote:{topicId}`), người mới được thêm vào thông báo đó: "A và 3 người khác đã bình chọn tốt...".
+  `NotificationActors` giữ những người đã có trong thông báo, nên rút phiếu rồi bình chọn lại không báo thêm lần nữa.
+- Bình chọn chưa tốt không tạo thông báo.
+- `GET /api/notifications?unreadOnly=true`, `PUT /api/notifications/{id}/read`, `PUT /api/notifications/read-all`.
+- Hub SignalR `/hubs/notifications` (cần đăng nhập). `NotificationPushInterceptor` chạy sau mỗi lần EF Core lưu thông báo và
+  gửi `NotificationsChanged` cho người nhận, nên chỗ nào tạo thông báo cũng không phải nhớ gọi hub. Tin chỉ nói "có thay
+  đổi"; trang web gọi lại API để lấy nội dung đúng ngôn ngữ.
+- WebSocket không gửi được header `Authorization`, nên token nằm ở `?access_token=`. API chỉ đọc tham số này ở `/hubs`, và
+  nginx không ghi log đường dẫn này.
+- Gộp ngay lúc có sự kiện thay vì dùng việc nền chạy vài phút một lần: người dùng thấy liền, và Azure SQL vẫn được ngủ.
 
 ## Bình chọn và điểm danh tiếng
 

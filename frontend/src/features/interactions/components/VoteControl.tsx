@@ -3,6 +3,8 @@ import ButtonBase from '@mui/material/ButtonBase'
 import Tooltip from '@mui/material/Tooltip'
 import { formatScore, type VoteDirection } from '../utils/voteLogic'
 import { useTranslation } from 'react-i18next'
+import { VoteArrow } from './VoteArrow'
+import { VoteScore } from './VoteScore'
 
 interface VoteControlProps {
   // What is voted for, for the labels read by screen readers ("bài viết", "câu trả lời").
@@ -17,12 +19,6 @@ interface VoteControlProps {
   // When set, the arrows are off and this is the reason in the tooltip (for example "your own post").
   disabledReason?: string
 }
-
-const Arrow = ({ direction }: { direction: VoteDirection }) => (
-  <svg aria-hidden="true" fill="currentColor" height="14" viewBox="0 0 24 24" width="14">
-    <path d={direction === 1 ? 'M12 5 3 17h18z' : 'M12 19 21 7H3z'} />
-  </svg>
-)
 
 // ▲ score ▼: the vote of a member for an answer (a post uses the round buttons of its action rail). It is the only
 // rating: the votes decide the score and the reputation of the author. A pressed arrow is coloured; pressing it again
@@ -62,7 +58,7 @@ export const VoteControl = ({ subject, score, scoreHidden = false, myVote, onVot
               '&:disabled': { opacity: 0.45, cursor: 'default' },
             }}
           >
-            <Arrow direction={direction} />
+            <VoteArrow direction={direction} isOn={isOn} size={14} />
           </ButtonBase>
         </span>
       </Tooltip>
@@ -82,7 +78,7 @@ export const VoteControl = ({ subject, score, scoreHidden = false, myVote, onVot
         sx={{ minWidth: 34, textAlign: 'center', fontSize: '0.875rem', fontWeight: 700, fontVariantNumeric: 'tabular-nums', color: myVote === 1 ? 'success.main' : myVote === -1 ? 'error.main' : 'text.primary' }}
         title={scoreHidden ? t('vote.scoreHidden') : t('vote.score', { score })}
       >
-        {scoreHidden ? t('vote.new') : formatScore(score)}
+        <VoteScore myVote={myVote} text={scoreHidden ? t('vote.new') : formatScore(score)} />
       </Box>
       {arrow(-1)}
     </Box>
