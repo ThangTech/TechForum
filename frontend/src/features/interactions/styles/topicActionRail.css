@@ -140,7 +140,7 @@
 
   .topic-rail__inner {
     position: sticky;
-    top: 24px;
+    top: calc(24px + var(--header-space));
     flex-direction: column;
     gap: 14px;
     padding: 0;

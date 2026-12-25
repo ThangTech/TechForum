@@ -12,6 +12,10 @@
 }
 
 .site-shell {
+  /* Chiều cao header, và khoảng header đang chiếm ở mép trên (bằng 0 khi header ẩn).
+     Khối nào bám mép trên hoặc được cuộn tới thì chừa ra khoảng này để không bị header che. */
+  --header-height: 69px;
+  --header-space: var(--header-height);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -28,9 +32,34 @@
   font-family: var(--font-heading);
 }
 
+.site-shell:has(.site-header--hidden) {
+  --header-space: 0px;
+}
+
 .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
   border-bottom: 1px solid var(--color-border);
   background: var(--color-surface);
+  transition: transform 0.2s;
+}
+
+/* Đang dùng bàn phím hoặc đang gõ tìm kiếm trong header thì không ẩn. */
+.site-header--hidden:not(:has(:focus-visible)) {
+  transform: translateY(-100%);
+}
+
+/* Trang viết bài đã có thanh công cụ bám mép trên nên header cuộn theo trang như bình thường. */
+.site-shell:has(.write-toolbar) .site-header {
+  position: static;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header {
+    transition: none;
+  }
 }
 
 .header-bar,
@@ -937,6 +966,10 @@
 }
 
 @media (max-width: 980px) {
+  .site-shell {
+    --header-height: 101px;
+  }
+
   .header-bar {
     grid-template-columns: auto 1fr auto auto;
     gap: 16px;
@@ -950,6 +983,10 @@
 }
 
 @media (max-width: 760px) {
+  .site-shell {
+    --header-height: 163px;
+  }
+
   .header-bar,
   .page-content,
   .site-footer__inner {

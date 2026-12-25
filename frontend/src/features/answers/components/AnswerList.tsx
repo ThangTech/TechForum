@@ -151,7 +151,7 @@ export const AnswerList = ({
                 id={`answer-${answer.id}`}
                 sx={{
                   minWidth: 0,
-                  scrollMarginTop: '128px',
+                  scrollMarginTop: 'calc(24px + var(--header-height))',
                   p: { xs: 2.5, sm: 3 },
                   border: 1,
                   borderColor: getAnswerBorderColor(answer),

@@ -172,7 +172,7 @@ export const DiscussionSection = ({
   }
 
   return (
-    <Box aria-labelledby="discussion-title" component="section" id={sectionId} sx={{ mt: 4, scrollMarginTop: '24px' }}>
+    <Box aria-labelledby="discussion-title" component="section" id={sectionId} sx={{ mt: 4, scrollMarginTop: 'calc(24px + var(--header-height))' }}>
       <Stack direction="row" sx={{ mb: 2.5, flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: 1.5 }}>
         <Box>
           <Typography sx={{ color: 'primary.main', fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase' }}>{t('discussion.eyebrow')}</Typography>

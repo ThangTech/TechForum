@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useAuth } from '../../features/auth/hooks/authState'
@@ -16,15 +16,34 @@ const WriteMenu = lazy(() => import('./WriteMenu').then((module) => ({
   default: module.WriteMenu,
 })))
 
+// Cuộn quá đoạn này mới ẩn header, để kéo nhẹ ở đầu trang thì header vẫn đứng yên.
+const HIDE_AFTER_PX = 300
+// Cuộn chưa tới đoạn này thì bỏ qua, để rung nhẹ khi chạm tay không làm header nháy.
+const MIN_MOVE_PX = 5
+
 export const SiteHeader = () => {
   const { t } = useTranslation('layout')
   const { user, isLoading } = useAuth()
   const location = useLocation()
   const returnUrl = `${location.pathname}${location.search}${location.hash}`
+  const [isHidden, setIsHidden] = useState(false)
   const isArticlePage = location.pathname === '/' || location.pathname === appRoutes.articles
 
+  // Kéo xuống thì ẩn để rộng chỗ đọc, kéo lên thì hiện lại dù đang ở giữa bài.
+  useEffect(() => {
+    let lastY = window.scrollY
+    const update = () => {
+      const y = window.scrollY
+      if (Math.abs(y - lastY) < MIN_MOVE_PX) return
+      setIsHidden(y > lastY && y > HIDE_AFTER_PX)
+      lastY = y
+    }
+    window.addEventListener('scroll', update, { passive: true })
+    return () => window.removeEventListener('scroll', update)
+  }, [])
+
   return (
-    <header className="site-header">
+    <header className={isHidden ? 'site-header site-header--hidden' : 'site-header'}>
       <a className="skip-link" href="#main-content">{t('header.skipToContent')}</a>
       <div className="header-bar">
         <NavLink className="brand" to={appRoutes.home} aria-label={t('header.brandLabel')}>

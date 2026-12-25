@@ -1,6 +1,6 @@
-// Đề mục đã lên tới gần mép trên màn hình (cách mép 80px trở lại) thì coi như người đọc đang ở phần đó.
-// Bấm mục lục thì đề mục dừng cách mép 24px (scroll-margin-top), vẫn nằm trên đường này.
-export const READING_LINE_PX = 80
+// Đề mục đã lên tới gần mép trên màn hình (cách mép 110px trở lại) thì coi như người đọc đang ở phần đó.
+// Bấm mục lục thì đề mục dừng cách mép 93px (scroll-margin-top, đã chừa chỗ cho header), vẫn nằm trên đường này.
+export const READING_LINE_PX = 110
 
 export interface HeadingPosition {
   id: string

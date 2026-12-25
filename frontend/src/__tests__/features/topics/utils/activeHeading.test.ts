@@ -15,8 +15,8 @@ describe('pickActiveHeading', () => {
   })
 
   it('counts a heading that a table of contents link just scrolled to', () => {
-    // Bấm mục lục thì đề mục dừng cách mép trên 24px.
-    expect(pickActiveHeading(headings(-600, 24, 500))).toBe('h2')
+    // Bấm mục lục thì đề mục dừng cách mép trên 93px (24px và chiều cao header).
+    expect(pickActiveHeading(headings(-600, 93, 500))).toBe('h2')
     expect(pickActiveHeading(headings(-600, READING_LINE_PX, 500))).toBe('h2')
     expect(pickActiveHeading(headings(-600, READING_LINE_PX + 1, 500))).toBe('h1')
   })

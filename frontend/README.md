@@ -277,6 +277,9 @@ cỡ tối đa cố định (video 640×360, ảnh cao tối đa 480px). Bài kh
 có video) hiện nền theo thẻ đầu tiên ở mục "Tin công nghệ" (`TagCover`).
 
 Header desktop đặt Bài viết/Hỏi đáp/Thảo luận cạnh logo, sau đó mới tới tìm kiếm.
+Kéo xuống quá 300px thì header ẩn, kéo lên thì hiện lại dù đang ở giữa bài (`SiteHeader.tsx`). Khối nào bám mép trên
+thì cộng thêm `--header-space`, chỗ nào được cuộn tới thì cộng `--header-height` (`App.css`) để không bị header che.
+Trang viết bài đã có thanh công cụ bám mép trên nên header ở đó cuộn theo trang.
 Nút bút dùng menu MUI với hai lựa chọn `Viết bài` và `Đặt câu hỏi`. Trang `/`
 là danh sách Bài viết; không còn mục Trang chủ trùng nghĩa. Giao diện dùng Roboto
 cho nội dung và Open Sans cho tiêu đề; font được tải từ Google Fonts nên khi máy

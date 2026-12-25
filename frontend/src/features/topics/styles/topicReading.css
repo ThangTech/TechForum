@@ -32,7 +32,7 @@
 }
 
 .topic-reading-article .reading-content :is(h2, h3) {
-  scroll-margin-top: 24px;
+  scroll-margin-top: calc(24px + var(--header-height));
   margin: 1.6em 0 0.65em;
   color: var(--color-heading);
   font-weight: 700;
@@ -451,11 +451,11 @@
   /* Mục lục và bài liên quan bám theo khi cuộn; dài quá màn hình thì cuộn riêng. */
   .topic-reading-sidebar__sticky {
     position: sticky;
-    top: 24px;
+    top: calc(24px + var(--header-space));
     display: flex;
     flex-direction: column;
     gap: 16px;
-    max-height: calc(100vh - 48px);
+    max-height: calc(100vh - 48px - var(--header-space));
     overflow-y: auto;
   }
 

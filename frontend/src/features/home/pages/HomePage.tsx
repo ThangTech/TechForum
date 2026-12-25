@@ -95,7 +95,7 @@ export const HomePage = ({
               </>
             )}
             {/* The anchor of the list: footer links such as "/articles?categoryId=1#topic-list" scroll here. */}
-            <Box id="topic-list" sx={{ scrollMarginTop: '16px' }} />
+            <Box id="topic-list" sx={{ scrollMarginTop: 'calc(16px + var(--header-height))' }} />
             <CategoryChips
               categories={categories}
               error={categoriesPanel.error}
