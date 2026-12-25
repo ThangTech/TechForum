@@ -1,13 +1,10 @@
-using System.Net.Http.Headers;
-using System.Text;
-using System.Text.Json;
 using Microsoft.Extensions.Options;
 using TechForum.Api.Configuration;
 
 namespace TechForum.Api.Services;
 
 // Hỏi Gemini một ảnh hoặc một video ngắn có phù hợp với diễn đàn không. Tệp được gửi kèm thẳng trong yêu cầu (inline),
-// câu trả lời bị ép theo khuôn JSON cố định và nhiệt độ 0 để kết quả ổn định. Khóa chỉ nằm ở server.
+// câu trả lời bị ép theo khuôn JSON cố định và nhiệt độ 0 để kết quả ổn định.
 public sealed class GeminiMediaModerator : IMediaModerator
 {
     private const string Instructions = """
@@ -50,66 +47,30 @@ public sealed class GeminiMediaModerator : IMediaModerator
         new { category = "HARM_CATEGORY_DANGEROUS_CONTENT", threshold = "BLOCK_NONE" }
     ];
 
-    private readonly HttpClient httpClient;
-    private readonly IOptions<GeminiOptions> options;
-    private readonly ILogger<GeminiMediaModerator> logger;
+    private readonly GeminiClient gemini;
+    private readonly GeminiOptions settings;
 
-    public GeminiMediaModerator(HttpClient httpClient, IOptions<GeminiOptions> options, ILogger<GeminiMediaModerator> logger)
+    public GeminiMediaModerator(GeminiClient gemini, IOptions<GeminiOptions> options)
     {
-        this.httpClient = httpClient;
-        this.options = options;
-        this.logger = logger;
+        this.gemini = gemini;
+        settings = options.Value;
     }
 
-    public bool IsConfigured => options.Value.IsConfigured;
+    public bool IsConfigured => settings.IsConfigured;
 
     public async Task<MediaVerdict> CheckAsync(byte[] content, string mimeType, bool isVideo, CancellationToken cancellationToken)
     {
-        var settings = options.Value;
         if (!settings.IsConfigured) return MediaVerdict.Unavailable("Chưa cấu hình dịch vụ kiểm duyệt tự động.");
         if (content.Length > settings.MaxInlineBytes) return MediaVerdict.Unavailable("Tệp quá lớn để kiểm duyệt tự động.");
 
-        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        timeout.CancelAfter(TimeSpan.FromSeconds(isVideo ? settings.VideoTimeoutSeconds : settings.ImageTimeoutSeconds));
-
-        try
-        {
-            using var request = new HttpRequestMessage(HttpMethod.Post, $"{settings.BaseUrl.TrimEnd('/')}/models/{settings.Model}:generateContent")
-            {
-                Content = new StringContent(CreateBody(content, mimeType, isVideo), Encoding.UTF8, "application/json")
-            };
-            request.Headers.Add("x-goog-api-key", settings.ApiKey);
-            request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-
-            using var response = await httpClient.SendAsync(request, timeout.Token);
-            var text = await response.Content.ReadAsStringAsync(timeout.Token);
-            if (!response.IsSuccessStatusCode)
-            {
-                // 429 là hết hạn mức (thường của ngày); 5xx là dịch vụ tạm lỗi. Câu lỗi của Google không chứa khóa.
-                logger.LogWarning("Gemini trả {Status} khi kiểm duyệt {Kind}: {Body}", (int)response.StatusCode,
-                    isVideo ? "video" : "ảnh", text.Length > 300 ? text[..300] : text);
-                return MediaVerdict.Unavailable((int)response.StatusCode == 429
-                    ? "Dịch vụ kiểm duyệt đã hết lượt tạm thời."
-                    : "Dịch vụ kiểm duyệt tạm thời lỗi.");
-            }
-
-            return GeminiVerdictParser.Parse(text);
-        }
-        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
-        {
-            logger.LogWarning("Gemini kiểm duyệt {Kind} quá thời gian.", isVideo ? "video" : "ảnh");
-            return MediaVerdict.Unavailable("Dịch vụ kiểm duyệt phản hồi quá lâu.");
-        }
-        catch (HttpRequestException exception)
-        {
-            logger.LogWarning(exception, "Không kết nối được tới Gemini.");
-            return MediaVerdict.Unavailable("Không kết nối được tới dịch vụ kiểm duyệt.");
-        }
+        var timeoutSeconds = isVideo ? settings.VideoTimeoutSeconds : settings.ImageTimeoutSeconds;
+        var response = await gemini.SendAsync(CreateBody(content, mimeType, isVideo), timeoutSeconds, cancellationToken);
+        return response.Json is null ? MediaVerdict.Unavailable(response.Error!) : GeminiVerdictParser.Parse(response.Json);
     }
 
-    private static string CreateBody(byte[] content, string mimeType, bool isVideo)
+    private static object CreateBody(byte[] content, string mimeType, bool isVideo)
     {
-        var body = new
+        return new
         {
             systemInstruction = new { parts = new[] { new { text = Instructions } } },
             contents = new[]
@@ -133,6 +94,5 @@ public sealed class GeminiMediaModerator : IMediaModerator
             },
             safetySettings = SafetySettings
         };
-        return JsonSerializer.Serialize(body);
     }
 }

@@ -68,3 +68,17 @@ export const highlightCodeBlocks = (root: HTMLElement): void => {
     block.classList.add('hljs')
   }
 }
+
+// Đặt một nút phía trên mỗi khối code. Nút nằm ngoài <pre> nên chép code không bị dính chữ của nút.
+// Trả về hàm gỡ các nút đã thêm.
+export const addCodeButtons = (root: HTMLElement, label: string): (() => void) => {
+  const buttons = [...root.querySelectorAll('pre')].map((block) => {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = 'code-explain'
+    button.textContent = label
+    block.before(button)
+    return button
+  })
+  return () => buttons.forEach((button) => button.remove())
+}

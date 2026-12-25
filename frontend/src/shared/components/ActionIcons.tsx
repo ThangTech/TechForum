@@ -70,6 +70,18 @@ export const TrashIcon = (props: IconProps) => (
   <Icon {...props}><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" /></Icon>
 )
 
+export const SparkleIcon = (props: IconProps) => (
+  <Icon {...props}><path d="M11 4l1.9 5.1L18 11l-5.1 1.9L11 18l-1.9-5.1L4 11l5.1-1.9zM19 3v4M17 5h4M19 17v4M17 19h4" /></Icon>
+)
+
+export const SendIcon = (props: IconProps) => (
+  <Icon {...props}><path d="M21 3L3 10l7 3 3 7zM10 13l4-4" /></Icon>
+)
+
+export const CloseIcon = (props: IconProps) => (
+  <Icon {...props}><path d="M6 6l12 12M18 6L6 18" /></Icon>
+)
+
 export const ArrowUpIcon = (props: IconProps) => (
   <Icon {...props}><path d="M12 19V5M5 12l7-7 7 7" /></Icon>
 )

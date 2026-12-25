@@ -349,6 +349,14 @@ Trạng thái giao diện dùng chung nằm trong store Zustand:
 - Không thấy hiệu ứng di chuyển: kiểm tra Windows **Settings → Accessibility → Visual effects → Animation effects**. Tắt mục
   này thì trình duyệt báo "giảm chuyển động" và trang tôn trọng lựa chọn đó.
 
+## Trợ lý AI
+
+Nút AI ở thanh hành động của bài mở khung trò chuyện; nút "Giải thích code" nằm trên từng khối code.
+
+- `features/assistant/hooks/useTopicAssistant.ts`: các lượt hỏi đáp (chỉ giữ trong bộ nhớ, tải lại trang là mất) và lệnh gửi.
+- `features/assistant/components/AssistantPanel.tsx`: khung nổi bên phải, phủ kín màn hình trên điện thoại.
+- Câu trả lời là HTML đã được API làm sạch, hiện bằng `RichHtml` như nội dung bài.
+
 ## Nhắc tên trong câu trả lời
 
 Gõ `@` trong ô trả lời (cả hộp sửa) để chọn thành viên bằng chuột hoặc phím lên, xuống, Enter, Esc.

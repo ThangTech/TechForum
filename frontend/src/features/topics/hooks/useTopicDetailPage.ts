@@ -5,6 +5,7 @@ import { toDisplayMediaHtml } from '../../../shared/api/media'
 import { getErrorMessage } from '../../../shared/query/errorMessage'
 import { isInitialLoading } from '../../../shared/query/status'
 import { isGuid } from '../../../shared/utils/ids'
+import { useTopicAssistant } from '../../assistant/hooks/useTopicAssistant'
 import { useAuth } from '../../auth/hooks/authState'
 import { prepareReadingContent } from '../utils/readingContent'
 import { useTopic } from './topics'
@@ -19,6 +20,7 @@ export const useTopicDetailPage = () => {
   const topicId = (id ?? '').toLowerCase()
   const isValidId = isGuid(topicId)
   const topicQuery = useTopic(topicId, isValidId)
+  const assistant = useTopicAssistant(topicId)
   const topic = topicQuery.data ?? null
   const isLoading = isValidId && isInitialLoading(topicQuery)
   const requestError = topicQuery.error
@@ -48,6 +50,7 @@ export const useTopicDetailPage = () => {
 
   return {
     topicId,
+    assistant,
     topic,
     readingContent,
     isLoading,

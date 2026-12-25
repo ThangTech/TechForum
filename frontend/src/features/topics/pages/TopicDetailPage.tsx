@@ -13,6 +13,7 @@ import { topicTagChipSx } from '../utils/topicTagChipSx'
 import { UserAvatar } from '../../members/components/UserAvatar'
 import { ViewIcon } from '../../../shared/components/StatIcons'
 import { appRoutes } from '../../../app/appRoutes'
+import { AssistantPanel } from '../../assistant/components/AssistantPanel'
 import { DiscussionSection } from '../../answers/components/DiscussionSection'
 import { TopicActionRail } from '../../interactions/components/TopicActionRail'
 import { ReadingTableOfContents } from '../components/ReadingTableOfContents'
@@ -32,7 +33,7 @@ const formatDateTime = (value: string) => formatDate(value, { dateStyle: 'long',
 
 export const TopicDetailPage = () => {
   const { t } = useTranslation('topics')
-  const { topic, readingContent, isLoading, error, notFoundTitle, retry, isTopicReady, isOwnTopic, pendingMediaCount, isAwaitingReview, wasUpdatedAfterPublication } =
+  const { topic, assistant, readingContent, isLoading, error, notFoundTitle, retry, isTopicReady, isOwnTopic, pendingMediaCount, isAwaitingReview, wasUpdatedAfterPublication } =
     useTopicDetailPage()
   usePageMeta(topic?.title, topic?.summary)
   const [answerCount, setAnswerCount] = useState<number | null>(null)
@@ -149,7 +150,9 @@ export const TopicDetailPage = () => {
                 )}
                 <RichHtml
                   className="reading-content"
+                  codeButtonLabel={isAwaitingReview ? undefined : t('assistant.explainCode')}
                   html={readingContent.html}
+                  onClick={assistant.explainClickedCode}
                   sx={{
                     p: { xs: 3, sm: 4 },
                     color: 'text.primary',
@@ -165,10 +168,13 @@ export const TopicDetailPage = () => {
                 answerCount={answerCount}
                 authorId={topic.author.id}
                 discussionId={discussionId}
+                isAssistantOpen={assistant.isOpen}
                 key={`rail-${topic.id}`}
+                onToggleAssistant={assistant.toggle}
                 title={topic.title}
                 topicId={topic.id}
               />
+              {assistant.isOpen && <AssistantPanel assistant={assistant} />}
               <DiscussionSection
                 isLocked={topic.isDiscussionLocked}
                 key={topic.id}

@@ -121,6 +121,27 @@
   pointer-events: none;
 }
 
+/* Điện thoại: bảy nút trên một hàng nên thu nhỏ theo bề ngang màn hình. */
+@media (max-width: 480px) {
+  .topic-rail__inner {
+    gap: 3px;
+    padding-inline: 6px;
+  }
+
+  .topic-rail__vote {
+    gap: 2px;
+  }
+
+  .topic-rail__score {
+    min-width: 24px;
+  }
+
+  .topic-rail__button {
+    width: min(42px, 10vw);
+    height: min(42px, 10vw);
+  }
+}
+
 /* Nút lên đầu trang ở góc dưới bên phải không được che thanh ngang. */
 @media (max-width: 1099.98px) {
   body:has(.topic-rail) .back-to-top {

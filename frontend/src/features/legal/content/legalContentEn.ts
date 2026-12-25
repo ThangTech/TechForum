@@ -48,6 +48,7 @@ export const privacyPolicyEn: LegalDocument = {
       items: [
         'Public content: articles, answers, display names, profile pictures and public profiles can be seen by everyone. Your email is never shown publicly.',
         'Service providers: partners who help us store data, host images and videos, send emails, verify sign-ins and moderate content automatically. They may only process information as we instruct and for that purpose.',
+        'AI assistant: when you ask the AI assistant, your question and the post you are reading are sent to Google Gemini to create the answer. Google may use this data to improve its services under its own terms, so do not put personal information in your questions. We do not store the conversation.',
         'Legal requests: when a competent authority requests it as required by law.',
       ],
     },

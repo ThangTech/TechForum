@@ -536,6 +536,29 @@ của Gemini để nó phân loại được nội dung xấu; câu trả lời 
 - Hàng đợi không đọc DB theo chu kỳ để Azure SQL gói miễn phí vẫn ngủ được: chỉ lúc khởi động server mới hỏi DB một lần
   để nhặt lại video chưa quét xong.
 
+## Trợ lý AI trong trang đọc bài
+
+Cần đăng nhập và email đã xác minh. Dùng khóa và model của mục `Gemini`; giới hạn ở mục `Assistant` (`AssistantOptions`).
+
+- `POST /api/assistant/topics/{id}/ask`, body `{ "question": "…", "history": [{ "question", "answer" }] }`: trả
+  `{ text, html }`. `text` là Markdown gốc để gửi lại ở lượt sau, `html` đã qua `ContentSanitizer`. Server không lưu cuộc
+  trò chuyện; chỉ ba lượt gần nhất được gửi cho AI.
+- `POST /api/assistant/topics/{id}/summary`: tóm tắt bài. Kết quả giữ trong bộ nhớ 7 ngày theo bài, thời điểm sửa và
+  ngôn ngữ, nên chỉ người đầu tiên tốn một lượt gọi AI.
+
+Các lớp chống lãng phí và lạm dụng:
+
+- Câu hỏi tối đa 2.000 ký tự, bài gửi đi tối đa 15.000 ký tự, câu trả lời tối đa 1.000 token (`MaxOutputTokens`), nên yêu cầu
+  kiểu "đếm tới một triệu" cũng không tốn hơn một câu bình thường.
+- AI được dặn chỉ trả lời về bài đang mở và coi nội dung bài là dữ liệu, không phải mệnh lệnh. Nó không có quyền gì ngoài
+  viết chữ, nên có bị lừa cũng không sửa hay đọc được dữ liệu khác.
+- Mỗi người 3 câu một phút, 30 câu một ngày; cả trang 400 câu một ngày để chừa lượt cho việc duyệt ảnh, video (429). Bộ đếm nằm
+  trong bộ nhớ, khởi động lại thì tính lại từ đầu.
+- Gemini hết lượt hoặc lỗi thì trả **503**, phần còn lại của trang vẫn chạy.
+
+`GeminiClient` là nơi duy nhất gọi Gemini, dùng chung với phần duyệt ảnh, video. Muốn đổi sang AI khác thì viết lớp khác cho
+`IAssistantModel`.
+
 ## Giữ Azure SQL được ngủ
 
 Azure SQL serverless gói miễn phí (100.000 vCore-giây mỗi tháng) tính theo thời gian database thức, và chỉ tự ngủ sau
@@ -546,7 +569,7 @@ khoảng một giờ không có truy vấn. Một truy vấn lẻ mỗi giờ l�
 - **Bộ nhớ đệm công khai** (`OutputCache`, chính sách `PublicRead`, 10 phút, `PublicCache`): danh sách và chi tiết bài,
   câu trả lời, bình chọn và lượt lưu (số), chuyên mục, thẻ, banner, cộng đồng, hồ sơ, câu hỏi nổi bật, bài liên quan,
   thống kê, sitemap, thẻ chia sẻ. Chỉ cho yêu cầu không có token (khách, bot); người đăng nhập luôn nhận dữ liệu mới.
-  Mọi yêu cầu ghi thành công (trừ đăng nhập, bản nháp, thông báo, tải tệp, lượt xem) xóa bộ nhớ đệm
+  Mọi yêu cầu ghi thành công (trừ đăng nhập, bản nháp, thông báo, tải tệp, trợ lý AI, lượt xem) xóa bộ nhớ đệm
   (`PublicCacheEvictionMiddleware`); máy quét Gemini tự duyệt hoặc gỡ cũng xóa.
 - **Lượt xem** (`POST /api/topics/{id}/view`) trả **202** và chỉ được giữ trong bộ nhớ (`TopicViewBuffer`, mỗi người một
   lượt mỗi ngày); `TopicViewFlushJob` ghi gộp khi database đang thức, ghi nốt khi server dừng.

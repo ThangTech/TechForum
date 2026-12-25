@@ -43,6 +43,26 @@ public static class GeminiVerdictParser
         }
     }
 
+    // Câu trả lời dạng chữ của trợ lý AI; null khi bị chặn, rỗng hoặc sai dạng.
+    public static string? ReadAnswer(string responseJson)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(responseJson);
+            if (!document.RootElement.TryGetProperty("candidates", out var candidates) || candidates.GetArrayLength() == 0)
+            {
+                return null;
+            }
+
+            var text = ReadText(candidates[0]).Trim();
+            return text.Length == 0 ? null : text;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
     private static string ReadText(JsonElement candidate)
     {
         if (!candidate.TryGetProperty("content", out var content) || !content.TryGetProperty("parts", out var parts))

@@ -243,8 +243,13 @@ builder.Services.Configure<ContentLimitOptions>(builder.Configuration.GetSection
 builder.Services.AddScoped<IContentLimitRepository, ContentLimitRepository>();
 builder.Services.AddScoped<IContentLimitService, ContentLimitService>();
 builder.Services.Configure<GeminiOptions>(builder.Configuration.GetSection(GeminiOptions.SectionName));
-// Thời gian chờ thật do GeminiOptions quyết (ảnh, video), HttpClient chỉ cần dài hơn.
-builder.Services.AddHttpClient<IMediaModerator, GeminiMediaModerator>(client => client.Timeout = TimeSpan.FromMinutes(3));
+// Thời gian chờ thật do GeminiOptions và AssistantOptions quyết, HttpClient chỉ cần dài hơn.
+builder.Services.AddHttpClient<GeminiClient>(client => client.Timeout = TimeSpan.FromMinutes(3));
+builder.Services.AddTransient<IMediaModerator, GeminiMediaModerator>();
+builder.Services.Configure<AssistantOptions>(builder.Configuration.GetSection(AssistantOptions.SectionName));
+builder.Services.AddTransient<IAssistantModel>(services => services.GetRequiredService<GeminiClient>());
+builder.Services.AddSingleton<AssistantRateLimiter>();
+builder.Services.AddScoped<ITopicAssistantService, TopicAssistantService>();
 builder.Services.AddHttpClient(AutoMediaReviewer.DownloadClient, client => client.Timeout = TimeSpan.FromMinutes(2));
 builder.Services.AddSingleton<IMediaReviewQueue, MediaReviewQueue>();
 builder.Services.AddScoped<AutoMediaReviewer>();

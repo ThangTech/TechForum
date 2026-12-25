@@ -13,6 +13,8 @@ Tài liệu này chỉ đánh dấu một mục **đạt** khi đã có bằng c
 - [x] Hiệu ứng Motion cho bình chọn, câu trả lời, bảng xếp hạng và chuông; tắt khi máy bật "giảm chuyển động".
 - [x] Gợi ý câu hỏi tương tự khi đặt câu hỏi.
 - [x] Nhắc tên thành viên bằng @ trong câu trả lời, người được nhắc nhận thông báo ngay.
+- [x] Header ẩn khi kéo xuống, hiện lại khi kéo lên.
+- [x] Trợ lý AI trong trang đọc bài (Gemini): tóm tắt, hỏi đáp về bài, giải thích code; có giới hạn lượt.
 - [ ] Thử realtime trên bản production: cần đặt `VITE_HUB_BASE_URL` trên Vercel (xem `DEPLOY.md`).
 
 ## Giảm vCore của Azure SQL — 2026-12-02

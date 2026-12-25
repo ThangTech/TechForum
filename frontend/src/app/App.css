@@ -280,6 +280,25 @@
   content: '\00a0';
 }
 
+/* Nút "Giải thích code" của trợ lý AI, nằm sát mép trên bên phải khối code. */
+.reading-content .code-explain {
+  display: block;
+  margin: 16px 0 -10px auto;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--color-primary);
+  background: none;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.reading-content .code-explain:hover {
+  background: var(--color-primary-soft);
+}
+
 .reading-content pre {
   margin-block: 16px;
   padding: 16px;

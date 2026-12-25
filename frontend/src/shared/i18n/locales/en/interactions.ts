@@ -25,6 +25,7 @@ export const enInteractions: typeof viInteractions = {
     countError: 'Could not load the save count. Click to try again.',
   },
   rail: {
+    assistant: 'Ask the AI assistant',
     label: 'Post actions',
     discussion: 'Go to the discussion',
     share: 'Share',

@@ -32,10 +32,10 @@ public sealed class PublicCache : IPublicCache
 // Sau mỗi yêu cầu ghi thành công thì xóa bộ nhớ đệm, trừ những yêu cầu không đổi nội dung công khai.
 public sealed class PublicCacheEvictionMiddleware
 {
-    // Đăng nhập, gia hạn phiên, bản nháp, thông báo, kiểm tra từ cấm, tải tệp (chưa gắn vào bài), lượt xem.
+    // Đăng nhập, gia hạn phiên, bản nháp, thông báo, kiểm tra từ cấm, tải tệp (chưa gắn vào bài), hỏi trợ lý AI, lượt xem.
     private static readonly string[] IgnoredPrefixes =
     [
-        "/api/auth", "/api/drafts", "/api/notifications", "/api/moderation/check", "/api/media"
+        "/api/auth", "/api/drafts", "/api/notifications", "/api/moderation/check", "/api/media", "/api/assistant"
     ];
 
     private readonly RequestDelegate next;

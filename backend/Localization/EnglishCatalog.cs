@@ -385,6 +385,14 @@ public static class EnglishCatalog
         ("hệ thống kiểm duyệt tự động phát hiện nội dung không phù hợp ({0})",
             "the automatic moderation system found unsuitable content ({0})"),
 
+        // Trợ lý AI
+        ("Câu hỏi phải có từ 1 đến 2.000 ký tự.", "The question must have 1 to 2,000 characters."),
+        ("Trợ lý AI tạm hết lượt", "The AI assistant is out of turns for now"),
+        ("Vui lòng chờ {0} rồi hỏi tiếp.", "Please wait {0:t} before asking again."),
+        ("Trợ lý AI đang bận", "The AI assistant is busy"),
+        ("Trợ lý AI chưa trả lời được lúc này. Bạn thử lại sau ít phút nhé.",
+            "The AI assistant cannot answer right now. Please try again in a few minutes."),
+
         // Chuyên mục và thẻ
         ("Không tìm thấy chuyên mục", "Category not found"),
         ("Không tìm thấy thẻ", "Tag not found"),

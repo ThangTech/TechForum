@@ -62,6 +62,7 @@ export const privacyPolicy: LegalDocument = {
       items: [
         'Nội dung công khai: bài viết, câu trả lời, tên hiển thị, ảnh đại diện và hồ sơ công khai được mọi người xem. Email của bạn không bao giờ được hiển thị công khai.',
         'Nhà cung cấp dịch vụ: các đối tác giúp chúng tôi lưu trữ dữ liệu, lưu trữ hình ảnh và video, gửi email, xác thực đăng nhập và kiểm duyệt nội dung tự động. Họ chỉ được xử lý thông tin theo yêu cầu của chúng tôi và cho đúng mục đích đó.',
+        'Trợ lý AI: khi bạn hỏi trợ lý AI, câu hỏi và nội dung bài đang đọc được gửi tới Google Gemini để tạo câu trả lời. Google có thể dùng dữ liệu này để cải thiện dịch vụ theo điều khoản của họ, vì vậy đừng ghi thông tin cá nhân vào câu hỏi. Chúng tôi không lưu cuộc trò chuyện.',
         'Yêu cầu pháp lý: khi cơ quan nhà nước có thẩm quyền yêu cầu theo quy định của pháp luật.',
       ],
     },
