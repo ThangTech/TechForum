@@ -332,7 +332,9 @@ export const enTopics: typeof viTopics = {
   },
   assistant: {
     title: 'AI assistant',
+    open: 'Ask the AI assistant',
     close: 'Close the AI assistant',
+    resize: 'Drag to change the width of the panel',
     intro: 'Hello! I have read this post. You can ask me to summarize it, or to explain a difficult part or a block of code.',
     summarize: 'Summarize the post',
     simplify: 'Explain it more simply',
@@ -343,7 +345,7 @@ export const enTopics: typeof viTopics = {
     thinking: 'Thinking…',
     retry: 'Try again',
     signIn: 'Sign in to ask',
-    disclaimer: 'AI can be wrong, so please check the answer. Questions are sent to Google Gemini; do not include personal information.',
+    disclaimer: 'AI can be wrong.',
   },
   errors: {
     assistant: 'The answer of the AI assistant has an unexpected format.',

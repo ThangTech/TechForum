@@ -121,8 +121,22 @@
   pointer-events: none;
 }
 
-/* Điện thoại: bảy nút trên một hàng nên thu nhỏ theo bề ngang màn hình. */
-@media (max-width: 480px) {
+/* Nút mở trợ lý AI: ngay trên nút lên đầu trang, cùng cỡ và thẳng hàng. */
+.assistant-button {
+  position: fixed;
+  right: 24px;
+  bottom: 80px;
+  z-index: 1000;
+}
+
+@media (max-width: 899.98px) {
+  .assistant-button {
+    right: 16px;
+  }
+}
+
+/* Điện thoại rất hẹp: thu nhỏ các nút để đủ chỗ trên một hàng. */
+@media (max-width: 360px) {
   .topic-rail__inner {
     gap: 3px;
     padding-inline: 6px;
@@ -142,10 +156,14 @@
   }
 }
 
-/* Nút lên đầu trang ở góc dưới bên phải không được che thanh ngang. */
+/* Nút lên đầu trang và nút trợ lý AI ở góc dưới bên phải không được che thanh ngang. */
 @media (max-width: 1099.98px) {
   body:has(.topic-rail) .back-to-top {
     bottom: 84px;
+  }
+
+  .assistant-button {
+    bottom: 140px;
   }
 }
 

@@ -351,10 +351,10 @@ Trạng thái giao diện dùng chung nằm trong store Zustand:
 
 ## Trợ lý AI
 
-Nút AI ở thanh hành động của bài mở khung trò chuyện; nút "Giải thích code" nằm trên từng khối code.
+Nút AI ở góc dưới bên phải, ngay trên nút lên đầu trang, mở khung trò chuyện; nút "Giải thích code" nằm trên từng khối code.
 
 - `features/assistant/hooks/useTopicAssistant.ts`: các lượt hỏi đáp (chỉ giữ trong bộ nhớ, tải lại trang là mất) và lệnh gửi.
-- `features/assistant/components/AssistantPanel.tsx`: khung nổi bên phải, phủ kín màn hình trên điện thoại.
+- `features/assistant/components/AssistantPanel.tsx`: khung nổi ở góc dưới bên phải, kéo mép trái để đổi bề ngang, phủ kín màn hình trên điện thoại.
 - Câu trả lời là HTML đã được API làm sạch, hiện bằng `RichHtml` như nội dung bài.
 
 ## Nhắc tên trong câu trả lời

@@ -16,6 +16,8 @@ export const useTopicAssistant = (topicId: string) => {
   const { t } = useTranslation('topics')
   const { scope, isSignedIn } = useUserScope()
   const [isOpen, setIsOpen] = useState(false)
+  // Bề ngang người dùng đã kéo; giữ ở đây để đóng rồi mở lại vẫn như cũ.
+  const [width, setWidth] = useState(400)
   // Tách theo người dùng và theo bài, để chuyển bài hay đổi tài khoản thì không thấy nhầm cuộc trò chuyện khác.
   const conversationId = `${scope}/${topicId}`
   const [conversations, setConversations] = useState<Record<string, AssistantTurn[]>>({})
@@ -44,8 +46,10 @@ export const useTopicAssistant = (topicId: string) => {
 
   return {
     isOpen,
-    toggle: () => setIsOpen(!isOpen),
+    open: () => setIsOpen(true),
     close: () => setIsOpen(false),
+    width,
+    setWidth,
     isSignedIn,
     turns,
     // Câu vừa gửi, còn hiện trong lúc chờ và khi lỗi để người hỏi gửi lại.

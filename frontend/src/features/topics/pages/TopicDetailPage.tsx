@@ -13,7 +13,7 @@ import { topicTagChipSx } from '../utils/topicTagChipSx'
 import { UserAvatar } from '../../members/components/UserAvatar'
 import { ViewIcon } from '../../../shared/components/StatIcons'
 import { appRoutes } from '../../../app/appRoutes'
-import { AssistantPanel } from '../../assistant/components/AssistantPanel'
+import { AssistantButton, AssistantPanel } from '../../assistant/components/AssistantPanel'
 import { DiscussionSection } from '../../answers/components/DiscussionSection'
 import { TopicActionRail } from '../../interactions/components/TopicActionRail'
 import { ReadingTableOfContents } from '../components/ReadingTableOfContents'
@@ -168,13 +168,11 @@ export const TopicDetailPage = () => {
                 answerCount={answerCount}
                 authorId={topic.author.id}
                 discussionId={discussionId}
-                isAssistantOpen={assistant.isOpen}
                 key={`rail-${topic.id}`}
-                onToggleAssistant={assistant.toggle}
                 title={topic.title}
                 topicId={topic.id}
               />
-              {assistant.isOpen && <AssistantPanel assistant={assistant} />}
+              {assistant.isOpen ? <AssistantPanel assistant={assistant} /> : <AssistantButton onClick={assistant.open} />}
               <DiscussionSection
                 isLocked={topic.isDiscussionLocked}
                 key={topic.id}

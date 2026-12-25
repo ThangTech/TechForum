@@ -24,7 +24,6 @@ export const viInteractions = {
     countError: 'Không tải được số lượt lưu. Bấm để thử lại.',
   },
   rail: {
-    assistant: 'Hỏi trợ lý AI',
     label: 'Tương tác với bài',
     discussion: 'Đến phần thảo luận',
     share: 'Chia sẻ',

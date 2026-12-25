@@ -332,7 +332,9 @@ export const viTopics = {
   },
   assistant: {
     title: 'Trợ lý AI',
+    open: 'Hỏi trợ lý AI',
     close: 'Đóng trợ lý AI',
+    resize: 'Kéo để đổi bề ngang khung',
     intro: 'Chào bạn! Tôi đã đọc bài này. Bạn có thể nhờ tôi tóm tắt, giải thích một đoạn khó hoặc một khối code.',
     summarize: 'Tóm tắt bài',
     simplify: 'Giải thích dễ hiểu hơn',
@@ -343,7 +345,7 @@ export const viTopics = {
     thinking: 'Đang suy nghĩ…',
     retry: 'Thử lại',
     signIn: 'Đăng nhập để hỏi',
-    disclaimer: 'AI có thể trả lời sai, bạn nên kiểm tra lại. Câu hỏi được gửi tới Google Gemini, đừng ghi thông tin cá nhân.',
+    disclaimer: 'AI có thể trả lời sai.',
   },
   errors: {
     assistant: 'Câu trả lời của trợ lý AI không đúng định dạng.',
